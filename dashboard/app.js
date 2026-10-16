@@ -589,9 +589,13 @@ function getETFColor(etf, i) {
         // Vibrant Sky Blue
         return { main: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.12)', border: 'rgba(14, 165, 233, 0.8)' };
     }
-    if (etf.name === 'NBIM') {
-        // Norwegian red - sovereign wealth fund mirror
+    if (etf.name === 'NBIM_Equities') {
+        // Norwegian red - sovereign wealth fund equity mirror
         return { main: '#ba0c2f', bg: 'rgba(186, 12, 47, 0.12)', border: 'rgba(186, 12, 47, 0.8)' };
+    }
+    if (etf.name === 'NBIM_Bonds') {
+        // Deep teal - the fund's bond sleeve
+        return { main: '#0f766e', bg: 'rgba(15, 118, 110, 0.12)', border: 'rgba(15, 118, 110, 0.8)' };
     }
     const isAnnual = etf.name.toLowerCase().includes('annual');
     if (isAnnual) {

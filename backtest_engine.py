@@ -91,6 +91,9 @@ def fetch_prices_and_dividends(
         logger.info(f"Loading cached prices and dividends")
         prices_df = pd.read_csv(prices_cache, index_col=0, parse_dates=True)
         dividends_df = pd.read_csv(div_cache, index_col=0, parse_dates=True)
+        # Cached vendor data can still be corrupt: gate it on every load.
+        prices_df = sanitise_prices(prices_df)
+        dividends_df = dividends_df.reindex(columns=prices_df.columns).fillna(0.0)
         return prices_df, dividends_df
 
     logger.info(f"Downloading prices and dividends for {len(tickers)} tickers from {start} to {end}...")
@@ -139,6 +142,9 @@ def fetch_prices_and_dividends(
     if dropped:
         logger.warning(f"Dropped {len(dropped)} tickers with no price data: {dropped}")
     prices_df = prices_df[valid_cols]
+
+    # Remove impossible prices before anything can be simulated
+    prices_df = sanitise_prices(prices_df)
 
     # Clean prices
     prices_df = prices_df.ffill(limit=5).bfill(limit=5)
@@ -205,6 +211,74 @@ def fetch_shares_outstanding(tickers: list[str]) -> dict[str, float]:
 
     logger.info(f"Got shares outstanding for {len(result)}/{len(tickers)} tickers")
     return result
+
+
+# ---------------------------------------------------------------------------
+# Price integrity
+# ---------------------------------------------------------------------------
+
+# A single day beyond this is not a market move, it is bad data.
+IMPOSSIBLE_DAILY_MOVE = 10.0     # 1000%
+# Repeated moves beyond this condemn the whole series.
+EXTREME_DAILY_MOVE = 1.0         # 100%
+MAX_EXTREME_DAYS = 10
+# No real security moves 100x in a day.
+ABSURD_DAILY_MOVE = 100.0
+
+
+def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
+    """Strip impossible price data so it cannot distort a backtest.
+
+    Vendor history for thinner, mostly non-US listings is occasionally corrupt
+    at the source.  LIN.DE (Linde AG) alternates between 0.02 and 305 inside a
+    single April 2008 week - 126 separate moves beyond +/-100%, the largest
+    +3,748,999% - while the same company's US listing (LIN) is smooth.  Feeding
+    that into a portfolio produces a fictitious return.
+
+    Two responses, because the two cases need different treatment:
+
+    * A series whose damage is structural is **dropped**: any non-finite return
+      (a price hitting zero), any move beyond +/-10,000%, or more than two moves
+      beyond +/-1,000%.  Its history is not usable anywhere.
+    * An otherwise sound series has the individual impossible day **blanked** to
+      NaN, so the surrounding forward-fill carries the last good price and the
+      position earns ~0 that day instead of a fictitious jump.
+
+    Returns the cleaned frame; dropped tickers are absent from it.
+    """
+    if prices.empty:
+        return prices
+
+    returns = prices.pct_change()
+    non_finite = (~np.isfinite(returns)) & returns.notna()
+    absurd = (returns.abs() > IMPOSSIBLE_DAILY_MOVE) | non_finite
+    absurd_days = absurd.sum()
+    extreme_days = (returns.abs() > EXTREME_DAILY_MOVE).sum()
+
+    doomed = (non_finite.any()
+              | (returns.abs() > ABSURD_DAILY_MOVE).any()
+              | (absurd_days > 2)
+              | ((extreme_days > MAX_EXTREME_DAYS) & (absurd_days >= 1)))
+    dropped = [c for c in prices.columns if bool(doomed.get(c, False))]
+    if dropped:
+        logger.warning(
+            "Dropped %d ticker(s) with structurally corrupt prices: %s",
+            len(dropped), ", ".join(sorted(dropped)))
+
+    clean = prices.drop(columns=dropped)
+    if clean.empty:
+        return clean
+
+    mask = absurd[clean.columns]
+    repaired = mask.sum()
+    repaired = repaired[repaired > 0]
+    if len(repaired):
+        logger.warning(
+            "Blanked %d impossible price day(s) across %d ticker(s): %s",
+            int(repaired.sum()), len(repaired), ", ".join(repaired.index[:15]))
+        clean = clean.mask(mask)
+
+    return clean
 
 
 # ---------------------------------------------------------------------------
@@ -674,7 +748,7 @@ def simulate_portfolio(
     vix_prices: pd.Series = None,
     benchmark_prices: pd.Series = None,
     risk_kpi_scores: pd.Series = None,
-    nbim_weights: dict = None,
+    fixed_weights: dict = None,
 ) -> tuple[pd.Series, list[dict]]:
     """
     Simulate a portfolio with monthly rebalancing.
@@ -711,10 +785,10 @@ def simulate_portfolio(
             # Select stocks and compute weights
             if selection_rule in ("ult_hybrid", "ult_goldencross",
                                   "ult_voltarget", "ult_mom10",
-                                  "nbim_holdings"):
-                if selection_rule == "nbim_holdings":
-                    # Fixed weights published by the fund for this period
-                    new_weights = (nbim_weights or {}).get(
+                                  "nbim_holdings", "fixed_weights"):
+                if selection_rule in ("nbim_holdings", "fixed_weights"):
+                    # Weights for this period are supplied by the caller
+                    new_weights = (fixed_weights or {}).get(
                         date.strftime("%Y-%m-%d"), {})
                 elif selection_rule == "ult_hybrid":
                     new_weights = select_ult_hybrid_weights(
@@ -904,13 +978,23 @@ def load_nbim_ticker_map() -> dict:
         return json.load(fh)
 
 
-def build_nbim_rebalances(
-    prices: pd.DataFrame,
-    start_date: str,
-    end_date: str,
-    top_n: int = 250,
-) -> tuple[list[pd.Timestamp], dict]:
-    """Rebalance schedule + target weights from the archived NBIM snapshots.
+def nbim_rebalance_dates(prices, start_date: str, end_date: str):
+    """(snapshot, applied_date) for every archived report, lag included."""
+    pairs = []
+    for csv_path in sorted((NBIM_DIR / "cache" / "holdings").glob("eq_*.csv")):
+        snapshot = csv_path.stem.replace("eq_", "")
+        target = pd.Timestamp(snapshot) + timedelta(days=NBIM_PUBLICATION_LAG_DAYS)
+        later = prices.index[prices.index >= target]
+        if len(later) == 0:
+            continue
+        date = later[0]
+        if pd.Timestamp(start_date) <= date <= pd.Timestamp(end_date):
+            pairs.append((snapshot, date))
+    return pairs
+
+
+def build_nbim_rebalances(prices, start_date: str, end_date: str, top_n: int = 250):
+    """Rebalance schedule + target weights from the archived NBIM equity reports.
 
     The fund's published market values are used directly as portfolio weights
     (renormalised across the holdings we can actually price), so the mirror
@@ -923,26 +1007,8 @@ def build_nbim_rebalances(
     rebalances: list[pd.Timestamp] = []
     weights: dict = {}
 
-    # Guard against corrupt price histories.  A few non-US tickers carry stale
-    # or near-zero quotes that turn into absurd daily jumps in the cached data
-    # (Linde AG shows -99.8% and then +24,471% in April 2008), which would
-    # otherwise dominate the portfolio's return.  Anything beyond +/-1000% in a
-    # single day is bad data, not a move, so the symbol is left out.
-    mapped = {entry["symbol"] for entry in ticker_map.values() if entry.get("symbol")}
-    present = [c for c in prices.columns if c in mapped]
-    if present:
-        daily = prices[present].pct_change()
-        corrupt = {c for c in present if daily[c].abs().max(skipna=True) > 10.0}
-    else:
-        corrupt = set()
-    if corrupt:
-        logger.warning(
-            "NBIM mirror: excluding %d ticker(s) with corrupt price history: %s",
-            len(corrupt), ", ".join(sorted(corrupt)))
-
-    for csv_path in sorted(holdings_dir.glob("eq_*.csv")):
-        snapshot = csv_path.stem.replace("eq_", "")
-        with csv_path.open(encoding="utf-8") as fh:
+    for snapshot, date in nbim_rebalance_dates(prices, start_date, end_date):
+        with (holdings_dir / f"eq_{snapshot}.csv").open(encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         top = sorted(rows, key=lambda r: -float(r["usd_value"]))[:top_n]
 
@@ -952,19 +1018,11 @@ def build_nbim_rebalances(
             if not entry:
                 continue
             symbol = entry["symbol"]
-            if symbol in prices.columns and symbol not in corrupt:
+            if symbol in prices.columns:
                 values[symbol] = values.get(symbol, 0.0) + float(row["usd_value"])
 
         total = sum(values.values())
         if total <= 0:
-            continue
-
-        target = pd.Timestamp(snapshot) + timedelta(days=NBIM_PUBLICATION_LAG_DAYS)
-        later = prices.index[prices.index >= target]
-        if len(later) == 0:
-            continue
-        date = later[0]
-        if not (pd.Timestamp(start_date) <= date <= pd.Timestamp(end_date)):
             continue
 
         rebalances.append(date)
@@ -973,6 +1031,35 @@ def build_nbim_rebalances(
             "NBIM rebalance %s -> %s: %d holdings, %.1fbn USD of positions covered",
             snapshot, date.date(), len(values), total / 1e9)
 
+    return rebalances, weights
+
+
+def build_fixed_weight_schedule(prices, target_weights: dict,
+                                start_date: str, end_date: str):
+    """Hold a constant blend, rebalanced on the fund's reporting cadence.
+
+    Used by NBIM_Bonds.  The fund's bond book is ~1,600 individual issues that
+    have no tradeable price series, so the sleeve is emulated with listed bond
+    ETFs; its weights do not change between reports.
+
+    Returns (rebalance_dates, {date_str: {ticker: weight}}).
+    """
+    eligible = {t: float(w) for t, w in (target_weights or {}).items()
+                if t in prices.columns}
+    total = sum(eligible.values())
+    if total <= 0:
+        logger.warning("fixed_weights: none of %s are in the price set; skipping",
+                       list((target_weights or {}).keys()))
+        return [], {}
+    blend = {t: w / total for t, w in eligible.items()}
+
+    rebalances: list[pd.Timestamp] = []
+    weights: dict = {}
+    for _snapshot, date in nbim_rebalance_dates(prices, start_date, end_date):
+        rebalances.append(date)
+        weights[date.strftime("%Y-%m-%d")] = dict(blend)
+    logger.info("Fixed blend %s held across %d rebalances",
+                {t: round(w, 3) for t, w in blend.items()}, len(rebalances))
     return rebalances, weights
 
 
@@ -1071,12 +1158,17 @@ def run_backtest(config_path: str, start_date: str, end_date: str) -> dict:
         universe_prices = prices[available]
 
         freq = etf_cfg.get("rebalance_frequency", "monthly")
-        nbim_weights = None
-        if etf_cfg["selection_rule"] == "nbim_holdings":
+        fixed_weights = None
+        rule = etf_cfg["selection_rule"]
+        if rule == "nbim_holdings":
             # Rebalance on NBIM's own reporting dates, not a calendar rule
-            rebalance_dates, nbim_weights = build_nbim_rebalances(
+            rebalance_dates, fixed_weights = build_nbim_rebalances(
                 prices, start_date, end_date, etf_cfg.get("n", 250))
             logger.info(f"NBIM rebalance dates: {len(rebalance_dates)}")
+        elif rule == "fixed_weights":
+            rebalance_dates, fixed_weights = build_fixed_weight_schedule(
+                prices, etf_cfg.get("weights", {}), start_date, end_date)
+            logger.info(f"Fixed-weight rebalance dates: {len(rebalance_dates)}")
         else:
             # Rebalance dates only within actual backtest range
             all_rebalance_dates = get_rebalance_dates(prices.index, freq)
@@ -1095,7 +1187,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str) -> dict:
             vix_prices=vix_prices,
             benchmark_prices=spy_prices,
             risk_kpi_scores=risk_kpi_scores,
-            nbim_weights=nbim_weights,
+            fixed_weights=fixed_weights,
         )
 
         # Trim to actual backtest range

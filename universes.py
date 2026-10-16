@@ -92,6 +92,21 @@ def get_nbim_tickers() -> list[str]:
     return tickers
 
 
+# Fixed-income proxies for the NBIM bond mirror.  All three are US-listed with
+# price history from 2003, which the 2004-start backtest requires:
+#   AGG  US aggregate  - Treasuries + agency MBS + investment-grade corporate
+#   IEF  7-10y US Treasuries
+#   LQD  US investment-grade corporate
+# The fund's own bond book is ~69% government, ~27% corporate, ~7% securitized,
+# so the blend below reproduces that mix rather than a corporate-heavy one.
+_BOND_PROXY = ["AGG", "IEF", "LQD"]
+
+
+def get_bond_proxy_tickers() -> list[str]:
+    """Listed bond ETFs used to emulate an unlisted bond portfolio."""
+    return list(_BOND_PROXY)
+
+
 def get_universe(universe_name: str) -> list[str]:
     """Get ticker list for a named universe."""
     universes = {
@@ -100,6 +115,7 @@ def get_universe(universe_name: str) -> list[str]:
         "eem": get_eem_tickers,
         "russell2000": get_russell2000_tickers,
         "nbim": get_nbim_tickers,
+        "bond_proxy": get_bond_proxy_tickers,
     }
     if universe_name not in universes:
         raise ValueError(f"Unknown universe: {universe_name}. Available: {list(universes.keys())}")

@@ -1,10 +1,14 @@
 # NBIM — Norway's sovereign wealth fund, mirrored
 
-`NBIM` in the simulator reproduces the **equity portfolio of Norges Bank
-Investment Management**, which manages Norway's Government Pension Fund Global
-(the "oil fund"). Every other strategy in this project generates its holdings
-from a rule (top-10 by market cap, momentum, regime switching...). NBIM is
-different: its holdings *are the fund's own published positions*.
+This directory builds the **`NBIM_Equities`** strategy: a reproduction of the
+equity portfolio of **Norges Bank Investment Management**, which manages
+Norway's Government Pension Fund Global (the "oil fund"). Every other strategy
+in this project generates its holdings from a rule (top-10 by market cap,
+momentum, regime switching...). This one is different: its holdings *are the
+fund's own published positions*.
+
+The fund's bond sleeve is a separate strategy, `NBIM_Bonds`, described in
+section 5 below.
 
 ## 1. Source data
 
@@ -76,6 +80,11 @@ is the hard part of the mirror and the main source of error, because:
    large caps where search only finds a mirror listing (`Banco Santander`,
    `Iberdrola`, `ING`, `LVMH`, `Nestlé`...).
 
+The engine also gates the price data itself: `sanitise_prices()` in
+`backtest_engine.py` drops any series with structurally corrupt vendor history
+and blanks individual impossible days, because this archive surfaced exactly
+that problem (see section 6).
+
 Every decision is written to **`nbim/ticker_review.csv`**, one row per company
 with the chosen symbol, the ratio and the rejected alternatives, so the mapping
 can be audited by hand.
@@ -121,12 +130,55 @@ to check against; those were hand-checked where they carry weight. The per-compa
 audit trail — chosen symbol, ratio, rejected alternatives — is in
 `ticker_review.csv`.
 
-## 5. Known limitations
+## 5. The bond sleeve (`NBIM_Bonds`)
 
-* **Equities only.** Fixed income, unlisted real estate and renewable energy
-  infrastructure are about 30% of the fund. The engine simulates equity price
-  series only, and none of those asset classes have a tradeable price history,
-  so they are excluded rather than approximated.
+Roughly 30% of the fund is fixed income, and it is mirrored too. NBIM publishes
+that book through the same endpoint with `assetType=fi`, so its composition
+could be measured rather than guessed. At 2026-06-30 it is **$615bn across
+1,664 issues**:
+
+| sector | share |
+| :--- | ---: |
+| Government, government-related and index-linked | **69%** |
+| Corporate | **27%** |
+| Securitized | 7% |
+
+The largest single line is *Government of United States of America* at $210bn,
+followed by Japan, the UK, Germany, France, Spain, Australia and New Zealand —
+a **sovereign-heavy, high-quality book**, not a corporate one. The corporate
+sleeve is itself dominated by banks (Morgan Stanley, Bank of America, Wells
+Fargo, JPMorgan, Goldman Sachs, UBS). Geographically it is 56% North America,
+30% Europe, 8% Asia.
+
+Individual bonds have no tradeable price series, so the sleeve is emulated with
+three **US-listed bond ETFs** whose history reaches back to 2003, as the
+2004-start backtest requires:
+
+| weight | ETF | what it is |
+| ---: | :--- | :--- |
+| 30% | `AGG` | US aggregate - Treasuries + agency MBS + investment-grade corporate |
+| 50% | `IEF` | 7-10y US Treasuries |
+| 20% | `LQD` | US investment-grade corporate |
+
+The blend follows from the table above: a US aggregate fund alone is roughly 45%
+Treasuries / 25% securitized / 25% corporate, which understates this fund's
+government tilt, so Treasuries are added and a corporate sleeve kept. The blend
+lands at roughly 68% government / 23% corporate / 7% securitized against the
+measured 69/27/7. No single pre-existing ETF offers a global government tilt
+*with* the required history — the global aggregate UCITS funds and `BNDW` all
+launched after 2013.
+
+**Limitations of the sleeve:** the proxies are US-listed and USD-denominated
+while the fund's book is global and largely currency-hedged, so the sector mix
+is matched but the currency composition is not, and the inflation-linked
+component is not reproduced.
+
+## 6. Known limitations
+
+* **The bond sleeve is an approximation.** See section 5: the sector mix is
+  reproduced with listed proxies, but the currency composition and the
+  inflation-linked component are not. Unlisted real estate and renewable energy
+  infrastructure (~2% of the fund) still cannot be simulated at all.
 * **Concentration is amplified.** The real fund holds ~7,000 companies, so its
   largest position is under 4% of the book. A 250-name mirror holds the same
   *relative* weights but they are renormalised over the subset, so its top
@@ -142,7 +194,7 @@ audit trail — chosen symbol, ratio, rejected alternatives — is in
 * **Unresolved names are dropped**, not guessed, and the remaining weights are
   renormalised.
 
-## 6. Refreshing
+## 7. Refreshing
 
 ```bash
 python nbim/fetch_holdings.py          # archive any newly published reports
@@ -155,7 +207,7 @@ market caps (`nbim/cache/cap_cache.json`), so re-runs only look up what is new.
 To mirror more of the fund, raise `n` in `etf_definitions.yaml` and pass the
 same value to `--top`.
 
-## 7. Files
+## 8. Files
 
 | path | committed | purpose |
 | :--- | :--- | :--- |

@@ -70,7 +70,27 @@ Open your browser and navigate to:
 * Enforced **Risk-On** parameters: Top 5 Momentum + Top 5 Market Cap stocks.
 * Enforced **Risk-Off** (Defensive) parameters: Top 5 Low Volatility + Top 5 High Dividend Yield stocks.
 
-### 2. Macro-Financial Risk Scoreboard
+### 2. Price integrity gate
+Vendor history for thinner, mostly non-US listings is occasionally corrupt at
+the source: `LIN.DE` (Linde AG) alternates between 0.02 and 305 within a single
+April 2008 week - 126 separate moves beyond +/-100%, the largest +3,748,999% -
+while the same company's US listing (`LIN`) is smooth. Left alone that alone
+inflated a mirror's annualised return from 9.4% to 20.2%.
+
+`sanitise_prices()` in `backtest_engine.py` now gates **every** strategy's price
+data, on load and on download:
+
+* a **structurally damaged** series is dropped - any non-finite return (a price
+  hitting zero), any move beyond +/-10,000%, or more than two moves beyond
+  +/-1,000%;
+* an otherwise sound series has the individual impossible day blanked to `NaN`,
+  so the forward-fill carries the last good price and the position earns ~0 that
+  day instead of a fictitious jump.
+
+Both events are logged with the affected tickers. Roughly 0.3% of the fetched
+universe is affected.
+
+### 3. Macro-Financial Risk Scoreboard
 * Programmed `generate_risk_kpi.py` to fetch daily leading economic variables from FRED and Yahoo Finance:
   * **Sahm Rule Real-time recession indicator** (FRED: `SAHMREALTIME`, Weight: 15%)
   * **MOVE Index bond volatility** (Yahoo: `^MOVE`, Weight: 20%)
@@ -85,11 +105,13 @@ Open your browser and navigate to:
 
 ## 🇳🇴 NBIM — Norway's sovereign wealth fund
 
-`NBIM` mirrors the **equity portfolio of Norges Bank Investment Management**,
-which manages Norway's Government Pension Fund Global. Unlike every other
-strategy here it is not rule-generated: its holdings *are the fund's own
-published positions*, archived from its public holdings reports back to 1998
-(31 reports; semiannual since 2024, annual before).
+This project mirrors **Norges Bank Investment Management**, which manages
+Norway's Government Pension Fund Global, as **two** strategies. Unlike every
+other strategy here they are not rule-generated: the holdings *are the fund's
+own published positions*, archived from its public reports back to 1998
+(31 equity reports; semiannual since 2024, annual before).
+
+**`NBIM_Equities`** - the equity book:
 
 * **Weights** are the fund's reported position values, so the mirror reproduces
   NBIM's own relative positioning rather than an equal weighting.
@@ -100,25 +122,39 @@ published positions*, archived from its public holdings reports back to 1998
   resolved to a Yahoo Finance symbol and each mapping is verified against the
   fund's own disclosed ownership stake. Method, coverage figures and the
   per-company audit trail are in **[`nbim/README.md`](nbim/README.md)**.
-* **Scale:** the top 250 positions of each report — 63% of the fund's equity
+* **Scale:** the top 250 positions of each report - 63% of the fund's equity
   book for the most recent report.
-* **Equities only:** fixed income, unlisted real estate and renewable energy
-  infrastructure (about 30% of the fund) have no tradeable price history and are
-  excluded rather than approximated.
+
+**`NBIM_Bonds`** - the bond book, about 30% of the fund and the fund's real
+de-risking sleeve. NBIM publishes it too, so its composition was measured
+rather than guessed: **69% government and government-related** (US Treasury,
+Japan, UK, Germany, France...), **27% corporate** (largely banks) and **7%
+securitized**. Individual bonds have no price series, so the sleeve is emulated
+with three US-listed bond ETFs weighted to that mix - `AGG` 30%, `IEF` 50%,
+`LQD` 20% - on the fund's reporting cadence. See
+**[`nbim/README.md`](nbim/README.md)** section 5 for the derivation and its
+approximations.
+
+* Unlisted real estate and renewable energy infrastructure (~2% of the fund)
+  still cannot be simulated at all.
 
 ---
 
-## 📊 Backtest Performance Summary (2004 – August 2026)
+## 📊 Backtest Performance Summary (2004 – October 2026)
 
 | Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Primary Driver |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Ult-GoldenCross`** | **16,246.8%** | **25.3%** | **-43.4%** | 0.97 | **Best de-risking rule:** 50/200 SMA cross beats every macro trigger. |
-| **`Ult-VolTarget`** | 14,782.6% | 24.8% | -48.5% | 0.95 | Continuous 15% vol scaling; smooth de-risking in stress. |
-| **`Ult-Momentum10`** | 14,732.3% | 24.7% | -44.8% | **0.99** | **Highest Sharpe:** pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
-| **`Ult-Momentum10-R2000`** | 531,045.6% | 46.1% | -72.5% | 0.67 | **Small-cap variant (Russell 2000):** same strategy on the IWM constituents. ⚠ Headline return is massively inflated by survivorship bias (universe = today's members; delisted small caps have no history). Expect far lower live results and brutal drawdowns. |
-| **`Ult-Hybrid`** | 11,515.4% | 23.4% | -44.9% | 0.91 | Macro-score scaling + 200-day SMA emergency brake. |
-| **`NBIM`** | 679.1% | 9.4% | -50.9% | 0.36 | **Sovereign wealth fund mirror:** holds the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Equities only — the bond/real-estate/renewables ~30% of the fund is excluded, and renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
-| *S&P 500 (SPY)* | 953.7% | 11.0% | -55.2% | 0.39 | Passive benchmark buy-and-hold. |
+| **`Ult-GoldenCross`** | 197,883.8% | 39.5% | -35.2% | 1.35 | 50/200 SMA cross; the strongest of the regime-switching rules. |
+| **`Ult-VolTarget`** | 97,492.6% | 35.3% | -45.1% | 1.20 | Continuous 15% vol scaling; smooth de-risking in stress. |
+| **`Ult-Momentum10`** | 395,062.6% | 43.8% | -43.3% | 1.30 | Pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
+| **`Ult-Momentum10-R2000`** | 26,754.4% | 27.8% | -71.6% | 0.57 | **Small-cap variant (Russell 2000):** same strategy on the IWM constituents. ⚠ Headline return is massively inflated by survivorship bias (universe = today's members; delisted small caps have no history) and is not reproducible between runs. Expect far lower live results and brutal drawdowns. |
+| **`Ult-Hybrid`** | 69,826.3% | 33.3% | -43.5% | 1.14 | Macro-score scaling + 200-day SMA emergency brake. |
+| **`NBIM_Equities`** | 687.6% | 9.5% | -50.5% | 0.37 | **Sovereign wealth fund — equity book:** the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
+| **`NBIM_Bonds`** | 102.0% | 3.1% | -21.7% | -0.15 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG`/`IEF`/`LQD` weighted to NBIM's disclosed 69% government / 27% corporate / 7% securitized mix. |
+| *S&P 500 (SPY)* | 950.1% | 10.9% | -55.2% | 0.39 | Passive benchmark buy-and-hold. |
+
+*Figures are the current production run (`dashboard/results.json`, regenerated daily by the
+nightly pipeline). The dashboard is always authoritative.*
 
 ---
 

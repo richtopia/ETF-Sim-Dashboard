@@ -94,13 +94,26 @@ etfs:
 
 
 
-  - name: "NBIM"
+  - name: "NBIM_Equities"
     description: "Norges Bank Investment Management - Norway's sovereign wealth fund equity portfolio, mirrored from the fund's own published holdings"
     universe: "nbim"
     selection_rule: "nbim_holdings"
     n: 250
     weighting: "reported"
     rebalance_frequency: "nbim"
+
+  - name: "NBIM_Bonds"
+    description: "Fixed-income sleeve of Norway's sovereign wealth fund, emulated with listed bond ETFs (the fund's bond book is ~69% government, ~27% corporate, ~7% securitized)"
+    universe: "bond_proxy"
+    selection_rule: "fixed_weights"
+    weights:
+      AGG: 0.30
+      IEF: 0.50
+      LQD: 0.20
+    n: 3
+    weighting: "target_blend"
+    rebalance_frequency: "nbim"
+
 
 benchmarks:
   - ticker: "SPY"

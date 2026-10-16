@@ -203,10 +203,16 @@
     <!-- Script to load results.json and render definitions -->
     <script>
         const LOGIC_DEFINITIONS = {
-            "NBIM": {
+            "NBIM_Bonds": {
+                formula: "Constant blend of listed bond ETFs, rebalanced on the fund's reporting cadence",
+                logic: "The fund's fixed-income book is about 1,600 individual issues - 69% government and government-related (US Treasury, Japan, UK, Germany, France, Spain, Australia, New Zealand), 27% corporate (largely banks) and 7% securitized - spread 56% North America, 30% Europe, 8% Asia. Individual bonds have no tradeable price series, so the sleeve is emulated with three US-listed ETFs with history back to 2003: AGG (US aggregate: Treasuries + agency MBS + investment-grade corporate), IEF (7-10y US Treasuries) and LQD (US investment-grade corporate). The 30/50/20 blend reproduces the fund's government-heavy sector mix rather than a corporate-heavy one. No single pre-existing ETF combines a global government tilt with the required history: the global aggregate UCITS funds and BNDW all launched after 2013, which a 2004-start backtest cannot use.",
+                warning: "⚠ Approximation: the fund's bond book is global and largely currency-hedged, while all three proxies are US-listed and USD-denominated. The sector mix is matched; the currency composition and the inflation-linked component are not.",
+                color: "#0f766e"
+            },
+            "NBIM_Equities": {
                 formula: "Rebalances to the fund's own published holdings, weighted by reported position value",
                 logic: "Reproduces the equity portfolio of Norges Bank Investment Management, which manages Norway's sovereign wealth fund (Government Pension Fund Global). Positions and weights come from the fund's own published holdings reports, archived under nbim/. The portfolio rebalances on the fund's reporting dates - semiannually since 2024, annually before - applied with a 60-day lag so the simulation never trades on figures that were not yet public. Companies are identified by name and country in the source data and resolved to Yahoo Finance tickers, each verified against the fund's disclosed ownership stake; see nbim/ticker_review.csv for the audit trail and the coverage note in the README.",
-                warning: "⚠ Coverage and bias: the mirror holds the largest positions of each report, not all ~7,000 companies, so it tracks the fund's concentrated core rather than the whole book. Fixed income, unlisted real estate and renewable infrastructure (about 30% of the fund) cannot be simulated and are excluded. Names that could not be resolved to a price history are dropped and the remaining weights renormalised.",
+                warning: "⚠ Coverage and bias: the mirror holds the largest positions of each report, not all ~7,000 companies, so it tracks the fund's concentrated core rather than the whole book. The fund's bond sleeve is simulated separately as NBIM_Bonds; unlisted real estate and renewable infrastructure cannot be simulated. Names that could not be resolved to a price history are dropped and the remaining weights renormalised.",
                 color: "#ba0c2f"
             },
             "MAG 10": {
