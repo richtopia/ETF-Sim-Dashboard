@@ -81,14 +81,36 @@ inflated a mirror's annualised return from 9.4% to 20.2%.
 data, on load and on download:
 
 * a **structurally damaged** series is dropped - any non-finite return (a price
-  hitting zero), any move beyond +/-10,000%, or more than two moves beyond
+  hitting zero), any move beyond +/-10,000%, more than two moves beyond
+  +/-1,000%, or more than ten moves beyond +/-100% *and* at least one beyond
   +/-1,000%;
 * an otherwise sound series has the individual impossible day blanked to `NaN`,
   so the forward-fill carries the last good price and the position earns ~0 that
-  day instead of a fictitious jump.
+  day instead of a fictitious jump. A day counts as impossible if it moves more
+  than +/-1,000%, falls more than -90%, or carries a non-positive price - the
+  vendor emits 0 and negative sentinels (`DP4B.HM` -20.39, `MRSK.VI` -509.84);
+* that repair is then **verified**, because blanking only works when the
+  corruption is an isolated print. When it is instead a *level shift* - a stale
+  or unadjusted segment - the forward-fill carries the old level into the next
+  real observation and the same impossible move reappears one day later. `TDS`
+  2005-05-16 is the canonical case: 0.5459 -> 22.2449 is +3,975%, and blanking
+  it merely moves the +4,039% jump to the *following* day, leaving the net
+  effect identical to doing nothing. The gate therefore simulates the
+  forward-fill the engine applies next and drops any ticker that still shows an
+  impossible move, instead of blanking a day and calling it repaired.
 
-Both events are logged with the affected tickers. Roughly 0.3% of the fetched
-universe is affected.
+Both events are logged with the affected tickers. Measuring the full fetched
+universe (2,701 tickers): **27 dropped outright (1.0%) and 7 repaired (0.3%)**.
+
+**Residual, measured.** Moves between +/-100% and +/-1,000% are counted as
+*extreme* rather than *impossible*, so a few thin foreign lines still carry
+split-style artefacts underneath that bar in the current production frame:
+`8766.T` (992.9% in a day), `GE.BA` (435%), `CGUD` (354%) and `RELIANCE.NS`
+(337%). They remain in the universe - none was selected around its jump day in
+the current run, so the published numbers are unaffected - but the bar could be
+tightened: 500% would remove `8766.T`, 300% all four. `_check_adjustments.py`
+already reconstructs total-return series and, folded into the pipeline, would
+catch exactly this pattern.
 
 ### 3. Macro-Financial Risk Scoreboard
 * Programmed `generate_risk_kpi.py` to fetch daily leading economic variables from FRED and Yahoo Finance:
@@ -154,7 +176,7 @@ approximations.
 | **`Ult-Momentum10`** | 392,379.2% | 43.8% | -43.3% | 1.30 | Pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
 | **`Ult-Hybrid`** | 69,594.7% | 33.3% | -43.5% | 1.14 | Macro-score scaling + 200-day SMA emergency brake. |
 | **`NBIM_Equities`** | 670.3% | 9.4% | -53.1% | 0.34 | **Sovereign wealth fund — equity book:** the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
-| **`NBIM_Bonds`** | 90.9% | 2.9% | -18.4% | -0.23 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG`/`IEF`/`LQD` weighted to NBIM's disclosed 69% government / 27% corporate / 7% securitized mix. |
+| **`NBIM_Bonds`** | 90.9% | 2.9% | -18.4% | -0.23 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG` alone - the only aggregate bond ETF whose history covers the 2004-start backtest. The fund's measured 69% government / 27% corporate / 7% securitized mix is a property of `AGG` itself, not a tilt applied on top of it. |
 | *S&P 500 (SPY)* | 950.1% | 10.9% | -55.2% | 0.39 | Passive benchmark buy-and-hold. |
 
 *Figures are the current production run (`dashboard/results.json`, regenerated daily by the

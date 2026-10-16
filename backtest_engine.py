@@ -224,6 +224,12 @@ EXTREME_DAILY_MOVE = 1.0         # 100%
 MAX_EXTREME_DAYS = 10
 # No real security moves 100x in a day.
 ABSURD_DAILY_MOVE = 100.0
+# A 90%+ one-day collapse in a large-cap is not a market move, it is bad data.
+# Needed because corruption arrives in reciprocal pairs: a bogus low print
+# (-99%, below the +-1,000% bar) followed by a return to the true level
+# (+9,900%).  Without an explicit plunge test the bogus low survives, the
+# paired jump is blanked, and the forward-fill re-creates it a day later.
+PLUNGE_DAILY_MOVE = 0.9
 
 
 def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
@@ -235,14 +241,26 @@ def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
     +3,748,999% - while the same company's US listing (LIN) is smooth.  Feeding
     that into a portfolio produces a fictitious return.
 
-    Two responses, because the two cases need different treatment:
+    A ticker is **dropped** outright when its series is structurally damaged:
 
-    * A series whose damage is structural is **dropped**: any non-finite return
-      (a price hitting zero), any move beyond +/-10,000%, or more than two moves
-      beyond +/-1,000%.  Its history is not usable anywhere.
-    * An otherwise sound series has the individual impossible day **blanked** to
-      NaN, so the surrounding forward-fill carries the last good price and the
-      position earns ~0 that day instead of a fictitious jump.
+    * any non-finite return (a price hitting zero);
+    * any single-day move beyond +/-10,000%;
+    * any single-day fall beyond -90%;
+    * any non-positive price (zero or negative);
+    * more than two single-day moves beyond +/-1,000%; or
+    * more than ten moves beyond +/-100% *and* at least one beyond +/-1,000%
+      (a series that violent is not a market, it is a bad feed).
+
+    For everything else the impossible day is blanked to NaN and the repair is
+    then **verified**, because blanking only works when the corruption is an
+    isolated bad print: the next genuine price restores the level.  When the
+    corruption is instead a *level shift* - a stale or unadjusted segment - the
+    forward-fill carries the old level into the next real observation and the
+    same impossible move reappears one day later.  The engine applies its
+    forward-fill immediately after this function, so that fill is simulated here
+    and any ticker still showing an impossible move is dropped rather than
+    repaired.  (TDS 2005-05-16 is the canonical case: 0.5459 -> 22.2449 is
+    +3,975%, and blanking it just moved the +4,039% jump to the following day.)
 
     Returns the cleaned frame; dropped tickers are absent from it.
     """
@@ -251,7 +269,13 @@ def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
 
     returns = prices.pct_change()
     non_finite = (~np.isfinite(returns)) & returns.notna()
-    absurd = (returns.abs() > IMPOSSIBLE_DAILY_MOVE) | non_finite
+    # A non-positive price is not a price: the vendor emits 0 and negative
+    # sentinels (DP4B.HM -20.39, MRSK.VI -509.84, CGUD 0.00 all reached
+    # production), and a zero makes the following day's return infinite.
+    absurd = ((returns.abs() > IMPOSSIBLE_DAILY_MOVE)
+              | (returns < -PLUNGE_DAILY_MOVE)
+              | ((prices <= 0) & prices.notna())
+              | non_finite)
     absurd_days = absurd.sum()
     extreme_days = (returns.abs() > EXTREME_DAILY_MOVE).sum()
 
@@ -270,13 +294,28 @@ def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
         return clean
 
     mask = absurd[clean.columns]
-    repaired = mask.sum()
-    repaired = repaired[repaired > 0]
-    if len(repaired):
-        logger.warning(
-            "Blanked %d impossible price day(s) across %d ticker(s): %s",
-            int(repaired.sum()), len(repaired), ", ".join(repaired.index[:15]))
+    blanked = mask.sum()
+    blanked = blanked[blanked > 0]
+    if len(blanked):
         clean = clean.mask(mask)
+
+        # Verify the repair survives the forward-fill the engine applies next.
+        probe = clean.ffill(limit=5).bfill(limit=5).pct_change()
+        probe_bad = ((probe.abs() > IMPOSSIBLE_DAILY_MOVE)
+                     | ((~np.isfinite(probe)) & probe.notna()))
+        unrepairable = [c for c in clean.columns if bool(probe_bad[c].any())]
+        if unrepairable:
+            logger.warning(
+                "Dropped %d ticker(s) whose price level shifts cannot be "
+                "repaired by blanking: %s",
+                len(unrepairable), ", ".join(sorted(unrepairable)))
+            clean = clean.drop(columns=unrepairable)
+            blanked = blanked.drop(labels=[c for c in unrepairable
+                                           if c in blanked.index], errors="ignore")
+        if len(blanked):
+            logger.warning(
+                "Blanked %d impossible price day(s) across %d ticker(s): %s",
+                int(blanked.sum()), len(blanked), ", ".join(blanked.index[:15]))
 
     return clean
 
