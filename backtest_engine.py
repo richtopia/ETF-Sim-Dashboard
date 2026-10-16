@@ -9,6 +9,7 @@ Core logic for:
 """
 
 import os
+import csv
 import json
 import logging
 import hashlib
@@ -399,145 +400,103 @@ def get_base_company_ticker(ticker: str) -> str:
     return mapping.get(ticker_upper, ticker_upper)
 
 
-def select_ult_yield(
-    prices: pd.DataFrame,
-    shares: dict[str, float],
-    dividends: pd.DataFrame,
-    macro: pd.DataFrame,
-    date: pd.Timestamp,
-    n: int,
-) -> list[str]:
-    """Regime switching: Risk-off when T10Y2Y <= 0."""
-    risk_on = True
-    if macro is not None and not macro.empty and "T10Y2Y" in macro.columns:
-        macro_slice = macro.loc[:date, "T10Y2Y"].dropna()
-        if not macro_slice.empty:
-            t10y2y = macro_slice.iloc[-1]
-            if t10y2y <= 0:
-                risk_on = False
-
-    if risk_on:
-        p1 = select_top_n_by_momentum(prices, date, 5)
-        p2 = select_top_n_by_market_cap(prices, shares, date, 5)
-    else:
-        p1 = select_top_n_by_low_volatility(prices, date, 5)
-        p2 = select_top_n_by_high_dividend(prices, dividends, date, 5)
-
-    combined = []
-    seen_comp = set()
-    for t in p1 + p2:
-        base = get_base_company_ticker(t)
-        if base not in seen_comp:
-            combined.append(t)
-            seen_comp.add(base)
-
-    return combined[:n]
-
-
-def select_ult_vix(
-    prices: pd.DataFrame,
-    shares: dict[str, float],
-    dividends: pd.DataFrame,
-    vix_prices: pd.Series,
-    date: pd.Timestamp,
-    n: int,
-) -> list[str]:
-    """Regime switching: Risk-off when VIX > 20."""
-    risk_on = True
-    if vix_prices is not None and not vix_prices.empty:
-        vix_slice = vix_prices.loc[:date].dropna()
-        if not vix_slice.empty:
-            vix_val = vix_slice.iloc[-1]
-            if vix_val > 20:
-                risk_on = False
-
-    if risk_on:
-        p1 = select_top_n_by_momentum(prices, date, 5)
-        p2 = select_top_n_by_market_cap(prices, shares, date, 5)
-    else:
-        p1 = select_top_n_by_low_volatility(prices, date, 5)
-        p2 = select_top_n_by_high_dividend(prices, dividends, date, 5)
-
-    combined = []
-    seen_comp = set()
-    for t in p1 + p2:
-        base = get_base_company_ticker(t)
-        if base not in seen_comp:
-            combined.append(t)
-            seen_comp.add(base)
-
-    return combined[:n]
-
-
-def select_ult_200sma(
+def select_ult_goldencross(
     prices: pd.DataFrame,
     shares: dict[str, float],
     dividends: pd.DataFrame,
     benchmark_prices: pd.Series,
     date: pd.Timestamp,
-    n: int,
-) -> list[str]:
-    """Regime switching: Risk-off when benchmark price < 200-day SMA."""
+    n: int = 10,
+) -> dict[str, float]:
+    """Golden-cross regime switch: Risk-off when SPY 50d SMA < 200d SMA.
+
+    Growth sleeve (top-5 momentum + top-5 market cap) at 100% when the
+    50d SMA is at or above the 200d SMA; otherwise 100% defensive
+    (top-5 low vol + top-5 dividend). Returns a ticker->weight dict.
+    """
     risk_on = True
     if benchmark_prices is not None and not benchmark_prices.empty:
         benchmark_slice = benchmark_prices.loc[:date].dropna()
         if len(benchmark_slice) >= 200:
+            sma_50 = benchmark_slice.tail(50).mean()
             sma_200 = benchmark_slice.tail(200).mean()
-            latest_price = benchmark_slice.iloc[-1]
-            if latest_price < sma_200:
+            if sma_50 < sma_200:
                 risk_on = False
 
-    if risk_on:
-        p1 = select_top_n_by_momentum(prices, date, 5)
-        p2 = select_top_n_by_market_cap(prices, shares, date, 5)
-    else:
-        p1 = select_top_n_by_low_volatility(prices, date, 5)
-        p2 = select_top_n_by_high_dividend(prices, dividends, date, 5)
-
-    combined = []
-    seen_comp = set()
-    for t in p1 + p2:
-        base = get_base_company_ticker(t)
-        if base not in seen_comp:
-            combined.append(t)
-            seen_comp.add(base)
-
-    return combined[:n]
+    g_pct = 1.0 if risk_on else 0.0
+    return build_ult_sleeve_weights(prices, shares, dividends, date, g_pct)
 
 
-def select_ult_riskkpi(
+def select_ult_voltarget(
     prices: pd.DataFrame,
     shares: dict[str, float],
     dividends: pd.DataFrame,
-    risk_kpi_scores: pd.Series,
+    benchmark_prices: pd.Series,
     date: pd.Timestamp,
-    n: int,
-) -> list[str]:
-    """Regime switching: Risk-off when Consolidated Risk Score >= 50."""
-    risk_on = True
-    if risk_kpi_scores is not None and not risk_kpi_scores.empty:
-        score_slice = risk_kpi_scores.loc[:date].dropna()
-        if not score_slice.empty:
-            latest_score = score_slice.iloc[-1]
-            if latest_score >= 50.0:
-                risk_on = False
+    n: int = 10,
+) -> dict[str, float]:
+    """Volatility-targeting regime scale (Moreira & Muir style).
 
-    if risk_on:
-        p1 = select_top_n_by_momentum(prices, date, 5)
-        p2 = select_top_n_by_market_cap(prices, shares, date, 5)
-    else:
-        p1 = select_top_n_by_low_volatility(prices, date, 5)
-        p2 = select_top_n_by_high_dividend(prices, dividends, date, 5)
+    Growth weight = min(1, VOL_TARGET / SPY 20d realized vol); the rest
+    goes to the defensive sleeve. Calm markets -> 100% growth, volatile
+    markets -> scaled down smoothly. Returns a ticker->weight dict.
+    """
+    vol_target = 0.15  # annualized vol target
+    g_pct = 1.0
+    if benchmark_prices is not None and not benchmark_prices.empty:
+        benchmark_slice = benchmark_prices.loc[:date].dropna()
+        if len(benchmark_slice) >= 20:
+            vol20 = benchmark_slice.pct_change().tail(20).std() * np.sqrt(
+                TRADING_DAYS_PER_YEAR)
+            if vol20 > 0:
+                g_pct = float(min(1.0, vol_target / vol20))
 
-    combined = []
-    seen_comp = set()
-    for t in p1 + p2:
+    return build_ult_sleeve_weights(prices, shares, dividends, date, g_pct)
+
+
+def build_ult_sleeve_weights(
+    prices: pd.DataFrame,
+    shares: dict[str, float],
+    dividends: pd.DataFrame,
+    date: pd.Timestamp,
+    g_pct: float,
+) -> dict[str, float]:
+    """Split the portfolio between the growth and defensive sleeves.
+
+    g_pct: share of the portfolio in the growth sleeve (0..1); the rest
+    is held in the defensive sleeve.
+    """
+    weights: dict[str, float] = {}
+    g_pct = float(min(1.0, max(0.0, g_pct)))
+
+    growth_tickers = []
+    seen_g_comp = set()
+    for t in select_top_n_by_momentum(prices, date, 5) + \
+            select_top_n_by_market_cap(prices, shares, date, 5):
         base = get_base_company_ticker(t)
-        if base not in seen_comp:
-            combined.append(t)
-            seen_comp.add(base)
+        if base not in seen_g_comp:
+            growth_tickers.append(t)
+            seen_g_comp.add(base)
 
-    return combined[:n]
+    defensive_tickers = []
+    seen_d_comp = set()
+    for t in select_top_n_by_low_volatility(prices, date, 5) + \
+            select_top_n_by_high_dividend(prices, dividends, date, 5):
+        base = get_base_company_ticker(t)
+        if base not in seen_d_comp:
+            defensive_tickers.append(t)
+            seen_d_comp.add(base)
+
+    if g_pct > 0 and growth_tickers:
+        g_w = g_pct / len(growth_tickers)
+        for t in growth_tickers:
+            weights[t] = weights.get(t, 0.0) + g_w
+    d_pct = 1.0 - g_pct
+    if d_pct > 0 and defensive_tickers:
+        d_w = d_pct / len(defensive_tickers)
+        for t in defensive_tickers:
+            weights[t] = weights.get(t, 0.0) + d_w
+    return weights
 
 
 def compute_equal_weights(tickers: list[str]) -> dict[str, float]:
@@ -548,21 +507,19 @@ def compute_equal_weights(tickers: list[str]) -> dict[str, float]:
     return {t: w for t in tickers}
 
 
-def select_ult_hybrid_weights(
-    prices: pd.DataFrame,
-    shares: dict[str, float],
-    dividends: pd.DataFrame,
+def ult_regime_defensive_pct(
     benchmark_prices: pd.Series,
     risk_kpi_scores: pd.Series,
     date: pd.Timestamp,
-) -> dict[str, float]:
-    """
-    Hybrid quantitative portfolio strategy:
-    - 100% Defensive if S&P 500 < 200 SMA (Emergency brake)
-    - Else, allocation determined by Consolidated Risk Score:
-        - Score < 40: 100% Growth
-        - Score 40-60: 50% Growth / 50% Defensive
-        - Score > 60: 100% Defensive
+) -> tuple[float, float]:
+    """Shared Ult-Hybrid regime logic.
+
+    Returns (defensive_pct, score):
+        - 100% Defensive if S&P 500 < 200 SMA (Emergency brake)
+        - Else, allocation determined by Consolidated Risk Score:
+            - Score < 40: 100% Growth
+            - Score 40-60: 50% Growth / 50% Defensive
+            - Score > 60: 100% Defensive
     """
     # 1. Determine technical trend (200 SMA)
     below_sma = False
@@ -583,14 +540,34 @@ def select_ult_hybrid_weights(
 
     # 3. Determine defensive weight percentage
     if below_sma:
-        defensive_pct = 1.0
-    else:
-        if score < 40.0:
-            defensive_pct = 0.0
-        elif score <= 60.0:
-            defensive_pct = 0.5
-        else:
-            defensive_pct = 1.0
+        return 1.0, score
+    if score < 40.0:
+        return 0.0, score
+    if score <= 60.0:
+        return 0.5, score
+    return 1.0, score
+
+
+def select_ult_hybrid_weights(
+    prices: pd.DataFrame,
+    shares: dict[str, float],
+    dividends: pd.DataFrame,
+    benchmark_prices: pd.Series,
+    risk_kpi_scores: pd.Series,
+    date: pd.Timestamp,
+) -> dict[str, float]:
+    """
+    Hybrid quantitative portfolio strategy:
+    - 100% Defensive if S&P 500 < 200 SMA (Emergency brake)
+    - Else, allocation determined by Consolidated Risk Score:
+        - Score < 40: 100% Growth
+        - Score 40-60: 50% Growth / 50% Defensive
+        - Score > 60: 100% Defensive
+    - Growth sleeve    = top-5 momentum + top-5 market cap (dedup by company)
+    - Defensive sleeve = top-5 low volatility + top-5 dividend yield
+    """
+    defensive_pct, _ = ult_regime_defensive_pct(
+        benchmark_prices, risk_kpi_scores, date)
 
     # 4. Get Growth and Defensive assets
     p_mom = select_top_n_by_momentum(prices, date, 5)
@@ -630,6 +607,56 @@ def select_ult_hybrid_weights(
     return weights
 
 
+def select_ult_mom10_weights(
+    prices: pd.DataFrame,
+    shares: dict[str, float],
+    dividends: pd.DataFrame,
+    benchmark_prices: pd.Series,
+    risk_kpi_scores: pd.Series,
+    date: pd.Timestamp,
+) -> dict[str, float]:
+    """Ult-Hybrid with a pure top-10 momentum growth sleeve.
+
+    Identical regime logic (200d SMA emergency brake + Consolidated Risk
+    Score scaling) and identical defensive sleeve (top-5 low volatility +
+    top-5 dividend yield). The only difference: the growth sleeve is the
+    top-10 stocks by trailing 12-month momentum (no market-cap sleeve) -
+    demonstrating the momentum factor on its own.
+    """
+    defensive_pct, _ = ult_regime_defensive_pct(
+        benchmark_prices, risk_kpi_scores, date)
+
+    growth_tickers = []
+    seen_g_comp = set()
+    for t in select_top_n_by_momentum(prices, date, 10):
+        base = get_base_company_ticker(t)
+        if base not in seen_g_comp:
+            growth_tickers.append(t)
+            seen_g_comp.add(base)
+
+    p_vol = select_top_n_by_low_volatility(prices, date, 5)
+    p_div = select_top_n_by_high_dividend(prices, dividends, date, 5)
+    defensive_tickers = []
+    seen_d_comp = set()
+    for t in p_vol + p_div:
+        base = get_base_company_ticker(t)
+        if base not in seen_d_comp:
+            defensive_tickers.append(t)
+            seen_d_comp.add(base)
+
+    weights = {}
+    growth_weight_pct = 1.0 - defensive_pct
+    if growth_weight_pct > 0 and growth_tickers:
+        g_w = growth_weight_pct / len(growth_tickers)
+        for t in growth_tickers:
+            weights[t] = weights.get(t, 0.0) + g_w
+    if defensive_pct > 0 and defensive_tickers:
+        d_w = defensive_pct / len(defensive_tickers)
+        for t in defensive_tickers:
+            weights[t] = weights.get(t, 0.0) + d_w
+    return weights
+
+
 # ---------------------------------------------------------------------------
 # Portfolio simulation
 # ---------------------------------------------------------------------------
@@ -647,6 +674,7 @@ def simulate_portfolio(
     vix_prices: pd.Series = None,
     benchmark_prices: pd.Series = None,
     risk_kpi_scores: pd.Series = None,
+    nbim_weights: dict = None,
 ) -> tuple[pd.Series, list[dict]]:
     """
     Simulate a portfolio with monthly rebalancing.
@@ -668,11 +696,41 @@ def simulate_portfolio(
     for i, date in enumerate(prices.index):
         # Check if it's a rebalance date
         if date in rebalance_dates:
+            # The old holdings earn the day-D return first: the rebalance
+            # happens at the close of day D (signal uses D's close, new
+            # weights take effect from D+1).
+            if current_tickers:
+                day_return = 0.0
+                for ticker in current_tickers:
+                    if ticker in daily_returns.columns:
+                        ret = daily_returns.loc[date, ticker]
+                        if pd.notna(ret):
+                            day_return += current_weights.get(ticker, 0) * ret
+                current_value = current_value * (1 + day_return)
+
             # Select stocks and compute weights
-            if selection_rule == "ult_hybrid":
-                new_weights = select_ult_hybrid_weights(
-                    prices, shares, dividends, benchmark_prices, risk_kpi_scores, date
-                )
+            if selection_rule in ("ult_hybrid", "ult_goldencross",
+                                  "ult_voltarget", "ult_mom10",
+                                  "nbim_holdings"):
+                if selection_rule == "nbim_holdings":
+                    # Fixed weights published by the fund for this period
+                    new_weights = (nbim_weights or {}).get(
+                        date.strftime("%Y-%m-%d"), {})
+                elif selection_rule == "ult_hybrid":
+                    new_weights = select_ult_hybrid_weights(
+                        prices, shares, dividends, benchmark_prices,
+                        risk_kpi_scores, date
+                    )
+                elif selection_rule == "ult_goldencross":
+                    new_weights = select_ult_goldencross(
+                        prices, shares, dividends, benchmark_prices, date)
+                elif selection_rule == "ult_voltarget":
+                    new_weights = select_ult_voltarget(
+                        prices, shares, dividends, benchmark_prices, date)
+                else:
+                    new_weights = select_ult_mom10_weights(
+                        prices, shares, dividends, benchmark_prices,
+                        risk_kpi_scores, date)
                 if not new_weights:
                     logger.warning(f"No weights calculated on {date}, keeping previous holdings")
                 else:
@@ -681,14 +739,6 @@ def simulate_portfolio(
             else:
                 if selection_rule == "top_n_by_market_cap":
                     new_tickers = select_top_n_by_market_cap(prices, shares, date, n)
-                elif selection_rule == "ult_yield":
-                    new_tickers = select_ult_yield(prices, shares, dividends, macro, date, n)
-                elif selection_rule == "ult_vix":
-                    new_tickers = select_ult_vix(prices, shares, dividends, vix_prices, date, n)
-                elif selection_rule == "ult_200sma":
-                    new_tickers = select_ult_200sma(prices, shares, dividends, benchmark_prices, date, n)
-                elif selection_rule == "ult_riskkpi":
-                    new_tickers = select_ult_riskkpi(prices, shares, dividends, risk_kpi_scores, date, n)
                 else:
                     raise ValueError(f"Unknown selection rule: {selection_rule}")
 
@@ -818,7 +868,7 @@ def load_risk_kpi_scores() -> pd.Series:
     """Load Consolidated Risk Scores from cached risk_kpi.json."""
     path = Path(__file__).parent / "dashboard" / "risk_kpi.json"
     if not path.exists():
-        logger.warning(f"risk_kpi.json not found at {path}, cannot run Ult-RiskKPI portfolio simulation")
+        logger.warning(f"risk_kpi.json not found at {path}, cannot run Ult-Hybrid portfolio simulation")
         return pd.Series(dtype=float)
     try:
         with open(path) as f:
@@ -829,6 +879,101 @@ def load_risk_kpi_scores() -> pd.Series:
     except Exception as e:
         logger.error(f"Failed to parse risk_kpi.json: {e}")
         return pd.Series(dtype=float)
+
+
+# ---------------------------------------------------------------------------
+# NBIM (Norges Bank Investment Management) sovereign wealth fund mirror
+# ---------------------------------------------------------------------------
+
+NBIM_DIR = Path(__file__).parent / "nbim"
+
+# NBIM publishes the annual report in late February and the half-year report in
+# August, so positions are public roughly 60 days after the period end.  Weights
+# are applied 60 days after the snapshot date so the simulation never trades on
+# data the fund had not yet published.
+NBIM_PUBLICATION_LAG_DAYS = 60
+
+
+def load_nbim_ticker_map() -> dict:
+    """Return the archived (name|country) -> Yahoo symbol map."""
+    path = NBIM_DIR / "ticker_map.json"
+    if not path.exists():
+        logger.warning("nbim/ticker_map.json missing - run nbim/build_ticker_map.py")
+        return {}
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def build_nbim_rebalances(
+    prices: pd.DataFrame,
+    start_date: str,
+    end_date: str,
+    top_n: int = 250,
+) -> tuple[list[pd.Timestamp], dict]:
+    """Rebalance schedule + target weights from the archived NBIM snapshots.
+
+    The fund's published market values are used directly as portfolio weights
+    (renormalised across the holdings we can actually price), so the mirror
+    reproduces NBIM's own relative positioning rather than an equal weighting.
+
+    Returns (rebalance_dates, {date_str: {ticker: weight}}).
+    """
+    ticker_map = load_nbim_ticker_map()
+    holdings_dir = NBIM_DIR / "cache" / "holdings"
+    rebalances: list[pd.Timestamp] = []
+    weights: dict = {}
+
+    # Guard against corrupt price histories.  A few non-US tickers carry stale
+    # or near-zero quotes that turn into absurd daily jumps in the cached data
+    # (Linde AG shows -99.8% and then +24,471% in April 2008), which would
+    # otherwise dominate the portfolio's return.  Anything beyond +/-1000% in a
+    # single day is bad data, not a move, so the symbol is left out.
+    mapped = {entry["symbol"] for entry in ticker_map.values() if entry.get("symbol")}
+    present = [c for c in prices.columns if c in mapped]
+    if present:
+        daily = prices[present].pct_change()
+        corrupt = {c for c in present if daily[c].abs().max(skipna=True) > 10.0}
+    else:
+        corrupt = set()
+    if corrupt:
+        logger.warning(
+            "NBIM mirror: excluding %d ticker(s) with corrupt price history: %s",
+            len(corrupt), ", ".join(sorted(corrupt)))
+
+    for csv_path in sorted(holdings_dir.glob("eq_*.csv")):
+        snapshot = csv_path.stem.replace("eq_", "")
+        with csv_path.open(encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        top = sorted(rows, key=lambda r: -float(r["usd_value"]))[:top_n]
+
+        values: dict = {}
+        for row in top:
+            entry = ticker_map.get("%s|%s" % (row["name"], row["country"]))
+            if not entry:
+                continue
+            symbol = entry["symbol"]
+            if symbol in prices.columns and symbol not in corrupt:
+                values[symbol] = values.get(symbol, 0.0) + float(row["usd_value"])
+
+        total = sum(values.values())
+        if total <= 0:
+            continue
+
+        target = pd.Timestamp(snapshot) + timedelta(days=NBIM_PUBLICATION_LAG_DAYS)
+        later = prices.index[prices.index >= target]
+        if len(later) == 0:
+            continue
+        date = later[0]
+        if not (pd.Timestamp(start_date) <= date <= pd.Timestamp(end_date)):
+            continue
+
+        rebalances.append(date)
+        weights[date.strftime("%Y-%m-%d")] = {s: v / total for s, v in values.items()}
+        logger.info(
+            "NBIM rebalance %s -> %s: %d holdings, %.1fbn USD of positions covered",
+            snapshot, date.date(), len(values), total / 1e9)
+
+    return rebalances, weights
 
 
 # ---------------------------------------------------------------------------
@@ -889,9 +1034,15 @@ def run_backtest(config_path: str, start_date: str, end_date: str) -> dict:
     prices, dividends = fetch_prices_and_dividends(all_tickers, fetch_start, end_date)
     logger.info(f"Price data: {len(prices)} trading days, {len(prices.columns)} tickers")
 
-    # Fetch shares outstanding for market cap ranking
-    universe_tickers_flat = list(set(sum(all_universe_tickers.values(), [])))
-    available_tickers = [t for t in universe_tickers_flat if t in prices.columns]
+    # Fetch shares outstanding for market cap ranking.  Only universes whose
+    # strategies actually rank by market cap need it - a fixed-weight mirror
+    # such as NBIM contributes ~1,400 tickers that would otherwise cost one
+    # (slow) info lookup each for no benefit.
+    cap_universes = {cfg["universe"] for cfg in etf_configs
+                     if cfg["selection_rule"] != "nbim_holdings"}
+    cap_tickers = [t for u, tickers in all_universe_tickers.items()
+                   if u in cap_universes for t in tickers]
+    available_tickers = [t for t in set(cap_tickers) if t in prices.columns]
     shares = fetch_shares_outstanding(available_tickers)
 
     # Fetch FRED macro indicators
@@ -920,10 +1071,17 @@ def run_backtest(config_path: str, start_date: str, end_date: str) -> dict:
         universe_prices = prices[available]
 
         freq = etf_cfg.get("rebalance_frequency", "monthly")
-        # Rebalance dates only within actual backtest range
-        all_rebalance_dates = get_rebalance_dates(prices.index, freq)
-        rebalance_dates = [d for d in all_rebalance_dates if pd.Timestamp(start_date) <= d <= pd.Timestamp(end_date)]
-        logger.info(f"Rebalance dates ({freq}): {len(rebalance_dates)}")
+        nbim_weights = None
+        if etf_cfg["selection_rule"] == "nbim_holdings":
+            # Rebalance on NBIM's own reporting dates, not a calendar rule
+            rebalance_dates, nbim_weights = build_nbim_rebalances(
+                prices, start_date, end_date, etf_cfg.get("n", 250))
+            logger.info(f"NBIM rebalance dates: {len(rebalance_dates)}")
+        else:
+            # Rebalance dates only within actual backtest range
+            all_rebalance_dates = get_rebalance_dates(prices.index, freq)
+            rebalance_dates = [d for d in all_rebalance_dates if pd.Timestamp(start_date) <= d <= pd.Timestamp(end_date)]
+            logger.info(f"Rebalance dates ({freq}): {len(rebalance_dates)}")
 
         portfolio_values, holdings_log = simulate_portfolio(
             prices=universe_prices,
@@ -937,6 +1095,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str) -> dict:
             vix_prices=vix_prices,
             benchmark_prices=spy_prices,
             risk_kpi_scores=risk_kpi_scores,
+            nbim_weights=nbim_weights,
         )
 
         # Trim to actual backtest range

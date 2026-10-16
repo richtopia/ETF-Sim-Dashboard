@@ -52,34 +52,18 @@ etfs:
     weighting: "equal"
     rebalance_frequency: "13_months"
 
-  - name: "Ult-Yield"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (T10Y2Y <= 0)"
+  - name: "Ult-GoldenCross"
+    description: "Momentum/MC in risk-on, Low Vol/High Dividend in risk-off (SPY 50d SMA < 200d SMA)"
     universe: "sp500"
-    selection_rule: "ult_yield"
+    selection_rule: "ult_goldencross"
     n: 10
     weighting: "equal"
     rebalance_frequency: "monthly"
 
-  - name: "Ult-VIX"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (VIX > 20)"
+  - name: "Ult-VolTarget"
+    description: "Continuously scales Growth vs Defensive to target 15% realized volatility"
     universe: "sp500"
-    selection_rule: "ult_vix"
-    n: 10
-    weighting: "equal"
-    rebalance_frequency: "monthly"
-
-  - name: "Ult-200SMA"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (SPY < 200-day SMA)"
-    universe: "sp500"
-    selection_rule: "ult_200sma"
-    n: 10
-    weighting: "equal"
-    rebalance_frequency: "monthly"
-
-  - name: "Ult-RiskKPI"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (Consolidated Risk Score >= 50)"
-    universe: "sp500"
-    selection_rule: "ult_riskkpi"
+    selection_rule: "ult_voltarget"
     n: 10
     weighting: "equal"
     rebalance_frequency: "monthly"
@@ -92,11 +76,37 @@ etfs:
     weighting: "equal"
     rebalance_frequency: "monthly"
 
+  - name: "Ult-Momentum10"
+    description: "Ult-Hybrid regime logic with a pure top-10 momentum growth sleeve (no market-cap sleeve)"
+    universe: "sp500"
+    selection_rule: "ult_mom10"
+    n: 10
+    weighting: "equal"
+    rebalance_frequency: "monthly"
 
+  - name: "Ult-Momentum10-R2000"
+    description: "Ult-Momentum10 on the Russell 2000 universe (top-10 momentum + defensive from small caps)"
+    universe: "russell2000"
+    selection_rule: "ult_mom10"
+    n: 10
+    weighting: "equal"
+    rebalance_frequency: "monthly"
+
+
+
+  - name: "NBIM"
+    description: "Norges Bank Investment Management - Norway's sovereign wealth fund equity portfolio, mirrored from the fund's own published holdings"
+    universe: "nbim"
+    selection_rule: "nbim_holdings"
+    n: 250
+    weighting: "reported"
+    rebalance_frequency: "nbim"
 
 benchmarks:
   - ticker: "SPY"
     name: "S&P 500 (SPY)"
+  - ticker: "IWM"
+    name: "Russell 2000 (IWM)"
   - ticker: "EFA"
     name: "MSCI EAFE (EFA)"
   - ticker: "EEM"

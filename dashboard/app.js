@@ -569,25 +569,29 @@ function metricCard(label, value, subtitle, positive, focusDateMs = null, etfNam
 }
 
 function getETFColor(etf, i) {
-    if (etf.name === 'Ult-Yield') {
+    if (etf.name === 'Ult-GoldenCross') {
         // Vibrant Amber/Orange
         return { main: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)', border: 'rgba(245, 158, 11, 0.8)' };
     }
-    if (etf.name === 'Ult-VIX') {
-        // Unique vibrant rose/magenta
-        return { main: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)', border: 'rgba(236, 72, 153, 0.8)' };
-    }
-    if (etf.name === 'Ult-200SMA') {
-        // Emerald Green
-        return { main: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', border: 'rgba(16, 185, 129, 0.8)' };
-    }
-    if (etf.name === 'Ult-RiskKPI') {
+    if (etf.name === 'Ult-VolTarget') {
         // Vibrant Violet/Purple
         return { main: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)', border: 'rgba(139, 92, 246, 0.8)' };
+    }
+    if (etf.name === 'Ult-Momentum10-R2000') {
+        // Teal/Cyan - small-cap variant
+        return { main: '#06b6d4', bg: 'rgba(6, 182, 212, 0.12)', border: 'rgba(6, 182, 212, 0.8)' };
+    }
+    if (etf.name === 'Ult-Momentum10') {
+        // Vibrant rose/magenta
+        return { main: '#ec4899', bg: 'rgba(236, 72, 153, 0.12)', border: 'rgba(236, 72, 153, 0.8)' };
     }
     if (etf.name === 'Ult-Hybrid') {
         // Vibrant Sky Blue
         return { main: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.12)', border: 'rgba(14, 165, 233, 0.8)' };
+    }
+    if (etf.name === 'NBIM') {
+        // Norwegian red - sovereign wealth fund mirror
+        return { main: '#ba0c2f', bg: 'rgba(186, 12, 47, 0.12)', border: 'rgba(186, 12, 47, 0.8)' };
     }
     const isAnnual = etf.name.toLowerCase().includes('annual');
     if (isAnnual) {

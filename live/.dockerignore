@@ -1,0 +1,5 @@
+# Keep secrets and build noise out of the image build context
+.env
+logs/
+__pycache__/
+*.pyc

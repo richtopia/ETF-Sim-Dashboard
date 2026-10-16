@@ -20,3 +20,10 @@ cache/
 # Generated results
 dashboard/results.json
 dashboard/risk_kpi.json
+
+# Alpaca paper trading
+live/.env
+live/logs/
+
+# NBIM raw downloads (re-fetchable via nbim/fetch_holdings.py)
+nbim/cache/

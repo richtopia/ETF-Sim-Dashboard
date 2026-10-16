@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 # Navigate to the simulator directory on the Asustor NAS
 cd /volume1/Docker/ETF_Simulator
 

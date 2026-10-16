@@ -1,0 +1,29 @@
+# SPY 0DTE Momentum paper trader - cron container (separate Alpaca account)
+#
+# Runs every 5 minutes Mon-Fri (entry 10:00-10:06 ET, management through
+# the day, hard close 20 min before the session close). Same base image as
+# the Ult-Hybrid container; the project is mounted read-write at /app so
+# live/.env (0DTE keys), cache/ and live/logs/ stay on the NAS.
+#
+# Build context: live/  (docker build -f Dockerfile.0dte -t spy-0dte-paper live)
+
+FROM python:3.12-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        cron tzdata && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+        alpaca-py \
+        numpy \
+        pandas \
+        requests \
+        yfinance
+
+ENV TZ=America/New_York
+ENV PYTHONUNBUFFERED=1
+
+COPY entrypoint_0dte.sh /entrypoint_0dte.sh
+RUN chmod +x /entrypoint_0dte.sh
+
+ENTRYPOINT ["/entrypoint_0dte.sh"]

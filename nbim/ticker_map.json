@@ -1,0 +1,6386 @@
+{
+ "3I Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "III.L",
+  "verified": null
+ },
+ "3M Co|United States": {
+  "ratio": 0.995,
+  "source": "search",
+  "symbol": "MMM",
+  "verified": true
+ },
+ "3i Group PLC|United Kingdom": {
+  "ratio": 0.607,
+  "source": "search",
+  "symbol": "III.L",
+  "verified": true
+ },
+ "3i Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "III.L",
+  "verified": null
+ },
+ "A P Moller - Maersk A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DP4B.HM",
+  "verified": null
+ },
+ "ABB Ltd|Switzerland": {
+  "ratio": 0.838,
+  "source": "search",
+  "symbol": "ABBN.SW",
+  "verified": true
+ },
+ "ABN AMRO Group NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABN.AS",
+  "verified": null
+ },
+ "ABN AMRO Holding NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABN.AS",
+  "verified": null
+ },
+ "ABN Amro Holding NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABN.AS",
+  "verified": null
+ },
+ "ACE Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ACET",
+  "verified": null
+ },
+ "ACS Actividades de Construccion y Servicios SA|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "OCI1.HM",
+  "verified": null
+ },
+ "AIA Group Ltd|Hong Kong": {
+  "ratio": 1.02,
+  "source": "search",
+  "symbol": "AAGIY",
+  "verified": true
+ },
+ "AMBAC Financial Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FGPN.SG",
+  "verified": null
+ },
+ "AMBEV SA|Brazil": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABEV3.SA",
+  "verified": null
+ },
+ "AMP Ltd|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMP.SG",
+  "verified": null
+ },
+ "ANZ Group Holdings Ltd|Australia": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ANZ.AX",
+  "verified": true
+ },
+ "AP Moeller - Maersk A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MRSK.VI",
+  "verified": null
+ },
+ "AP Moller - Maersk A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAERBC.XD",
+  "verified": null
+ },
+ "ARM Holdings PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ARM",
+  "verified": null
+ },
+ "ASM International NV|Netherlands": {
+  "ratio": 0.731,
+  "source": "search",
+  "symbol": "ASM.AS",
+  "verified": true
+ },
+ "ASML Holding NV|Netherlands": {
+  "ratio": 0.838,
+  "source": "search",
+  "symbol": "ASML",
+  "verified": true
+ },
+ "AT&T Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NATQF",
+  "verified": null
+ },
+ "AT&T Inc|United States": {
+  "ratio": 1.128,
+  "source": "search",
+  "symbol": "T",
+  "verified": true
+ },
+ "AXA SA|France": {
+  "ratio": 0.962,
+  "source": "search",
+  "symbol": "CS.PA",
+  "verified": true
+ },
+ "AXA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CS.PA",
+  "verified": null
+ },
+ "AbbVie Inc|United States": {
+  "ratio": 1.13,
+  "source": "search",
+  "symbol": "ABBV",
+  "verified": true
+ },
+ "Abbott Laboratories|United States": {
+  "ratio": 1.155,
+  "source": "search",
+  "symbol": "ABT",
+  "verified": true
+ },
+ "Accenture Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ACN",
+  "verified": null
+ },
+ "Accenture PLC|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ACN",
+  "verified": true
+ },
+ "Accor SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AC.PA",
+  "verified": null
+ },
+ "Accor|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AC.PA",
+  "verified": null
+ },
+ "Actavis plc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ACT",
+  "verified": null
+ },
+ "Adecco SA|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ADEN.SW",
+  "verified": null
+ },
+ "Adidas AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ADS.DE",
+  "verified": null
+ },
+ "Adobe Inc|United States": {
+  "ratio": 0.65,
+  "source": "search",
+  "symbol": "ADBE",
+  "verified": true
+ },
+ "Adobe Systems Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ADBE",
+  "verified": null
+ },
+ "Advanced Micro Devices Inc|United States": {
+  "ratio": 0.93,
+  "source": "search",
+  "symbol": "AMD",
+  "verified": true
+ },
+ "Advantest Corp|Japan": {
+  "ratio": 1.081,
+  "source": "search",
+  "symbol": "6857.T",
+  "verified": true
+ },
+ "Adyen NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ADYEN.AS",
+  "verified": true
+ },
+ "Aegon NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AGN.AS",
+  "verified": null
+ },
+ "Aegon Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AGN.AS",
+  "verified": null
+ },
+ "Aflac Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "AFL",
+  "verified": true
+ },
+ "Agnico Eagle Mines Ltd|Canada": {
+  "ratio": 1.178,
+  "source": "search",
+  "symbol": "AEM.SW",
+  "verified": true
+ },
+ "Air Liquide SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "AI.PA",
+  "verified": true
+ },
+ "Air Liquide|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AI.PA",
+  "verified": null
+ },
+ "Air Products and Chemicals Inc|United States": {
+  "ratio": 1.018,
+  "source": "search",
+  "symbol": "APD",
+  "verified": true
+ },
+ "Ajinomoto Co Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "2802.T",
+  "verified": null
+ },
+ "Akzo Nobel NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "AKZA.AS",
+  "verified": true
+ },
+ "Akzo Nobel Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AKZO.VI",
+  "verified": null
+ },
+ "Alcatel SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALCTL.IS",
+  "verified": null
+ },
+ "Alcatel-Lucent|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALCTL.IS",
+  "verified": null
+ },
+ "Alcoa Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AA",
+  "verified": null
+ },
+ "Alcoa Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AA",
+  "verified": null
+ },
+ "Alcon AG|Switzerland": {
+  "ratio": 0.726,
+  "source": "search",
+  "symbol": "1ALC.MI",
+  "verified": true
+ },
+ "Alcon Inc|Switzerland": {
+  "ratio": 0.719,
+  "source": "search",
+  "symbol": "ALC.SW",
+  "verified": true
+ },
+ "Alexandria Real Estate Equities Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ARE",
+  "verified": true
+ },
+ "Alibaba Group Holding Ltd|China": {
+  "ratio": 1.202,
+  "source": "search",
+  "symbol": "AHLA.DE",
+  "verified": true
+ },
+ "Allianz AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALV.DE",
+  "verified": null
+ },
+ "Allianz SE|Germany": {
+  "ratio": 1.022,
+  "source": "search",
+  "symbol": "ALV.DE",
+  "verified": true
+ },
+ "Allied Irish Banks PLC|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AIB",
+  "verified": null
+ },
+ "Allied Irish Banks Plc|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AIB",
+  "verified": null
+ },
+ "Allied Irish Banks|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AIB",
+  "verified": null
+ },
+ "Allstate Corp/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALL",
+  "verified": null
+ },
+ "Allstate Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALL",
+  "verified": null
+ },
+ "Alphabet Inc|United States": {
+  "ratio": 0.96,
+  "source": "search",
+  "symbol": "GOOG",
+  "verified": true
+ },
+ "Alstom SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALO.PA",
+  "verified": null
+ },
+ "Alstom|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ALO.PA",
+  "verified": null
+ },
+ "Altria Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MO",
+  "verified": null
+ },
+ "Amadeus IT Group SA|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMADY",
+  "verified": null
+ },
+ "Amazon.Com Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMZN",
+  "verified": null
+ },
+ "Amazon.com Inc|United States": {
+  "ratio": 1.054,
+  "source": "search",
+  "symbol": "AMZN",
+  "verified": true
+ },
+ "America Movil SA de CV|Mexico": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMXB.MX",
+  "verified": null
+ },
+ "America Movil SAB de CV|Mexico": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMXB.MX",
+  "verified": null
+ },
+ "American Electric Power Co Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AEP",
+  "verified": null
+ },
+ "American Express Co|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "AXP",
+  "verified": true
+ },
+ "American International Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AIG",
+  "verified": null
+ },
+ "American International Group|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AIG",
+  "verified": null
+ },
+ "American Tower Corp|United States": {
+  "ratio": 1.042,
+  "source": "search",
+  "symbol": "AMT",
+  "verified": true
+ },
+ "Ameriprise Financial Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMP",
+  "verified": null
+ },
+ "Amgen Inc|United States": {
+  "ratio": 1.208,
+  "source": "search",
+  "symbol": "AMGN",
+  "verified": true
+ },
+ "Amgen|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AMGN",
+  "verified": null
+ },
+ "Amphenol Corp|United States": {
+  "ratio": 0.913,
+  "source": "search",
+  "symbol": "APH",
+  "verified": true
+ },
+ "Anadarko Petroleum Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "APC",
+  "verified": null
+ },
+ "Analog Devices Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ADI",
+  "verified": true
+ },
+ "Anglo American PLC|United Kingdom": {
+  "ratio": 0.997,
+  "source": "search",
+  "symbol": "AAL.L",
+  "verified": true
+ },
+ "Anglo American Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AAL.L",
+  "verified": null
+ },
+ "AngloGold Ashanti Ltd|South Africa": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ANG.JO",
+  "verified": null
+ },
+ "Anheuser-Busch InBev NV|Belgium": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ABI.BR",
+  "verified": true
+ },
+ "Anheuser-Busch InBev SA/NV|Belgium": {
+  "ratio": 0.974,
+  "source": "search",
+  "symbol": "ABI.BR",
+  "verified": true
+ },
+ "Anthem Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ELV",
+  "verified": true
+ },
+ "Aon PLC|United States": {
+  "ratio": 0.808,
+  "source": "search",
+  "symbol": "AON",
+  "verified": true
+ },
+ "Apollo Global Management Inc|United States": {
+  "ratio": 0.818,
+  "source": "search",
+  "symbol": "APO",
+  "verified": true
+ },
+ "AppLovin Corp|United States": {
+  "ratio": 0.52,
+  "source": "search",
+  "symbol": "APP",
+  "verified": true
+ },
+ "Apple Inc|United States": {
+  "ratio": 1.184,
+  "source": "search",
+  "symbol": "AAPL",
+  "verified": true
+ },
+ "Applied Materials Inc|United States": {
+  "ratio": 0.579,
+  "source": "search",
+  "symbol": "AMAT",
+  "verified": true
+ },
+ "Aptiv PLC|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "APTV",
+  "verified": null
+ },
+ "ArcelorMittal SA|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MT.AS",
+  "verified": null
+ },
+ "ArcelorMittal|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MT",
+  "verified": null
+ },
+ "ArcelorMittal|Luxembourg": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MTL.LU",
+  "verified": null
+ },
+ "ArcelorMittal|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MT.AS",
+  "verified": true
+ },
+ "Arcelor|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MT",
+  "verified": null
+ },
+ "Argenx SE|Belgium": {
+  "ratio": 0.889,
+  "source": "search",
+  "symbol": "ARGX.BR",
+  "verified": true
+ },
+ "Arista Networks Inc|United States": {
+  "ratio": 1.052,
+  "source": "search",
+  "symbol": "ANET",
+  "verified": true
+ },
+ "Arkema SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "V1S.DU",
+  "verified": null
+ },
+ "Arthur J Gallagher & Co|United States": {
+  "ratio": 1.096,
+  "source": "search",
+  "symbol": "AJG",
+  "verified": true
+ },
+ "Asml Holding NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ASML",
+  "verified": null
+ },
+ "Assa Abloy AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ASSA-B.ST",
+  "verified": null
+ },
+ "Assicurazioni Generali SpA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "G.MI",
+  "verified": null
+ },
+ "Assicurazioni Generali Spa|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "G.MI",
+  "verified": null
+ },
+ "Associated British Foods PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABF.L",
+  "verified": null
+ },
+ "Astellas Pharma Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4503.T",
+  "verified": null
+ },
+ "Astra AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AZN.ST",
+  "verified": null
+ },
+ "AstraZeneca PLC|United Kingdom": {
+  "ratio": 0.886,
+  "source": "search",
+  "symbol": "AZN.L",
+  "verified": true
+ },
+ "AstraZeneca Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AZN.L",
+  "verified": null
+ },
+ "Astrazeneca Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AZN.L",
+  "verified": null
+ },
+ "Astrazeneca Group|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AZN.L",
+  "verified": null
+ },
+ "Astrazeneca|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AZN.L",
+  "verified": null
+ },
+ "Atlas Copco AB|Sweden": {
+  "ratio": 1.049,
+  "source": "search",
+  "symbol": "ATCO-A.ST",
+  "verified": true
+ },
+ "Auto Data Process Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ADP",
+  "verified": null
+ },
+ "AutoZone Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AZO",
+  "verified": null
+ },
+ "Autodesk Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ADSK",
+  "verified": true
+ },
+ "Automatic Data Processing Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ADP",
+  "verified": null
+ },
+ "Autostrade SpA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AUTME.MI",
+  "verified": null
+ },
+ "AvalonBay Communities Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "AVB",
+  "verified": true
+ },
+ "Aventis SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VBAMD",
+  "verified": null
+ },
+ "Aviva PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AV.L",
+  "verified": null
+ },
+ "Aviva Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AV.L",
+  "verified": null
+ },
+ "Axa|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CS.PA",
+  "verified": null
+ },
+ "Axis Bank Ltd|India": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AXISBANK.BO",
+  "verified": null
+ },
+ "BAA Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STYLEBAAZA.NS",
+  "verified": null
+ },
+ "BAE Systems PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BA.L",
+  "verified": null
+ },
+ "BAE Systems Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BA.L",
+  "verified": null
+ },
+ "BASF AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BAS.DE",
+  "verified": null
+ },
+ "BASF SE|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BAS.DE",
+  "verified": true
+ },
+ "BAYER AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BAYN.DE",
+  "verified": null
+ },
+ "BCE Inc|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BCE.TO",
+  "verified": null
+ },
+ "BG Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "BG Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BG",
+  "verified": null
+ },
+ "BHP Billiton Ltd|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0HN3.L",
+  "verified": null
+ },
+ "BHP Billiton PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BHP.L",
+  "verified": true
+ },
+ "BHP Billiton Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0HN3.L",
+  "verified": null
+ },
+ "BHP Group Ltd|Australia": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BHP.AX",
+  "verified": true
+ },
+ "BHP Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BHP.L",
+  "verified": true
+ },
+ "BHP|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BHP.AX",
+  "verified": null
+ },
+ "BNP Paribas SA|France": {
+  "ratio": 0.856,
+  "source": "search",
+  "symbol": "BNP.PA",
+  "verified": true
+ },
+ "BNP Paribas|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BNP.PA",
+  "verified": true
+ },
+ "BOC Hong Kong Holdings Ltd|Hong Kong": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BHKLY",
+  "verified": null
+ },
+ "BP Amoco|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BP.L",
+  "verified": true
+ },
+ "BP PLC|United Kingdom": {
+  "ratio": 1.299,
+  "source": "search",
+  "symbol": "BP.L",
+  "verified": true
+ },
+ "BP Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BP.L",
+  "verified": null
+ },
+ "BT Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BT-A.L",
+  "verified": null
+ },
+ "BT Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BT-A.L",
+  "verified": null
+ },
+ "Baa|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STYLEBAAZA.NS",
+  "verified": null
+ },
+ "Baidu Inc|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BIDU",
+  "verified": null
+ },
+ "Banco Bilbao Vizcaya Argentaria SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BBVA.MC",
+  "verified": true
+ },
+ "Banco Bilbao Vizcaya SA|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BBVA.MC",
+  "verified": null
+ },
+ "Banco Bradesco SA|Brazil": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BBD",
+  "verified": null
+ },
+ "Banco Santander Central Hispano SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SAN.MC",
+  "verified": true
+ },
+ "Banco Santander SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SAN.MC",
+  "verified": true
+ },
+ "Banco Santander Sa|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SANE.XD",
+  "verified": null
+ },
+ "Bank Of Ireland|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BIRG.IR",
+  "verified": null
+ },
+ "Bank Of New York Co Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BNY",
+  "verified": null
+ },
+ "Bank of America Corp|United States": {
+  "ratio": 0.892,
+  "source": "search",
+  "symbol": "BAC",
+  "verified": true
+ },
+ "Bank of China Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "601988.SS",
+  "verified": null
+ },
+ "Bank of Ireland|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BIRG.IR",
+  "verified": null
+ },
+ "Bank of Montreal|Canada": {
+  "ratio": 0.936,
+  "source": "search",
+  "symbol": "BMO.TO",
+  "verified": true
+ },
+ "Bank of New York Co Inc/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BNY",
+  "verified": null
+ },
+ "Bank of New York Mellon Corp/The|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BK",
+  "verified": true
+ },
+ "Bank of Nova Scotia/The|Canada": {
+  "ratio": 1.041,
+  "source": "search",
+  "symbol": "BNS.TO",
+  "verified": true
+ },
+ "Bank of Nova Scotia|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BNS.TO",
+  "verified": null
+ },
+ "Barclays PLC|United Kingdom": {
+  "ratio": 0.847,
+  "source": "search",
+  "symbol": "BARC.L",
+  "verified": true
+ },
+ "Barclays Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BARC.L",
+  "verified": null
+ },
+ "Barclays|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BARC.L",
+  "verified": null
+ },
+ "Barrick Gold Corp|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABX",
+  "verified": null
+ },
+ "Basf AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BAS.DE",
+  "verified": null
+ },
+ "Baxter International Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BAX",
+  "verified": null
+ },
+ "Bayer AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BAYN.DE",
+  "verified": true
+ },
+ "Bayerische Motoren Werke AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BMW.DE",
+  "verified": true
+ },
+ "Becton Dickinson and Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BDX",
+  "verified": null
+ },
+ "Beiersdorf AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BEI.DE",
+  "verified": null
+ },
+ "Berkshire Hathaway Inc|United States": {
+  "ratio": 0.568,
+  "source": "search",
+  "symbol": "BRK-B",
+  "verified": true
+ },
+ "Bharti Airtel Ltd|India": {
+  "ratio": 1.03,
+  "source": "search",
+  "symbol": "BHARTIARTL.NS",
+  "verified": true
+ },
+ "Bhp Billiton Ltd|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0HN3.L",
+  "verified": null
+ },
+ "Bhp Billiton Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0HN3.L",
+  "verified": null
+ },
+ "Billiton Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0HN3.L",
+  "verified": null
+ },
+ "Biogen Idec Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BIIB",
+  "verified": null
+ },
+ "Biogen Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BIIB",
+  "verified": null
+ },
+ "BlackRock Inc|United States": {
+  "ratio": 1.489,
+  "source": "search",
+  "symbol": "BLK",
+  "verified": true
+ },
+ "Blackrock Inc|United States": {
+  "ratio": 1.116,
+  "source": "search",
+  "symbol": "BLK",
+  "verified": true
+ },
+ "Blackstone Inc|United States": {
+  "ratio": 0.668,
+  "source": "search",
+  "symbol": "BX.NE",
+  "verified": true
+ },
+ "Bloom Energy Corp|United States": {
+  "ratio": 0.771,
+  "source": "search",
+  "symbol": "BE",
+  "verified": true
+ },
+ "Boeing Co/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BA",
+  "verified": null
+ },
+ "Boeing Company|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BA",
+  "verified": null
+ },
+ "Boliden AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BOL.ST",
+  "verified": null
+ },
+ "Booking Holdings Inc|United States": {
+  "ratio": 0.926,
+  "source": "search",
+  "symbol": "BKNG",
+  "verified": true
+ },
+ "Boston Properties Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BXP",
+  "verified": true
+ },
+ "Boston Scientific Corp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BSX",
+  "verified": true
+ },
+ "Bouygues|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EN.PA",
+  "verified": null
+ },
+ "Bpamoco Plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BP.L",
+  "verified": true
+ },
+ "Brenntag AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BNR.DE",
+  "verified": null
+ },
+ "Bridgestone Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "5108.T",
+  "verified": null
+ },
+ "Bristol-Myers Squibb Co|United States": {
+  "ratio": 1.051,
+  "source": "search",
+  "symbol": "BMY",
+  "verified": true
+ },
+ "British American Tobacco PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BATS.L",
+  "verified": null
+ },
+ "British American Tobacco Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BATS.L",
+  "verified": null
+ },
+ "British American Tobacco|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BATS.L",
+  "verified": null
+ },
+ "British Energy Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BGY",
+  "verified": null
+ },
+ "British Land Co PLC/The|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BLND.L",
+  "verified": null
+ },
+ "British Land Co PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BLND.L",
+  "verified": null
+ },
+ "British Land Co Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BLND.L",
+  "verified": null
+ },
+ "British Telecom|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BT-A.L",
+  "verified": true
+ },
+ "Broadcom Inc|United States": {
+  "ratio": 0.885,
+  "source": "search",
+  "symbol": "AVGO",
+  "verified": true
+ },
+ "Broadcom Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AVGO",
+  "verified": null
+ },
+ "Brookfield Asset Management Inc|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BAM.TO",
+  "verified": null
+ },
+ "Brookfield Corp|Canada": {
+  "ratio": 0.717,
+  "source": "search",
+  "symbol": "BN.TO",
+  "verified": true
+ },
+ "Bt Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BT-A.L",
+  "verified": null
+ },
+ "CBS Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CBSH",
+  "verified": null
+ },
+ "CEZ|Czech Republic": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CEZ.PR",
+  "verified": null
+ },
+ "CGU Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CGUD",
+  "verified": null
+ },
+ "CK Hutchison Holdings Ltd|Hong Kong": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CKHUY",
+  "verified": null
+ },
+ "CME Group Inc|United States": {
+  "ratio": 1.065,
+  "source": "search",
+  "symbol": "CME",
+  "verified": true
+ },
+ "CRH PLC|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CRH",
+  "verified": null
+ },
+ "CRH PLC|United Kingdom": {
+  "ratio": 0.886,
+  "source": "search",
+  "symbol": "CRH",
+  "verified": true
+ },
+ "CRH PLC|United States": {
+  "ratio": 0.667,
+  "source": "search",
+  "symbol": "CRH",
+  "verified": true
+ },
+ "CRH Plc|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CRH",
+  "verified": null
+ },
+ "CSL Ltd|Australia": {
+  "ratio": 0.825,
+  "source": "search",
+  "symbol": "CSLLY",
+  "verified": true
+ },
+ "CVS Caremark Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CVS",
+  "verified": null
+ },
+ "CVS Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CVS",
+  "verified": null
+ },
+ "CVS Health Corp|United States": {
+  "ratio": 0.894,
+  "source": "search",
+  "symbol": "CVS",
+  "verified": true
+ },
+ "Cadence Design Systems Inc|United States": {
+  "ratio": 0.852,
+  "source": "search",
+  "symbol": "CDNS",
+  "verified": true
+ },
+ "Canadian Imperial Bank of Commerce|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CM.TO",
+  "verified": null
+ },
+ "Canadian National Railway Co|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CNR.TO",
+  "verified": null
+ },
+ "Canadian Natural Resources Ltd|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CNQN.MX",
+  "verified": null
+ },
+ "Canadian Pacific Kansas City Ltd|Canada": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CP.TO",
+  "verified": true
+ },
+ "Canadian Pacific Railway Ltd|Canada": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CP",
+  "verified": true
+ },
+ "Canal Plus|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CNP.JO",
+  "verified": null
+ },
+ "Canon Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7751.T",
+  "verified": null
+ },
+ "Capgemini SE|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CAP.PA",
+  "verified": null
+ },
+ "Capital & Counties Properties PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "C20.SG",
+  "verified": null
+ },
+ "Capital One Financial Corp|United States": {
+  "ratio": 1.001,
+  "source": "search",
+  "symbol": "COF",
+  "verified": true
+ },
+ "Cardinal Health Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CAH",
+  "verified": null
+ },
+ "Carnival Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CCL",
+  "verified": null
+ },
+ "Carnival PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0EV1.L",
+  "verified": null
+ },
+ "Carrefour SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CA.PA",
+  "verified": null
+ },
+ "Caterpillar Inc|United States": {
+  "ratio": 1.858,
+  "source": "search",
+  "symbol": "CAT",
+  "verified": true
+ },
+ "Cellnex Telecom SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CLNX.MC",
+  "verified": true
+ },
+ "Centene Corp|United States": {
+  "ratio": 1.271,
+  "source": "search",
+  "symbol": "CNC",
+  "verified": true
+ },
+ "Central Japan Railway Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9022.T",
+  "verified": null
+ },
+ "Centrica PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CNA.L",
+  "verified": null
+ },
+ "Centrica Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CNA.L",
+  "verified": null
+ },
+ "Charles Schwab Corp/The|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SCHW",
+  "verified": true
+ },
+ "Charter Communications Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CHTR",
+  "verified": true
+ },
+ "Chevron Corporation|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CVX",
+  "verified": null
+ },
+ "Chevron Corp|United States": {
+  "ratio": 1.337,
+  "source": "search",
+  "symbol": "CVX",
+  "verified": true
+ },
+ "Chiba Bank|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8331.T",
+  "verified": null
+ },
+ "China Construction Bank Corp|China": {
+  "ratio": 1.669,
+  "source": "search",
+  "symbol": "601939.SS",
+  "verified": true
+ },
+ "China Life Insurance Co Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "601628.SS",
+  "verified": null
+ },
+ "China Merchants Bank Co Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "600036.SS",
+  "verified": null
+ },
+ "China Mobile Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "600941.SS",
+  "verified": null
+ },
+ "China Mobile Ltd|Hong Kong": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0941.HK",
+  "verified": null
+ },
+ "China Pacific Insurance Group Co Ltd|China": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "601601.SS",
+  "verified": true
+ },
+ "China Unicom Hong Kong Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0762.HK",
+  "verified": null
+ },
+ "Chipotle Mexican Grill Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CMG",
+  "verified": true
+ },
+ "Christian Dior SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CDI.PA",
+  "verified": null
+ },
+ "Christian Dior SE|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CDI.PA",
+  "verified": null
+ },
+ "Chubb Ltd|United States": {
+  "ratio": 1.181,
+  "source": "search",
+  "symbol": "CHBB.VI",
+  "verified": true
+ },
+ "Chubu Electric Power Co Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9502.T",
+  "verified": null
+ },
+ "Chugai Pharmaceutical Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4519.T",
+  "verified": null
+ },
+ "Cie Financiere Richemont SA|Switzerland": {
+  "ratio": 0.507,
+  "source": "search",
+  "symbol": "CFRZ.XC",
+  "verified": true
+ },
+ "Cie Generale des Etablissements Michelin|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ML.PA",
+  "verified": true
+ },
+ "Cie de Saint-Gobain SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SGOP.XD",
+  "verified": null
+ },
+ "Cie de Saint-Gobain|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SGOP.XD",
+  "verified": null
+ },
+ "Cigna Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CGN.HA",
+  "verified": null
+ },
+ "Cigna Group/The|United States": {
+  "ratio": 0.903,
+  "source": "search",
+  "symbol": "CI",
+  "verified": true
+ },
+ "Cintas Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CTAS",
+  "verified": null
+ },
+ "Cisco Systems Inc/Delaware|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CSCO",
+  "verified": true
+ },
+ "Cisco Systems Inc|United States": {
+  "ratio": 0.917,
+  "source": "search",
+  "symbol": "CSCO",
+  "verified": true
+ },
+ "Cisco Systems|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CSCO",
+  "verified": null
+ },
+ "Citigroup Inc|United States": {
+  "ratio": 0.889,
+  "source": "search",
+  "symbol": "C",
+  "verified": true
+ },
+ "Coca Cola Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KO",
+  "verified": null
+ },
+ "Coca-Cola Co/The|United States": {
+  "ratio": 1.149,
+  "source": "search",
+  "symbol": "KO",
+  "verified": true
+ },
+ "Colgate-Palmolive Co|United States": {
+  "ratio": 0.937,
+  "source": "search",
+  "symbol": "CL",
+  "verified": true
+ },
+ "Comcast Corp|United States": {
+  "ratio": 0.895,
+  "source": "search",
+  "symbol": "CMCSA",
+  "verified": true
+ },
+ "Commerzbank AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CBK.DE",
+  "verified": null
+ },
+ "Commonwealth Bank Of Australia|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CBA.AX",
+  "verified": null
+ },
+ "Commonwealth Bank of Australia|Australia": {
+  "ratio": 0.941,
+  "source": "search",
+  "symbol": "CBA.AX",
+  "verified": true
+ },
+ "Compagnie Financiere Richemont AG|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RITN.SG",
+  "verified": null
+ },
+ "Compagnie Financiere Richemont SA|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RITN.SG",
+  "verified": null
+ },
+ "Compass Group PLC|United Kingdom": {
+  "ratio": 0.964,
+  "source": "search",
+  "symbol": "CPG.L",
+  "verified": true
+ },
+ "Compass Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CPG.L",
+  "verified": null
+ },
+ "ConocoPhillips|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "COP",
+  "verified": null
+ },
+ "Constellation Energy Corp|United States": {
+  "ratio": 0.869,
+  "source": "search",
+  "symbol": "CEG",
+  "verified": true
+ },
+ "Constellation Energy Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CEG",
+  "verified": null
+ },
+ "Constellation Software Inc/Canada|Canada": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CSU.TO",
+  "verified": true
+ },
+ "Contemporary Amperex Technology Co Ltd|China": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "300750.SZ",
+  "verified": true
+ },
+ "Continental AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CON.DE",
+  "verified": null
+ },
+ "Corning Inc|United States": {
+  "ratio": 0.522,
+  "source": "search",
+  "symbol": "GLW",
+  "verified": true
+ },
+ "Costco Wholesale Corp|United States": {
+  "ratio": 1.058,
+  "source": "search",
+  "symbol": "COST",
+  "verified": true
+ },
+ "Credit Agricole SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "XCA.HA",
+  "verified": null
+ },
+ "Credit Suisse Group AG|Switzerland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "UBSG.SW",
+  "verified": true
+ },
+ "Credit Suisse Group|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "510990.SS",
+  "verified": null
+ },
+ "Crowdstrike Holdings Inc|United States": {
+  "ratio": 1.195,
+  "source": "search",
+  "symbol": "CRWD",
+  "verified": true
+ },
+ "Crown Castle International Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CCI",
+  "verified": null
+ },
+ "Cummins Inc|United States": {
+  "ratio": 0.753,
+  "source": "search",
+  "symbol": "CMI",
+  "verified": true
+ },
+ "DBS Group Holdings Ltd|Singapore": {
+  "ratio": 1.147,
+  "source": "search",
+  "symbol": "D05.SI",
+  "verified": true
+ },
+ "DSM-Firmenich AG|Netherlands": {
+  "ratio": 1.093,
+  "source": "search",
+  "symbol": "DSFIR.AS",
+  "verified": true
+ },
+ "DSV A/S|Denmark": {
+  "ratio": 0.775,
+  "source": "search",
+  "symbol": "DSV.CO",
+  "verified": true
+ },
+ "Daiichi Sankyo Co Ltd|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "4568.T",
+  "verified": true
+ },
+ "Daikin Industries Ltd|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "6367.T",
+  "verified": true
+ },
+ "Daimler AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MBG.DE",
+  "verified": true
+ },
+ "Daimlerchrysler AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MBG.DE",
+  "verified": true
+ },
+ "Daiwa Securities Group Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8601.T",
+  "verified": null
+ },
+ "Danaher Corp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "DHR",
+  "verified": true
+ },
+ "Danone SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "BN.PA",
+  "verified": true
+ },
+ "Danone|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BN.PA",
+  "verified": null
+ },
+ "Danske Bank A/S|Denmark": {
+  "ratio": 1.031,
+  "source": "search",
+  "symbol": "DANSKE.CO",
+  "verified": true
+ },
+ "Ddi Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DDI",
+  "verified": null
+ },
+ "Deere & Co|United States": {
+  "ratio": 1.004,
+  "source": "search",
+  "symbol": "DE",
+  "verified": true
+ },
+ "Dell Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DELL",
+  "verified": null
+ },
+ "Dell Technologies Inc|United States": {
+  "ratio": 1.057,
+  "source": "search",
+  "symbol": "DELL",
+  "verified": true
+ },
+ "Delta Air Lines Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DAL",
+  "verified": null
+ },
+ "Delta Electronics Inc|Taiwan": {
+  "ratio": 0.821,
+  "source": "search",
+  "symbol": "2308.TW",
+  "verified": true
+ },
+ "Denso Corporation|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6902.T",
+  "verified": null
+ },
+ "Denso Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6902.T",
+  "verified": null
+ },
+ "Deutsche Bank AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DBK.DE",
+  "verified": null
+ },
+ "Deutsche Boerse AG|Germany": {
+  "ratio": 1.266,
+  "source": "search",
+  "symbol": "DB1.DE",
+  "verified": true
+ },
+ "Deutsche Post AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "DPW.DE",
+  "verified": true
+ },
+ "Deutsche Telekom AG|Germany": {
+  "ratio": 1.052,
+  "source": "search",
+  "symbol": "DTE.DE",
+  "verified": true
+ },
+ "Deutsche Wohnen AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DWNI.DE",
+  "verified": null
+ },
+ "Deutsche Wohnen SE|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "DWNI.DE",
+  "verified": true
+ },
+ "Devon Energy Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DVN",
+  "verified": null
+ },
+ "Dexia|Belgium": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DEXB.BR",
+  "verified": null
+ },
+ "Diageo PLC|United Kingdom": {
+  "ratio": 0.952,
+  "source": "search",
+  "symbol": "DGE.L",
+  "verified": true
+ },
+ "Diageo Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DGE.L",
+  "verified": null
+ },
+ "Diageo|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DGE.L",
+  "verified": null
+ },
+ "Digital Realty Trust Inc|United States": {
+  "ratio": 0.962,
+  "source": "search",
+  "symbol": "DLR",
+  "verified": true
+ },
+ "DoorDash Inc|United States": {
+  "ratio": 0.843,
+  "source": "search",
+  "symbol": "DASH",
+  "verified": true
+ },
+ "DowDuPont Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "DOW",
+  "verified": true
+ },
+ "Dr Ing hc F Porsche AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "P911D.XD",
+  "verified": null
+ },
+ "Duke Energy Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DUK",
+  "verified": null
+ },
+ "E On AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GLBE",
+  "verified": null
+ },
+ "E.ON AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "EOAN.DE",
+  "verified": true
+ },
+ "E.ON SE|Germany": {
+  "ratio": 1.046,
+  "source": "search",
+  "symbol": "EOAN.DE",
+  "verified": true
+ },
+ "EDF SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EDFBU.PA",
+  "verified": null
+ },
+ "EDF|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EDFBU.PA",
+  "verified": null
+ },
+ "EDP - Energias de Portugal SA|Portugal": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EDP.HM",
+  "verified": null
+ },
+ "ENI SpA|Italy": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ENI.MI",
+  "verified": true
+ },
+ "EOG Resources Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EOG",
+  "verified": null
+ },
+ "EQT AB|Sweden": {
+  "ratio": 0.766,
+  "source": "search",
+  "symbol": "EQT.ST",
+  "verified": true
+ },
+ "East Japan Railway Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9020.T",
+  "verified": null
+ },
+ "Eaton Corp PLC|United States": {
+  "ratio": 0.928,
+  "source": "search",
+  "symbol": "ETN",
+  "verified": true
+ },
+ "Edison International|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EIX",
+  "verified": null
+ },
+ "Edwards Lifesciences Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EW",
+  "verified": null
+ },
+ "Eiffage|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FGR.PA",
+  "verified": null
+ },
+ "Elan Corp|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6099.T",
+  "verified": null
+ },
+ "Elevance Health Inc|United States": {
+  "ratio": 1.105,
+  "source": "search",
+  "symbol": "ELV",
+  "verified": true
+ },
+ "Eli Lilly & Co|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "LLY",
+  "verified": true
+ },
+ "Eli Lilly and Co|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "LLY",
+  "verified": true
+ },
+ "Emap Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EMAPARTNER-SM.NS",
+  "verified": null
+ },
+ "Emap|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EMAPARTNER-SM.NS",
+  "verified": null
+ },
+ "Emerson Electric Co|United States": {
+  "ratio": 1.422,
+  "source": "search",
+  "symbol": "EMR",
+  "verified": true
+ },
+ "Enagas|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ENG.MC",
+  "verified": null
+ },
+ "Enbridge Inc|Canada": {
+  "ratio": 0.897,
+  "source": "search",
+  "symbol": "ENB.TO",
+  "verified": true
+ },
+ "Endesa S A|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ENA.F",
+  "verified": null
+ },
+ "Endesa SA|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ENAA.MU",
+  "verified": null
+ },
+ "Enel SpA|Italy": {
+  "ratio": 0.879,
+  "source": "search",
+  "symbol": "ENEL.MI",
+  "verified": true
+ },
+ "Energias de Portugal SA|Portugal": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EDP.HM",
+  "verified": null
+ },
+ "Energis Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ENGI11.SA",
+  "verified": null
+ },
+ "Engie SA|France": {
+  "ratio": 0.803,
+  "source": "search",
+  "symbol": "ENGI.PA",
+  "verified": true
+ },
+ "Eni SpA|Italy": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ENI.MI",
+  "verified": true
+ },
+ "Eni Spa|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ENI.HM",
+  "verified": null
+ },
+ "Equinix Inc|United States": {
+  "ratio": 1.06,
+  "source": "search",
+  "symbol": "EQIX",
+  "verified": true
+ },
+ "Equitable Holdings Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EQH",
+  "verified": null
+ },
+ "Equity Residential|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "EQR",
+  "verified": true
+ },
+ "Erste Group Bank AG|Austria": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EBS.VI",
+  "verified": null
+ },
+ "Essilor International SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EI.VI",
+  "verified": null
+ },
+ "EssilorLuxottica SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "EL.PA",
+  "verified": true
+ },
+ "Essity AB|Sweden": {
+  "ratio": 1.001,
+  "source": "search",
+  "symbol": "ESSITY-B.ST",
+  "verified": true
+ },
+ "Estee Lauder Cos Inc/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EL",
+  "verified": null
+ },
+ "Everest Re Group Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ERE.DU",
+  "verified": null
+ },
+ "Exelon Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EXC",
+  "verified": null
+ },
+ "Experian PLC|United Kingdom": {
+  "ratio": 0.772,
+  "source": "search",
+  "symbol": "EXPN.L",
+  "verified": true
+ },
+ "Extra Space Storage Inc|United States": {
+  "ratio": 0.957,
+  "source": "search",
+  "symbol": "EXR",
+  "verified": true
+ },
+ "Exxon Mobil Corp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "XOM",
+  "verified": true
+ },
+ "FANUC Corp|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "6954.T",
+  "verified": true
+ },
+ "FPL Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FPLSF",
+  "verified": null
+ },
+ "Facebook Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "META",
+  "verified": true
+ },
+ "Fannie Mae|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FNMA",
+  "verified": null
+ },
+ "Fanuc Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6954.T",
+  "verified": null
+ },
+ "Fanuc Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6954.T",
+  "verified": null
+ },
+ "Fast Retailing Co Ltd|Japan": {
+  "ratio": 0.908,
+  "source": "search",
+  "symbol": "9983.T",
+  "verified": true
+ },
+ "FedEx Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FDX",
+  "verified": null
+ },
+ "Federal Realty Investment Trust|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FRT",
+  "verified": null
+ },
+ "Ferguson PLC|United Kingdom": {
+  "ratio": 1.149,
+  "source": "search",
+  "symbol": "FERG",
+  "verified": true
+ },
+ "Ferrari NV|Italy": {
+  "ratio": 0.59,
+  "source": "search",
+  "symbol": "RACE.VI",
+  "verified": true
+ },
+ "Fidelity National Information Services Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FIS",
+  "verified": null
+ },
+ "Fifth Third Bancorp|United States": {
+  "ratio": 0.894,
+  "source": "search",
+  "symbol": "FITB",
+  "verified": true
+ },
+ "FirstEnergy Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FE",
+  "verified": null
+ },
+ "Fiserv Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "FI",
+  "verified": true
+ },
+ "Ford Motor Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "F",
+  "verified": null
+ },
+ "Fortinet Inc|United States": {
+  "ratio": 1.093,
+  "source": "search",
+  "symbol": "FTNT",
+  "verified": true
+ },
+ "Fortis|Belgium": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FTS.TO",
+  "verified": null
+ },
+ "Fortis|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FTS.TO",
+  "verified": null
+ },
+ "Fortum Oyj|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FORTUM.HE",
+  "verified": null
+ },
+ "Freddie Mac|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FMCC",
+  "verified": null
+ },
+ "Fresenius AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FRE.DE",
+  "verified": null
+ },
+ "Fresenius Medical Care AG & Co KGaA|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FME.HM",
+  "verified": null
+ },
+ "Fresenius SE & Co KGaA|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FRE.DE",
+  "verified": null
+ },
+ "Fresenius SE|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FRE.DE",
+  "verified": null
+ },
+ "Fubon Financial Holding Co Ltd|Taiwan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "2881.TW",
+  "verified": null
+ },
+ "Fujitsu|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6702.T",
+  "verified": null
+ },
+ "GDF Suez|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ENGI.PA",
+  "verified": true
+ },
+ "GE Vernova Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GEV",
+  "verified": true
+ },
+ "GGP Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GGP.L",
+  "verified": null
+ },
+ "GSK PLC|United Kingdom": {
+  "ratio": 0.934,
+  "source": "search",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "GTE Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GTE",
+  "verified": null
+ },
+ "GUS PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6940.TWO",
+  "verified": null
+ },
+ "Gannett Co Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "2N2A.MU",
+  "verified": null
+ },
+ "Gap Inc/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GAP",
+  "verified": null
+ },
+ "Gap Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GAP",
+  "verified": null
+ },
+ "Gecina SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GFC.PA",
+  "verified": true
+ },
+ "Geely Automobile Holdings Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GELYF",
+  "verified": null
+ },
+ "General Electric Co(U S )|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GE",
+  "verified": true
+ },
+ "General Electric Co|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GE",
+  "verified": true
+ },
+ "General Electric|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GE.BA",
+  "verified": null
+ },
+ "General Motors Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GM",
+  "verified": null
+ },
+ "General Motors Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GM",
+  "verified": null
+ },
+ "Genmab A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GMAB.CO",
+  "verified": null
+ },
+ "Genworth Financial Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GNW",
+  "verified": null
+ },
+ "Gilead Sciences Inc|United States": {
+  "ratio": 1.239,
+  "source": "search",
+  "symbol": "GILD",
+  "verified": true
+ },
+ "Gillette Co/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GILLETTE.NS",
+  "verified": null
+ },
+ "Gillette Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GILLETTE.NS",
+  "verified": null
+ },
+ "Glaxo Wellcome|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "GlaxoSmithKline PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "GlaxoSmithKline Plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "GlaxoSmithKline plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "Glaxosmithkline Plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "Glencore PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GLEN.L",
+  "verified": true
+ },
+ "Glencore Xstrata PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GLEN.L",
+  "verified": true
+ },
+ "Goldman Sachs Group Inc/The|United States": {
+  "ratio": 0.834,
+  "source": "search",
+  "symbol": "GS",
+  "verified": true
+ },
+ "Goldman Sachs Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GS",
+  "verified": null
+ },
+ "Google Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GOOGL",
+  "verified": true
+ },
+ "Granada Group|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GGM.V",
+  "verified": null
+ },
+ "Granada Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GGM.V",
+  "verified": null
+ },
+ "Great Portland Estates PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GPE.L",
+  "verified": null
+ },
+ "Groupe Bruxelles Lambert SA|Belgium": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GBLB.BR",
+  "verified": null
+ },
+ "Gte Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GTE",
+  "verified": null
+ },
+ "Gus Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6940.TWO",
+  "verified": null
+ },
+ "HCA Healthcare Inc|United States": {
+  "ratio": 0.936,
+  "source": "search",
+  "symbol": "HCA",
+  "verified": true
+ },
+ "HCA Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HCA",
+  "verified": null
+ },
+ "HDFC Bank Ltd|India": {
+  "ratio": 0.916,
+  "source": "search",
+  "symbol": "HDFCBANK.NS",
+  "verified": true
+ },
+ "HSBC Holdings PLC|United Kingdom": {
+  "ratio": 0.998,
+  "source": "search",
+  "symbol": "HSBA.L",
+  "verified": true
+ },
+ "HSBC Holdings Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HSBA.L",
+  "verified": null
+ },
+ "Halifax Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BNS",
+  "verified": null
+ },
+ "Halliburton Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HAL",
+  "verified": null
+ },
+ "Hana Financial Group Inc|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "086790.KS",
+  "verified": null
+ },
+ "Hartford Financial Services Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HFF.HA",
+  "verified": null
+ },
+ "HeidelbergCement AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HEI.HA",
+  "verified": null
+ },
+ "Heineken Holding NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4H5.DU",
+  "verified": null
+ },
+ "Heineken NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HNK1.MU",
+  "verified": null
+ },
+ "Heineken Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HNK1.MU",
+  "verified": null
+ },
+ "Hellenic Telecommunications Organization SA|Greece": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HTO.AT",
+  "verified": null
+ },
+ "Henkel AG & Co KGaA|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HEN3.DE",
+  "verified": null
+ },
+ "Hennes & Mauritz AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HM-B.ST",
+  "verified": null
+ },
+ "Hennes & Mauritz Ab|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HM-B.ST",
+  "verified": null
+ },
+ "Hermes International SCA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "RMS.PA",
+  "verified": true
+ },
+ "Hermes International|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "RMS.PA",
+  "verified": true
+ },
+ "Hess Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HESM",
+  "verified": null
+ },
+ "Hewlett-Packard Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HPE",
+  "verified": null
+ },
+ "Hexagon AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HEXA-B.ST",
+  "verified": null
+ },
+ "Hikari Tsushin Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9435.T",
+  "verified": null
+ },
+ "Hilton Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HFG.L",
+  "verified": null
+ },
+ "Hilton Worldwide Holdings Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HLT",
+  "verified": null
+ },
+ "Hitachi Ltd|Japan": {
+  "ratio": 1.301,
+  "source": "search",
+  "symbol": "6501.T",
+  "verified": true
+ },
+ "Hitachi|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6501.T",
+  "verified": null
+ },
+ "Holcim AG|Switzerland": {
+  "ratio": 0.769,
+  "source": "search",
+  "symbol": "HOLN.SW",
+  "verified": true
+ },
+ "Holcim Ltd|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HCMLY",
+  "verified": null
+ },
+ "Home Depot Inc/The|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "HD",
+  "verified": true
+ },
+ "Home Depot Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HD",
+  "verified": null
+ },
+ "Hon Hai Precision Industry Co Ltd|Taiwan": {
+  "ratio": 0.956,
+  "source": "search",
+  "symbol": "2317.TW",
+  "verified": true
+ },
+ "Honda Motor Co Ltd|Japan": {
+  "ratio": 0.783,
+  "source": "search",
+  "symbol": "7267.T",
+  "verified": true
+ },
+ "Honeywell International Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HON",
+  "verified": null
+ },
+ "Hong Kong Exchanges & Clearing Ltd|Hong Kong": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "0388.HK",
+  "verified": true
+ },
+ "Howmet Aerospace Inc|United States": {
+  "ratio": 0.825,
+  "source": "search",
+  "symbol": "HWM",
+  "verified": true
+ },
+ "Hoya Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7741.T",
+  "verified": null
+ },
+ "Humana Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "HUM",
+  "verified": null
+ },
+ "Hyundai Heavy Industries|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "329180.KS",
+  "verified": null
+ },
+ "Hyundai Motor Co|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "005380.KS",
+  "verified": null
+ },
+ "ICICI Bank Ltd|India": {
+  "ratio": 1.013,
+  "source": "search",
+  "symbol": "ICICIBANK.NS",
+  "verified": true
+ },
+ "ING Groep NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ING.AS",
+  "verified": true
+ },
+ "ITOCHU Corp|Japan": {
+  "ratio": 1.114,
+  "source": "search",
+  "symbol": "8001.T",
+  "verified": true
+ },
+ "Iberdrola SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "IBE.MC",
+  "verified": true
+ },
+ "Iberdrola Sa|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "IBE1.MU",
+  "verified": null
+ },
+ "Illinois Tool Works Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ITW",
+  "verified": null
+ },
+ "Illumina Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ILMN",
+  "verified": null
+ },
+ "InBev NV|Belgium": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ABI.BR",
+  "verified": null
+ },
+ "Inditex SA|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4ITX.TI",
+  "verified": null
+ },
+ "Industria de Diseno Textil SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ITX.MC",
+  "verified": true
+ },
+ "Infineon Technologies AG|Germany": {
+  "ratio": 0.625,
+  "source": "search",
+  "symbol": "IFX.DE",
+  "verified": true
+ },
+ "Infosys Ltd|India": {
+  "ratio": 0.542,
+  "source": "search",
+  "symbol": "INFY.BO",
+  "verified": true
+ },
+ "Ing Groep NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "INN1.DU",
+  "verified": null
+ },
+ "Ing Groep Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "INN1.DU",
+  "verified": null
+ },
+ "Ingersoll-Rand PLC|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "IR",
+  "verified": null
+ },
+ "Inpex Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "1605.T",
+  "verified": null
+ },
+ "Intel Corp|United States": {
+  "ratio": 0.691,
+  "source": "search",
+  "symbol": "INTC",
+  "verified": true
+ },
+ "Intercontinental Exchange Inc|United States": {
+  "ratio": 0.967,
+  "source": "search",
+  "symbol": "ICE",
+  "verified": true
+ },
+ "International Business Machines Corp|United States": {
+  "ratio": 0.826,
+  "source": "search",
+  "symbol": "IBM",
+  "verified": true
+ },
+ "International Game Technology|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7IG.SG",
+  "verified": null
+ },
+ "International Power|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0991.HK",
+  "verified": null
+ },
+ "Intesa Sanpaolo SpA|Italy": {
+  "ratio": 0.999,
+  "source": "search",
+  "symbol": "ISP.MI",
+  "verified": true
+ },
+ "Intuit Inc|United States": {
+  "ratio": 1.204,
+  "source": "search",
+  "symbol": "INTU",
+  "verified": true
+ },
+ "Intuitive Surgical Inc|United States": {
+  "ratio": 1.078,
+  "source": "search",
+  "symbol": "ISRG",
+  "verified": true
+ },
+ "Invesco Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "IVZ",
+  "verified": null
+ },
+ "Investor AB|Sweden": {
+  "ratio": 1.034,
+  "source": "search",
+  "symbol": "INVE-B.ST",
+  "verified": true
+ },
+ "Invitation Homes Inc|United States": {
+  "ratio": 0.885,
+  "source": "search",
+  "symbol": "INVH",
+  "verified": true
+ },
+ "Itau Unibanco Holding SA|Brazil": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BVXB.HM",
+  "verified": null
+ },
+ "JD.com Inc|China": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "JD",
+  "verified": true
+ },
+ "JPMorgan Chase & Co|United States": {
+  "ratio": 1.034,
+  "source": "search",
+  "symbol": "JPM",
+  "verified": true
+ },
+ "Japan Tobacco Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "2914.T",
+  "verified": null
+ },
+ "Johnson & Johnson|United States": {
+  "ratio": 1.005,
+  "source": "search",
+  "symbol": "JNJ",
+  "verified": true
+ },
+ "Johnson Controls Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "JCI",
+  "verified": null
+ },
+ "Johnson Controls International plc|United States": {
+  "ratio": 0.998,
+  "source": "search",
+  "symbol": "JCI",
+  "verified": true
+ },
+ "Johnson Matthey PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "JMAT.L",
+  "verified": null
+ },
+ "Jp Morgan Chase & Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "JPM",
+  "verified": null
+ },
+ "Julius Baer Holding AG|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BAER.SW",
+  "verified": null
+ },
+ "KBC Groep NV|Belgium": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KBC.VI",
+  "verified": null
+ },
+ "KBC Group NV|Belgium": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KBC.BR",
+  "verified": null
+ },
+ "KDDI Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9433.T",
+  "verified": null
+ },
+ "KKR & Co Inc|United States": {
+  "ratio": 0.947,
+  "source": "search",
+  "symbol": "KKR",
+  "verified": true
+ },
+ "KLA Corp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "KLAC",
+  "verified": true
+ },
+ "Kansai Electric Power Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9503.T",
+  "verified": null
+ },
+ "Kao Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4452.T",
+  "verified": null
+ },
+ "Kering SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "KER.PA",
+  "verified": true
+ },
+ "Kering|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KER.PA",
+  "verified": null
+ },
+ "Keyence Corp|Japan": {
+  "ratio": 1.02,
+  "source": "search",
+  "symbol": "6861.T",
+  "verified": true
+ },
+ "Kilroy Realty Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KRC",
+  "verified": null
+ },
+ "Kimberly-Clark Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KMB",
+  "verified": null
+ },
+ "Kinder Morgan Inc|United States": {
+  "ratio": 1.056,
+  "source": "search",
+  "symbol": "KMI",
+  "verified": true
+ },
+ "Kingfisher PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KGF.L",
+  "verified": null
+ },
+ "Kingfisher Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KGF.L",
+  "verified": null
+ },
+ "Kioxia Holdings Corp|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "285A.T",
+  "verified": true
+ },
+ "Konami Company Limited|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9766.T",
+  "verified": null
+ },
+ "Kone Oyj|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KNEBV.HE",
+  "verified": null
+ },
+ "Koninklijke Ahold Delhaize NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AHOG.SG",
+  "verified": null
+ },
+ "Koninklijke Ahold NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AD.AS",
+  "verified": null
+ },
+ "Koninklijke Ahold Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "AD.AS",
+  "verified": null
+ },
+ "Koninklijke DSM NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "DSFIR.AS",
+  "verified": true
+ },
+ "Koninklijke KPN NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KPN.SG",
+  "verified": null
+ },
+ "Koninklijke Kpn NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KPN.SG",
+  "verified": null
+ },
+ "Koninklijke Kpn Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KPN.SG",
+  "verified": null
+ },
+ "Koninklijke Philips Electronics NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PHG",
+  "verified": null
+ },
+ "Koninklijke Philips NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "PHIA.AS",
+  "verified": true
+ },
+ "Kookmin Bank|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KB",
+  "verified": null
+ },
+ "Kraft Heinz Co/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KHC",
+  "verified": null
+ },
+ "Kweichow Moutai Co Ltd|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "600519.SS",
+  "verified": null
+ },
+ "Kyocera Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6971.T",
+  "verified": null
+ },
+ "L'Oreal SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "OR.PA",
+  "verified": true
+ },
+ "LOreal SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "OR.PA",
+  "verified": null
+ },
+ "LVMH Moet Hennessy Louis Vuitton SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MC.PA",
+  "verified": true
+ },
+ "LVMH Moet Hennessy Louis Vuitton SE|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MC.PA",
+  "verified": true
+ },
+ "LVMH Moet-Hennessy Louis Vuitton|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MOH.SG",
+  "verified": null
+ },
+ "LafargeHolcim Ltd|Switzerland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "HOLN.SW",
+  "verified": true
+ },
+ "Lam Research Corp|United States": {
+  "ratio": 0.62,
+  "source": "search",
+  "symbol": "LRCX",
+  "verified": true
+ },
+ "Lamar Advertising Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LAMR",
+  "verified": null
+ },
+ "Land Securities Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LAND.L",
+  "verified": null
+ },
+ "Lanxess AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LXS.DE",
+  "verified": null
+ },
+ "Lattice Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LSCC",
+  "verified": null
+ },
+ "Lear Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LEA",
+  "verified": null
+ },
+ "Legal & General Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LGEN.L",
+  "verified": null
+ },
+ "Legal & General Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LGEN.L",
+  "verified": null
+ },
+ "Legrand SA|France": {
+  "ratio": 0.89,
+  "source": "search",
+  "symbol": "LR.PA",
+  "verified": true
+ },
+ "Lehman Brothers Holdings Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LEHNQ",
+  "verified": null
+ },
+ "Liberty Global PLC|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LBTYA",
+  "verified": null
+ },
+ "Liberty Media Corporation|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FWONK",
+  "verified": null
+ },
+ "Liberty Media Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FWONK",
+  "verified": null
+ },
+ "Lilly(Eli)& Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LLY.SW",
+  "verified": null
+ },
+ "Lincoln National Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LNC",
+  "verified": null
+ },
+ "Linde AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "LIN.DE",
+  "verified": true
+ },
+ "Linde PLC|United States": {
+  "ratio": 0.96,
+  "source": "search",
+  "symbol": "LIN",
+  "verified": true
+ },
+ "Lloyds Banking Group PLC|United Kingdom": {
+  "ratio": 0.931,
+  "source": "search",
+  "symbol": "LLOY.L",
+  "verified": true
+ },
+ "Lloyds TSB Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LYG",
+  "verified": null
+ },
+ "Lloyds TSB Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LYG",
+  "verified": null
+ },
+ "Lloyds Tsb Group|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LYG",
+  "verified": null
+ },
+ "Lockheed Martin Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LMT",
+  "verified": null
+ },
+ "Loews Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "L",
+  "verified": null
+ },
+ "Logica Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LOGICA.BO",
+  "verified": null
+ },
+ "London Stock Exchange Group PLC|United Kingdom": {
+  "ratio": 1.058,
+  "source": "search",
+  "symbol": "LSEG.L",
+  "verified": true
+ },
+ "Lonza Group AG|Switzerland": {
+  "ratio": 1.072,
+  "source": "search",
+  "symbol": "LONN.SW",
+  "verified": true
+ },
+ "Lowe's Cos Inc|United States": {
+  "ratio": 0.899,
+  "source": "search",
+  "symbol": "LOWE.VI",
+  "verified": true
+ },
+ "Lowes Cos Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LOWE.VI",
+  "verified": null
+ },
+ "Luxshare Precision Industry Co Ltd|China": {
+  "ratio": 0.649,
+  "source": "search",
+  "symbol": "002475.SZ",
+  "verified": true
+ },
+ "LyondellBasell Industries NV|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LYB",
+  "verified": null
+ },
+ "MAN AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAN",
+  "verified": null
+ },
+ "MAN SE|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAN",
+  "verified": null
+ },
+ "MBIA Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MBI",
+  "verified": null
+ },
+ "MS&AD Insurance Group Holdings Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8725.T",
+  "verified": null
+ },
+ "MTN Group Ltd|South Africa": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MTN.JO",
+  "verified": null
+ },
+ "Macerich Co/The|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAC",
+  "verified": null
+ },
+ "Man Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EMG.L",
+  "verified": null
+ },
+ "Mannesmann|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VOD.L",
+  "verified": true
+ },
+ "Manulife Financial Corp|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MFC.TO",
+  "verified": null
+ },
+ "Marconi Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "0R9D.L",
+  "verified": null
+ },
+ "Marks & Spencer Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAKSY",
+  "verified": null
+ },
+ "Marks & Spencer Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAKSY",
+  "verified": null
+ },
+ "Marks & Spencer|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MAKSY",
+  "verified": null
+ },
+ "Marsh & McLennan Cos Inc|United States": {
+  "ratio": 0.971,
+  "source": "search",
+  "symbol": "MSN.F",
+  "verified": true
+ },
+ "Marsh & Mclennan Co Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MRSH",
+  "verified": null
+ },
+ "Marvell Technology Inc|United States": {
+  "ratio": 0.805,
+  "source": "search",
+  "symbol": "MRVL",
+  "verified": true
+ },
+ "MasterCard Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MA",
+  "verified": null
+ },
+ "Mastercard Inc|United States": {
+  "ratio": 1.183,
+  "source": "search",
+  "symbol": "MA",
+  "verified": true
+ },
+ "McDonald's Corp|United States": {
+  "ratio": 0.895,
+  "source": "search",
+  "symbol": "MCD",
+  "verified": true
+ },
+ "McDonalds Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MCD",
+  "verified": null
+ },
+ "McKesson Corp|United States": {
+  "ratio": 1.321,
+  "source": "search",
+  "symbol": "MCK",
+  "verified": true
+ },
+ "Mcdonald'S Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MCD",
+  "verified": null
+ },
+ "Mcdonalds Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MCD",
+  "verified": null
+ },
+ "MediaTek Inc|Taiwan": {
+  "ratio": 0.98,
+  "source": "search",
+  "symbol": "2454.TW",
+  "verified": true
+ },
+ "Mediaone Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MEDIAONE.BO",
+  "verified": null
+ },
+ "Mediobanca SpA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ME9.DU",
+  "verified": null
+ },
+ "Medtronic Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MDT",
+  "verified": null
+ },
+ "Medtronic PLC|United States": {
+  "ratio": 1.214,
+  "source": "search",
+  "symbol": "MDT",
+  "verified": true
+ },
+ "Meituan|China": {
+  "ratio": 0.735,
+  "source": "search",
+  "symbol": "3690.HK",
+  "verified": true
+ },
+ "MercadoLibre Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MELI",
+  "verified": null
+ },
+ "Merck & Co Inc|United States": {
+  "ratio": 1.142,
+  "source": "search",
+  "symbol": "MRK",
+  "verified": true
+ },
+ "Merck & Company Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MRK",
+  "verified": null
+ },
+ "Merrill Lynch & Co Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "IPB",
+  "verified": null
+ },
+ "MetLife Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MET",
+  "verified": null
+ },
+ "Meta Platforms Inc|United States": {
+  "ratio": 1.274,
+  "source": "search",
+  "symbol": "META",
+  "verified": true
+ },
+ "Metro AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MTTWF",
+  "verified": null
+ },
+ "MicroStrategy Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MSTR",
+  "verified": true
+ },
+ "Micron Technology Inc|United States": {
+  "ratio": 0.781,
+  "source": "search",
+  "symbol": "MU",
+  "verified": true
+ },
+ "Microsoft Corp|United States": {
+  "ratio": 1.419,
+  "source": "search",
+  "symbol": "MSFT",
+  "verified": true
+ },
+ "Mitsubishi Corp|Japan": {
+  "ratio": 1.105,
+  "source": "search",
+  "symbol": "8058.T",
+  "verified": true
+ },
+ "Mitsubishi Electric Corp|Japan": {
+  "ratio": 0.846,
+  "source": "search",
+  "symbol": "6503.T",
+  "verified": true
+ },
+ "Mitsubishi Estate Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8802.T",
+  "verified": null
+ },
+ "Mitsubishi Estate Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8802.T",
+  "verified": null
+ },
+ "Mitsubishi Heavy Industries Ltd|Japan": {
+  "ratio": 1.062,
+  "source": "search",
+  "symbol": "7011.T",
+  "verified": true
+ },
+ "Mitsubishi UFJ Financial Group Inc|Japan": {
+  "ratio": 1.055,
+  "source": "search",
+  "symbol": "8306.T",
+  "verified": true
+ },
+ "Mitsui & Co Ltd|Japan": {
+  "ratio": 1.039,
+  "source": "search",
+  "symbol": "8031.T",
+  "verified": true
+ },
+ "Mitsui & Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8031.T",
+  "verified": null
+ },
+ "Mitsui Fudosan Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8801.T",
+  "verified": null
+ },
+ "Mizuho Financial Group Inc|Japan": {
+  "ratio": 1.05,
+  "source": "search",
+  "symbol": "8411.T",
+  "verified": true
+ },
+ "Mizuho Holdings Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8411.T",
+  "verified": null
+ },
+ "Mobil Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VRRM",
+  "verified": null
+ },
+ "Moderna Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MRNA",
+  "verified": null
+ },
+ "Mol Magyar Olaj- es Gazipari Rt.|Hungary": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MGYOY",
+  "verified": null
+ },
+ "Mol Magyar Olaj- es Gazipari Rt|Hungary": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MGYOY",
+  "verified": null
+ },
+ "Mondelez International Inc|United States": {
+  "ratio": 0.939,
+  "source": "search",
+  "symbol": "MDLZ",
+  "verified": true
+ },
+ "Moody's Corp|United States": {
+  "ratio": 0.965,
+  "source": "search",
+  "symbol": "MCO",
+  "verified": true
+ },
+ "Morgan Stanley|United States": {
+  "ratio": 0.867,
+  "source": "search",
+  "symbol": "MS",
+  "verified": true
+ },
+ "Motorola Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MSI",
+  "verified": null
+ },
+ "Motorola Solutions Inc|United States": {
+  "ratio": 1.002,
+  "source": "search",
+  "symbol": "MSI",
+  "verified": true
+ },
+ "Muenchener Rueckversicherungs AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MUV2.DE",
+  "verified": true
+ },
+ "Muenchener Rueckversicherungs-Gesellschaft AG in Muenchen|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MUV2.DE",
+  "verified": true
+ },
+ "Munchener Ruckvers|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "MUVB.HA",
+  "verified": null
+ },
+ "Murata Manufacturing Co Ltd|Japan": {
+  "ratio": 0.572,
+  "source": "search",
+  "symbol": "6981.T",
+  "verified": true
+ },
+ "Murata Manufacturing Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6981.T",
+  "verified": null
+ },
+ "NIKE Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NKE",
+  "verified": true
+ },
+ "NN Group NV|Netherlands": {
+  "ratio": 1.243,
+  "source": "search",
+  "symbol": "NNGRY",
+  "verified": true
+ },
+ "NTT Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9432.T",
+  "verified": null
+ },
+ "NVIDIA Corp|United States": {
+  "ratio": 1.081,
+  "source": "search",
+  "symbol": "NVDA",
+  "verified": true
+ },
+ "NXP Semiconductors NV|United States": {
+  "ratio": 0.854,
+  "source": "search",
+  "symbol": "NXPI",
+  "verified": true
+ },
+ "Naspers Ltd|South Africa": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NPN.JO",
+  "verified": true
+ },
+ "NatWest Group PLC|United Kingdom": {
+  "ratio": 0.996,
+  "source": "search",
+  "symbol": "NWG.L",
+  "verified": true
+ },
+ "National Australia Bank Ltd|Australia": {
+  "ratio": 1.031,
+  "source": "search",
+  "symbol": "NABZY",
+  "verified": true
+ },
+ "National Australia Bank|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NAB.AX",
+  "verified": null
+ },
+ "National Bank of Greece SA|Greece": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NAGF.HM",
+  "verified": null
+ },
+ "National Grid PLC|United Kingdom": {
+  "ratio": 0.989,
+  "source": "search",
+  "symbol": "NG.L",
+  "verified": true
+ },
+ "National Grid Transco PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NGG",
+  "verified": null
+ },
+ "National Grid Transco Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NGG",
+  "verified": null
+ },
+ "National Grid|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NG.L",
+  "verified": null
+ },
+ "National Westminster Bank|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NWBD.L",
+  "verified": null
+ },
+ "Nec Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6701.T",
+  "verified": null
+ },
+ "Nestle SA|Switzerland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NESN.SW",
+  "verified": true
+ },
+ "Netflix Inc|United States": {
+  "ratio": 0.992,
+  "source": "search",
+  "symbol": "NFLX",
+  "verified": true
+ },
+ "New York Community Bancorp Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "QC10.DU",
+  "verified": null
+ },
+ "Newmont Corp|United States": {
+  "ratio": 1.244,
+  "source": "search",
+  "symbol": "NEM",
+  "verified": true
+ },
+ "Newmont Mining Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NEM1.SN",
+  "verified": null
+ },
+ "News Corp Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NWSA",
+  "verified": null
+ },
+ "News Corp Ltd|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NWSA",
+  "verified": null
+ },
+ "News Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NWSA",
+  "verified": null
+ },
+ "NextEra Energy Inc|United States": {
+  "ratio": 0.91,
+  "source": "search",
+  "symbol": "NEE",
+  "verified": true
+ },
+ "Nidec Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6594.T",
+  "verified": null
+ },
+ "Nintendo Co Ltd|Japan": {
+  "ratio": 0.705,
+  "source": "search",
+  "symbol": "7974.T",
+  "verified": true
+ },
+ "Nintendo Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7974.T",
+  "verified": null
+ },
+ "Nippon Tel & Tel Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NTT.SG",
+  "verified": null
+ },
+ "Nippon Telegraph & Telephone Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NTT.SG",
+  "verified": null
+ },
+ "Nissan Motor Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7201.T",
+  "verified": null
+ },
+ "Nissan Motor Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7201.T",
+  "verified": null
+ },
+ "Nitto Denko Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6988.T",
+  "verified": null
+ },
+ "Nokia OYJ|Finland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NOKIA.HE",
+  "verified": true
+ },
+ "Nokia Oyj|Finland": {
+  "ratio": 0.698,
+  "source": "search",
+  "symbol": "NOKIA.HE",
+  "verified": true
+ },
+ "Nomura Holdings Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8604.T",
+  "verified": null
+ },
+ "Nordea AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NDA-SE.ST",
+  "verified": null
+ },
+ "Nordea Ab|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NDA-SE.ST",
+  "verified": null
+ },
+ "Nordea Bank AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NDA-SE.ST",
+  "verified": null
+ },
+ "Nordea Bank Abp|Finland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NDA-FI.HE",
+  "verified": true
+ },
+ "Novartis AG|Switzerland": {
+  "ratio": 0.9,
+  "source": "search",
+  "symbol": "NOVN.SW",
+  "verified": true
+ },
+ "Novo Nordisk A/S|Denmark": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NOVO-B.CO",
+  "verified": true
+ },
+ "Novo-Nordisk A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NOVO-B.CO",
+  "verified": null
+ },
+ "Novo-Nordisk|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NOVO-B.CO",
+  "verified": null
+ },
+ "Novozymes A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NSIS-B.CO",
+  "verified": null
+ },
+ "Ntt Mobile Communication Network Inc|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "9432.T",
+  "verified": true
+ },
+ "Nucor Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NUE",
+  "verified": null
+ },
+ "O2 PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "621.SG",
+  "verified": null
+ },
+ "OMV AG|Austria": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "OMV.VI",
+  "verified": null
+ },
+ "ORIX Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8591.T",
+  "verified": null
+ },
+ "Occidental Petroleum Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "OXY",
+  "verified": null
+ },
+ "Old Mutual PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "OMU.L",
+  "verified": null
+ },
+ "Old Mutual Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "OMU.L",
+  "verified": null
+ },
+ "Oracle Corporation|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ORCL",
+  "verified": null
+ },
+ "Oracle Corp|United States": {
+  "ratio": 0.929,
+  "source": "search",
+  "symbol": "ORCL",
+  "verified": true
+ },
+ "Orange Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ORA.PA",
+  "verified": null
+ },
+ "Orange SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FTE1.DU",
+  "verified": null
+ },
+ "Orsted AS|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ORSTED.CO",
+  "verified": null
+ },
+ "Osaka Gas Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9532.T",
+  "verified": null
+ },
+ "PDD Holdings Inc|China": {
+  "ratio": 1.067,
+  "source": "search",
+  "symbol": "PDD",
+  "verified": true
+ },
+ "PG&E Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PCG",
+  "verified": null
+ },
+ "PNC Financial Services Group Inc/The|United States": {
+  "ratio": 0.876,
+  "source": "search",
+  "symbol": "PNC",
+  "verified": true
+ },
+ "PNC Financial Services Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PNC",
+  "verified": null
+ },
+ "POSCO|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "005490.KS",
+  "verified": null
+ },
+ "PPR|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PPRUY",
+  "verified": null
+ },
+ "Palantir Technologies Inc|United States": {
+  "ratio": 1.608,
+  "source": "search",
+  "symbol": "PLTR",
+  "verified": true
+ },
+ "Palo Alto Networks Inc|United States": {
+  "ratio": 1.01,
+  "source": "search",
+  "symbol": "PANW",
+  "verified": true
+ },
+ "Panasonic Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6752.T",
+  "verified": null
+ },
+ "Paribas|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BNP.PA",
+  "verified": null
+ },
+ "Parker-Hannifin Corp|United States": {
+  "ratio": 0.989,
+  "source": "search",
+  "symbol": "PH",
+  "verified": true
+ },
+ "PartnerRe Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PREJF",
+  "verified": null
+ },
+ "Partners Group Holding AG|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PGHN.SW",
+  "verified": null
+ },
+ "PayPal Holdings Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "PYPL",
+  "verified": true
+ },
+ "Pearson PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PSON.L",
+  "verified": null
+ },
+ "Pearson|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PSON.L",
+  "verified": null
+ },
+ "PepsiCo Inc|United States": {
+  "ratio": 0.962,
+  "source": "search",
+  "symbol": "PEP",
+  "verified": true
+ },
+ "Pepsico Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PEP",
+  "verified": null
+ },
+ "Pernod Ricard SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RI.PA",
+  "verified": null
+ },
+ "Pernod-Ricard SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RI.PA",
+  "verified": null
+ },
+ "Pernod-Ricard|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RI.PA",
+  "verified": null
+ },
+ "Petroleo Brasileiro SA|Brazil": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "PETR4.SA",
+  "verified": true
+ },
+ "Peugeot SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PEUG.PA",
+  "verified": null
+ },
+ "Pfizer Inc|United States": {
+  "ratio": 1.23,
+  "source": "search",
+  "symbol": "PFE",
+  "verified": true
+ },
+ "Philip Morris International Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PM",
+  "verified": null
+ },
+ "Phillips 66|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PSX",
+  "verified": null
+ },
+ "Pinduoduo Inc|China": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9PDA.MU",
+  "verified": null
+ },
+ "Ping An Insurance Group Co of China Ltd|China": {
+  "ratio": 0.922,
+  "source": "search",
+  "symbol": "601318.SS",
+  "verified": true
+ },
+ "Porsche Automobil Holding SE|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PAH3.DE",
+  "verified": null
+ },
+ "Procter & Gamble Co/The|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "PG",
+  "verified": true
+ },
+ "Procter & Gamble Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PG",
+  "verified": null
+ },
+ "Progressive Corp/The|United States": {
+  "ratio": 0.982,
+  "source": "search",
+  "symbol": "PGR",
+  "verified": true
+ },
+ "Prologis Inc|United States": {
+  "ratio": 0.928,
+  "source": "search",
+  "symbol": "PLD",
+  "verified": true
+ },
+ "Prosus NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "PRX.AS",
+  "verified": true
+ },
+ "Prudential Corporation Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PRU.L",
+  "verified": null
+ },
+ "Prudential Financial Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "PRU",
+  "verified": true
+ },
+ "Prudential PLC|United Kingdom": {
+  "ratio": 0.888,
+  "source": "search",
+  "symbol": "PRU.L",
+  "verified": true
+ },
+ "Prudential Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PRU.L",
+  "verified": null
+ },
+ "Public Service Enterprise Group Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "PEG",
+  "verified": null
+ },
+ "Public Storage|United States": {
+  "ratio": 0.994,
+  "source": "search",
+  "symbol": "PSA",
+  "verified": true
+ },
+ "QUALCOMM Inc|United States": {
+  "ratio": 0.949,
+  "source": "search",
+  "symbol": "QCOM",
+  "verified": true
+ },
+ "Qualcomm Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "QCOM",
+  "verified": null
+ },
+ "Quanta Services Inc|United States": {
+  "ratio": 0.884,
+  "source": "search",
+  "symbol": "PWR",
+  "verified": true
+ },
+ "RELX NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "REN.AS",
+  "verified": null
+ },
+ "RELX PLC|United Kingdom": {
+  "ratio": 1.221,
+  "source": "search",
+  "symbol": "REL.L",
+  "verified": true
+ },
+ "RTX Corp|United States": {
+  "ratio": 1.006,
+  "source": "search",
+  "symbol": "RTX",
+  "verified": true
+ },
+ "RWE AG|Germany": {
+  "ratio": 1.023,
+  "source": "search",
+  "symbol": "RWE.DE",
+  "verified": true
+ },
+ "Ras|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RPI.L",
+  "verified": null
+ },
+ "Raytheon Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "^RTX",
+  "verified": null
+ },
+ "Raytheon Technologies Corp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "RTX",
+  "verified": true
+ },
+ "Reckitt Benckiser Group PLC|United Kingdom": {
+  "ratio": 0.867,
+  "source": "search",
+  "symbol": "RKT.L",
+  "verified": true
+ },
+ "Reckitt Benckiser PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RKT.L",
+  "verified": null
+ },
+ "Reckitt Benckiser Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RKT.L",
+  "verified": null
+ },
+ "Recruit Holdings Co Ltd|Japan": {
+  "ratio": 1.574,
+  "source": "search",
+  "symbol": "6098.T",
+  "verified": true
+ },
+ "Regency Centers Corp|United States": {
+  "ratio": 0.893,
+  "source": "search",
+  "symbol": "REG",
+  "verified": true
+ },
+ "Regeneron Pharmaceuticals Inc|United States": {
+  "ratio": 0.708,
+  "source": "search",
+  "symbol": "REGN",
+  "verified": true
+ },
+ "Reliance Industries Ltd|India": {
+  "ratio": 0.931,
+  "source": "search",
+  "symbol": "RELIANCE.NS",
+  "verified": true
+ },
+ "Renault SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "RNO.PA",
+  "verified": true
+ },
+ "Renault|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RNO.PA",
+  "verified": null
+ },
+ "Rentokil Initial Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RTO.L",
+  "verified": null
+ },
+ "Repsol SA|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "REPA.MU",
+  "verified": null
+ },
+ "Repsol Sa|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "REPA.MU",
+  "verified": null
+ },
+ "Research In Motion Ltd|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "BB",
+  "verified": null
+ },
+ "Reuters Group|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TRI",
+  "verified": null
+ },
+ "Rheinmetall AG|Germany": {
+  "ratio": 1.079,
+  "source": "search",
+  "symbol": "RHM.DE",
+  "verified": true
+ },
+ "Ricoh Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7752.T",
+  "verified": null
+ },
+ "Ricoh Company|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7752.T",
+  "verified": null
+ },
+ "Rio Tinto PLC|United Kingdom": {
+  "ratio": 0.961,
+  "source": "search",
+  "symbol": "RIO.L",
+  "verified": true
+ },
+ "Rio Tinto Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RIO.L",
+  "verified": null
+ },
+ "Rio Tinto|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RIO.L",
+  "verified": null
+ },
+ "Robinhood Markets Inc|United States": {
+  "ratio": 0.878,
+  "source": "search",
+  "symbol": "HOOD",
+  "verified": true
+ },
+ "Roche Hldg AG|Switzerland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ROG.SW",
+  "verified": true
+ },
+ "Roche Holding AG|Switzerland": {
+  "ratio": 1.095,
+  "source": "search",
+  "symbol": "ROP.SW",
+  "verified": true
+ },
+ "Rogers Communications Inc|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RCI-B.TO",
+  "verified": null
+ },
+ "Rohm Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6963.T",
+  "verified": null
+ },
+ "Rohm Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6963.T",
+  "verified": null
+ },
+ "Rolls-Royce Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RR.L",
+  "verified": null
+ },
+ "Rolls-Royce Holdings PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "RR.L",
+  "verified": true
+ },
+ "Roper Technologies Inc|United States": {
+  "ratio": 0.617,
+  "source": "search",
+  "symbol": "ROP",
+  "verified": true
+ },
+ "Royal Bank Of Scotland Group|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NWG.L",
+  "verified": true
+ },
+ "Royal Bank of Canada|Canada": {
+  "ratio": 0.948,
+  "source": "search",
+  "symbol": "RY.TO",
+  "verified": true
+ },
+ "Royal Bank of Scotland Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NWG.L",
+  "verified": true
+ },
+ "Royal Dutch Petroleum Co|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Royal Dutch Petroleum|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Royal Dutch Shell PLC|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Royal Dutch Shell PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Royal KPN NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "KKPNY",
+  "verified": null
+ },
+ "Rwe AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RWE.DE",
+  "verified": null
+ },
+ "Ryanair Hldgs Plc|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RYAAY",
+  "verified": null
+ },
+ "Ryanair Holdings Plc|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RYA.IR",
+  "verified": null
+ },
+ "Ryanair Holdings plc|Ireland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RYA.IR",
+  "verified": null
+ },
+ "S&P Global Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SPGI",
+  "verified": true
+ },
+ "SABMiller PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ABI.BR",
+  "verified": true
+ },
+ "SAP AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SAP.DE",
+  "verified": null
+ },
+ "SAP SE|Germany": {
+  "ratio": 1.37,
+  "source": "search",
+  "symbol": "SAP.DE",
+  "verified": true
+ },
+ "SK Hynix Inc|South Korea": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "000660.KS",
+  "verified": true
+ },
+ "SK Square Co Ltd|South Korea": {
+  "ratio": 0.537,
+  "source": "search",
+  "symbol": "402340.KS",
+  "verified": true
+ },
+ "SK hynix Inc|South Korea": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "000660.KS",
+  "verified": true
+ },
+ "SSE PLC|United Kingdom": {
+  "ratio": 1.063,
+  "source": "search",
+  "symbol": "SSE.L",
+  "verified": true
+ },
+ "STMicroelectronics NV|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SGM.HM",
+  "verified": null
+ },
+ "STMicroelectronics NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SGM.HM",
+  "verified": null
+ },
+ "Sainsbury (J) Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SBRY.L",
+  "verified": null
+ },
+ "Sainsbury (J)|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SBRY.L",
+  "verified": null
+ },
+ "Saipem SpA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SPM.MI",
+  "verified": null
+ },
+ "Salesforce Inc|United States": {
+  "ratio": 1.543,
+  "source": "search",
+  "symbol": "CRM",
+  "verified": true
+ },
+ "Sampo Oyj|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SAMPO.HE",
+  "verified": null
+ },
+ "Samsung Electro-Mechanics Co Ltd|South Korea": {
+  "ratio": 0.644,
+  "source": "search",
+  "symbol": "009150.KS",
+  "verified": true
+ },
+ "Samsung Electronics Co Ltd|South Korea": {
+  "ratio": 0.878,
+  "source": "search",
+  "symbol": "005930.KS",
+  "verified": true
+ },
+ "Samsung Electronics Co|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "005930.KS",
+  "verified": null
+ },
+ "SanDisk Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SNDK",
+  "verified": null
+ },
+ "Sandisk Corp|United States": {
+  "ratio": 0.572,
+  "source": "search",
+  "symbol": "SNDK",
+  "verified": true
+ },
+ "Sandvik AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SAND.ST",
+  "verified": null
+ },
+ "Sanofi SA|France": {
+  "ratio": 0.944,
+  "source": "search",
+  "symbol": "0A2V.L",
+  "verified": true
+ },
+ "Sanofi-Aventis SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SAN.PA",
+  "verified": true
+ },
+ "Sanofi-Synthelabo SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SAN.PA",
+  "verified": true
+ },
+ "Sanofi|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SAN.PA",
+  "verified": true
+ },
+ "Sap AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SAP.DE",
+  "verified": null
+ },
+ "Sasol Ltd|South Africa": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SSL",
+  "verified": null
+ },
+ "Schlumberger Ltd|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SLB",
+  "verified": true
+ },
+ "Schlumberger NV|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SLB",
+  "verified": true
+ },
+ "Schlumberger|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SCL.SG",
+  "verified": null
+ },
+ "Schneider Electric SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SU.PA",
+  "verified": null
+ },
+ "Schneider Electric SE|France": {
+  "ratio": 0.85,
+  "source": "search",
+  "symbol": "SU.PA",
+  "verified": true
+ },
+ "Schneider Sa|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SU.PA",
+  "verified": null
+ },
+ "Sea Ltd|Singapore": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SE",
+  "verified": true
+ },
+ "Seagate Technology Holdings PLC|United States": {
+  "ratio": 0.682,
+  "source": "search",
+  "symbol": "STX",
+  "verified": true
+ },
+ "Seagate Technology PLC|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STX",
+  "verified": null
+ },
+ "Secom Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9735.T",
+  "verified": null
+ },
+ "Securitas AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SECU-B.ST",
+  "verified": null
+ },
+ "Securitas|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SECU-B.ST",
+  "verified": null
+ },
+ "Segro PLC|United Kingdom": {
+  "ratio": 1.046,
+  "source": "search",
+  "symbol": "SGRO.L",
+  "verified": true
+ },
+ "Sempra Energy|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SRE",
+  "verified": null
+ },
+ "Sempra|United States": {
+  "ratio": 0.976,
+  "source": "search",
+  "symbol": "SRE",
+  "verified": true
+ },
+ "ServiceNow Inc|United States": {
+  "ratio": 1.416,
+  "source": "search",
+  "symbol": "NOW",
+  "verified": true
+ },
+ "Seven & I Holdings Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "3382.T",
+  "verified": null
+ },
+ "Seven & i Holdings Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "3382.T",
+  "verified": null
+ },
+ "Shaftesbury PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SHC.L",
+  "verified": null
+ },
+ "Sharp Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6753.T",
+  "verified": null
+ },
+ "Shell PLC|United Kingdom": {
+  "ratio": 1.372,
+  "source": "search",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Shell Transport & Trading Co PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Shell Transpt&Trdg|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Sherwin-Williams Co/The|United States": {
+  "ratio": 1.012,
+  "source": "search",
+  "symbol": "SHW",
+  "verified": true
+ },
+ "Shin-Etsu Chemical Co Ltd|Japan": {
+  "ratio": 0.8,
+  "source": "search",
+  "symbol": "4063.T",
+  "verified": true
+ },
+ "Shin-Etsu Chemical Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4063.T",
+  "verified": null
+ },
+ "Shinhan Financial Group Co Ltd|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "055550.KS",
+  "verified": null
+ },
+ "Shinhan Financial Group Ltd|South Korea": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "055550.KS",
+  "verified": null
+ },
+ "Shionogi & Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4507.T",
+  "verified": null
+ },
+ "Shopify Inc|Canada": {
+  "ratio": 1.52,
+  "source": "search",
+  "symbol": "SHOP.TO",
+  "verified": true
+ },
+ "Siemens AG|Germany": {
+  "ratio": 0.923,
+  "source": "search",
+  "symbol": "SIE.DE",
+  "verified": true
+ },
+ "Siemens Energy AG|Germany": {
+  "ratio": 0.788,
+  "source": "search",
+  "symbol": "ENR.DE",
+  "verified": true
+ },
+ "Siemens Healthineers AG|Germany": {
+  "ratio": 0.875,
+  "source": "search",
+  "symbol": "SHL.DE",
+  "verified": true
+ },
+ "Sika AG|Switzerland": {
+  "ratio": 0.817,
+  "source": "search",
+  "symbol": "SIKA.SW",
+  "verified": true
+ },
+ "Simon Property Group Inc|United States": {
+  "ratio": 1.172,
+  "source": "search",
+  "symbol": "SPG",
+  "verified": true
+ },
+ "Skandinaviska Enskilda Banken AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SEB-A.ST",
+  "verified": null
+ },
+ "Skandinaviska Enskilda Banken|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SEB-A.ST",
+  "verified": null
+ },
+ "Smith & Nephew PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SN.L",
+  "verified": null
+ },
+ "Smith & Nephew Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SN.L",
+  "verified": null
+ },
+ "Smithkline Beecham|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GSK.L",
+  "verified": true
+ },
+ "Smiths Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SMIN.L",
+  "verified": null
+ },
+ "Smurfit WestRock PLC|United Kingdom": {
+  "ratio": 0.781,
+  "source": "search",
+  "symbol": "SW",
+  "verified": true
+ },
+ "Snowflake Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SNOW",
+  "verified": true
+ },
+ "Societe Generale SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SGE.SG",
+  "verified": null
+ },
+ "Societe Generale|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "GLE.PA",
+  "verified": null
+ },
+ "Societe Television Francaise|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TFI.PA",
+  "verified": true
+ },
+ "SoftBank Corp|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "9434.T",
+  "verified": true
+ },
+ "SoftBank Group Corp|Japan": {
+  "ratio": 0.849,
+  "source": "search",
+  "symbol": "9984.T",
+  "verified": true
+ },
+ "Softbank Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9434.T",
+  "verified": null
+ },
+ "Sompo Holdings Inc|Japan": {
+  "ratio": 1.483,
+  "source": "search",
+  "symbol": "8630.T",
+  "verified": true
+ },
+ "Sony Corporation|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6758.T",
+  "verified": null
+ },
+ "Sony Corp|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "6758.T",
+  "verified": true
+ },
+ "Sony Group Corp|Japan": {
+  "ratio": 1.212,
+  "source": "search",
+  "symbol": "6758.T",
+  "verified": true
+ },
+ "Southern Co/The|United States": {
+  "ratio": 0.964,
+  "source": "search",
+  "symbol": "SO",
+  "verified": true
+ },
+ "Space Exploration Technologies Corp|United States": {
+  "ratio": 0.783,
+  "source": "search",
+  "symbol": "SPCX",
+  "verified": true
+ },
+ "Sprint Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SPRINT.ST",
+  "verified": null
+ },
+ "Sprint Nextel Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "S",
+  "verified": null
+ },
+ "St Microelectronics NV|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SMT.BK",
+  "verified": null
+ },
+ "Standard Chartered PLC|United Kingdom": {
+  "ratio": 1.593,
+  "source": "search",
+  "symbol": "STAN.L",
+  "verified": true
+ },
+ "Standard Chartered Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STAN.L",
+  "verified": null
+ },
+ "Standard Chartered|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STAN.L",
+  "verified": null
+ },
+ "Starbucks Corp|United States": {
+  "ratio": 0.945,
+  "source": "search",
+  "symbol": "SBUX",
+  "verified": true
+ },
+ "State Street Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STT",
+  "verified": null
+ },
+ "Stellantis NV|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STLAMM.XD",
+  "verified": null
+ },
+ "Stora Enso OYJ|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STERV.HE",
+  "verified": null
+ },
+ "Stora Enso Oyj|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "STERV.HE",
+  "verified": null
+ },
+ "Stryker Corp|United States": {
+  "ratio": 0.937,
+  "source": "search",
+  "symbol": "SYK",
+  "verified": true
+ },
+ "Suez SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SEZAD.PA",
+  "verified": null
+ },
+ "Sumitomo Electric Industries|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "5802.T",
+  "verified": null
+ },
+ "Sumitomo Mitsui Financial Group Inc|Japan": {
+  "ratio": 1.043,
+  "source": "search",
+  "symbol": "8316.T",
+  "verified": true
+ },
+ "Sun Hung Kai Properties Ltd|Hong Kong": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SUHJY",
+  "verified": null
+ },
+ "Suncor Energy Inc|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SU.TO",
+  "verified": null
+ },
+ "Suzuki Motor Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7269.T",
+  "verified": null
+ },
+ "Svenska Cellulosa AB SCA|Sweden": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SCA-B.ST",
+  "verified": true
+ },
+ "Svenska Cellulosa AB|Sweden": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SCA-B.ST",
+  "verified": true
+ },
+ "Svenska Handelsbanken AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SHB-A.ST",
+  "verified": null
+ },
+ "Svenska Handelsbanken|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SHB-A.ST",
+  "verified": null
+ },
+ "Swatch Group AG/The|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UHR.SW",
+  "verified": null
+ },
+ "Swatch Group AG|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UHR.SW",
+  "verified": null
+ },
+ "Swedbank AB|Sweden": {
+  "ratio": 1.075,
+  "source": "search",
+  "symbol": "SWED-A.ST",
+  "verified": true
+ },
+ "Swiss Re AG|Switzerland": {
+  "ratio": 1.167,
+  "source": "search",
+  "symbol": "SREN.SW",
+  "verified": true
+ },
+ "Swisscom AG|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "SCMN.SW",
+  "verified": null
+ },
+ "Symrise AG|Germany": {
+  "ratio": 0.893,
+  "source": "search",
+  "symbol": "SY1.DE",
+  "verified": true
+ },
+ "Synopsys Inc|United States": {
+  "ratio": 0.952,
+  "source": "search",
+  "symbol": "SNPS",
+  "verified": true
+ },
+ "Synthes Inc|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "1762.TW",
+  "verified": null
+ },
+ "T&D Holdings Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8795.T",
+  "verified": null
+ },
+ "T-Mobile US Inc|United States": {
+  "ratio": 0.935,
+  "source": "search",
+  "symbol": "TMUS",
+  "verified": true
+ },
+ "TE Connectivity Ltd|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TEL",
+  "verified": null
+ },
+ "TESCO PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TSCO.L",
+  "verified": null
+ },
+ "TIM SPA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LTH",
+  "verified": null
+ },
+ "TIM SpA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "LTH",
+  "verified": null
+ },
+ "TJX Cos Inc/The|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TJX",
+  "verified": true
+ },
+ "TNT NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TNT.WA",
+  "verified": null
+ },
+ "TOTAL SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TTE.PA",
+  "verified": true
+ },
+ "TOTAL SE|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TTE.PA",
+  "verified": true
+ },
+ "TPG NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TPG",
+  "verified": null
+ },
+ "Taiwan Semiconductor Manufacturing Co Ltd|Taiwan": {
+  "ratio": 0.982,
+  "source": "search",
+  "symbol": "2330.TW",
+  "verified": true
+ },
+ "Taiwan Semiconductor Manufacturing Company|Taiwan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "2330.TW",
+  "verified": null
+ },
+ "Takeda Pharmaceutical Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4502.T",
+  "verified": null
+ },
+ "Target Corporation|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TGT",
+  "verified": null
+ },
+ "Target Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TGT",
+  "verified": null
+ },
+ "Technip SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TE.PA",
+  "verified": null
+ },
+ "Tele2 AB|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TEL2-B.ST",
+  "verified": null
+ },
+ "Telecom Italia SpA|Italy": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TQIA.SG",
+  "verified": null
+ },
+ "Telecom Italia Spa|Italy": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TIT.MI",
+  "verified": true
+ },
+ "Telefonaktiebolaget LM Ericsson|Sweden": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ERIC-B.ST",
+  "verified": null
+ },
+ "Telefonica SA|Spain": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TEF.MC",
+  "verified": true
+ },
+ "Telefonica Sa|Spain": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TNE5.HA",
+  "verified": null
+ },
+ "Telekom Austria AG|Austria": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TKA.VI",
+  "verified": null
+ },
+ "Tencent Holdings Ltd|China": {
+  "ratio": 0.956,
+  "source": "search",
+  "symbol": "NNND.VI",
+  "verified": true
+ },
+ "Tencent Holdings Ltd|Hong Kong": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "NNND.VI",
+  "verified": null
+ },
+ "Terumo Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "4543.T",
+  "verified": null
+ },
+ "Tesco PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TSCO.L",
+  "verified": true
+ },
+ "Tesco Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TSCO.L",
+  "verified": null
+ },
+ "Tesla Inc|United States": {
+  "ratio": 0.894,
+  "source": "search",
+  "symbol": "TSLA",
+  "verified": true
+ },
+ "Teva Pharmaceutical Industries Ltd|Israel": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TEVA",
+  "verified": true
+ },
+ "Texas Instruments Inc|United States": {
+  "ratio": 0.949,
+  "source": "search",
+  "symbol": "TXN",
+  "verified": true
+ },
+ "Thermo Fisher Scientific Inc|United States": {
+  "ratio": 1.368,
+  "source": "search",
+  "symbol": "TMO",
+  "verified": true
+ },
+ "ThyssenKrupp AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TKA.DE",
+  "verified": null
+ },
+ "Time Warner Inc Holdings Company|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "T",
+  "verified": null
+ },
+ "Time Warner Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "T",
+  "verified": null
+ },
+ "Tokio Marine Holdings Inc|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "8766.T",
+  "verified": true
+ },
+ "Tokyo Electric Power Co Inc/The|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9501.T",
+  "verified": null
+ },
+ "Tokyo Electric Power Co Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9501.T",
+  "verified": null
+ },
+ "Tokyo Electric Power Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9501.T",
+  "verified": null
+ },
+ "Tokyo Electron Ltd|Japan": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "8035.T",
+  "verified": true
+ },
+ "Tokyo Electron|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8035.T",
+  "verified": null
+ },
+ "Tokyo Gas Co Ltd|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9531.T",
+  "verified": null
+ },
+ "Tokyo Gas Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "9531.T",
+  "verified": null
+ },
+ "Toppan Printing Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TPX.SG",
+  "verified": null
+ },
+ "Toronto-Dominion Bank/The|Canada": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TD",
+  "verified": true
+ },
+ "Toronto-Dominion Bank|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TD.TO",
+  "verified": null
+ },
+ "Toshiba Corp|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "6588.T",
+  "verified": null
+ },
+ "Total Fina Elf SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TTE.PA",
+  "verified": true
+ },
+ "Total Fina SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TTE.PA",
+  "verified": true
+ },
+ "Total SA|France": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "TTE.PA",
+  "verified": true
+ },
+ "TotalEnergies SE|France": {
+  "ratio": 1.124,
+  "source": "search",
+  "symbol": "TTE.PA",
+  "verified": true
+ },
+ "Toyota Motor Corp|Japan": {
+  "ratio": 0.943,
+  "source": "search",
+  "symbol": "7203.T",
+  "verified": true
+ },
+ "Toyota Motor Co|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "7203.T",
+  "verified": null
+ },
+ "Trane Technologies PLC|United States": {
+  "ratio": 0.932,
+  "source": "search",
+  "symbol": "TT",
+  "verified": true
+ },
+ "TransCanada Corp|Canada": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TCPA",
+  "verified": null
+ },
+ "TransDigm Group Inc|United States": {
+  "ratio": 0.739,
+  "source": "search",
+  "symbol": "TDG",
+  "verified": true
+ },
+ "Transocean Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RIG",
+  "verified": null
+ },
+ "Transocean Ltd|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "RIG",
+  "verified": null
+ },
+ "Truist Financial Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TFC",
+  "verified": null
+ },
+ "Tullow Oil PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TLW.L",
+  "verified": null
+ },
+ "Twenty-First Century Fox Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "DIS",
+  "verified": true
+ },
+ "Tyson Foods Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "TSN",
+  "verified": null
+ },
+ "UBS AG|Switzerland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "UBSG.SW",
+  "verified": true
+ },
+ "UBS Group AG|Switzerland": {
+  "ratio": 0.965,
+  "source": "search",
+  "symbol": "UBSG.SW",
+  "verified": true
+ },
+ "UDR Inc|United States": {
+  "ratio": 0.811,
+  "source": "search",
+  "symbol": "UDR",
+  "verified": true
+ },
+ "UFJ Holdings Inc|Japan": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "8306.T",
+  "verified": null
+ },
+ "UPM-Kymmene OYJ|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UPM.HE",
+  "verified": null
+ },
+ "UPM-Kymmene Oyj|Finland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UPM.HE",
+  "verified": null
+ },
+ "US Bancorp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "USB",
+  "verified": true
+ },
+ "Uber Technologies Inc|United States": {
+  "ratio": 0.982,
+  "source": "search",
+  "symbol": "UBER",
+  "verified": true
+ },
+ "Ubs AG|Switzerland": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UBSG.SW",
+  "verified": null
+ },
+ "UniCredit SpA|Italy": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "UCG.MI",
+  "verified": true
+ },
+ "Unibail-Rodamco SE|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "URW.PA",
+  "verified": null
+ },
+ "Unibail-Rodamco SE|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "URMCY",
+  "verified": null
+ },
+ "Unibail-Rodamco-Westfield|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "URW.PA",
+  "verified": null
+ },
+ "Unibail-Rodamco|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "URW.PA",
+  "verified": null
+ },
+ "Unilever NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ULVR.L",
+  "verified": true
+ },
+ "Unilever Nv|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UNA.AS",
+  "verified": null
+ },
+ "Unilever PLC|United Kingdom": {
+  "ratio": 1.1,
+  "source": "search",
+  "symbol": "ULVR.L",
+  "verified": true
+ },
+ "Unilever Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ULVR.L",
+  "verified": null
+ },
+ "Union Pacific Corp|United States": {
+  "ratio": 1.055,
+  "source": "search",
+  "symbol": "UNP",
+  "verified": true
+ },
+ "United Overseas Bank Ltd|Singapore": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UOVEY",
+  "verified": null
+ },
+ "United Overseas Bank|Singapore": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "U11.SI",
+  "verified": null
+ },
+ "United Parcel Service Inc|United States": {
+  "ratio": 0.766,
+  "source": "search",
+  "symbol": "UPS",
+  "verified": true
+ },
+ "United Rentals Inc|United States": {
+  "ratio": 0.916,
+  "source": "search",
+  "symbol": "URI",
+  "verified": true
+ },
+ "United Technologies Corp|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "RTX",
+  "verified": true
+ },
+ "United Utilities Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UU.L",
+  "verified": null
+ },
+ "United Utilities|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "UU.L",
+  "verified": null
+ },
+ "UnitedHealth Group Inc|United States": {
+  "ratio": 0.951,
+  "source": "search",
+  "symbol": "UNH",
+  "verified": true
+ },
+ "Universal Music Group NV|Netherlands": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "UMG.AS",
+  "verified": true
+ },
+ "Unum Group|United States": {
+  "ratio": 1.024,
+  "source": "search",
+  "symbol": "UNM",
+  "verified": true
+ },
+ "VIAG AG|Germany": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VIAG.RO",
+  "verified": null
+ },
+ "Vale SA|Brazil": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "CVLC.HA",
+  "verified": null
+ },
+ "Valeo SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "FR.VI",
+  "verified": null
+ },
+ "Valero Energy Corp|United States": {
+  "ratio": 1.659,
+  "source": "search",
+  "symbol": "VLO",
+  "verified": true
+ },
+ "Veolia Environnement SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VIE.PA",
+  "verified": null
+ },
+ "Veolia Environnement|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VIE.PA",
+  "verified": null
+ },
+ "Verizon Communications Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VZ",
+  "verified": true
+ },
+ "Verizon Communications|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VZ",
+  "verified": null
+ },
+ "Vertex Pharmaceuticals Inc|United States": {
+  "ratio": 1.015,
+  "source": "search",
+  "symbol": "VRTX",
+  "verified": true
+ },
+ "Vertiv Holdings Co|United States": {
+  "ratio": 0.626,
+  "source": "search",
+  "symbol": "VRT",
+  "verified": true
+ },
+ "Vestas Wind Systems A/S|Denmark": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VWS.CO",
+  "verified": null
+ },
+ "Vinci SA|France": {
+  "ratio": 0.782,
+  "source": "search",
+  "symbol": "DG.PA",
+  "verified": true
+ },
+ "Vinci|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DG.PA",
+  "verified": null
+ },
+ "Visa Inc|United States": {
+  "ratio": 1.219,
+  "source": "search",
+  "symbol": "V",
+  "verified": true
+ },
+ "Vivendi SA|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VIV.PA",
+  "verified": null
+ },
+ "Vivendi|France": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "VIV.PA",
+  "verified": null
+ },
+ "Vodafone Airtouch Plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VOD.L",
+  "verified": true
+ },
+ "Vodafone Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VOD.L",
+  "verified": true
+ },
+ "Vodafone Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VOD.L",
+  "verified": true
+ },
+ "Volkswagen AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VOW3.DE",
+  "verified": true
+ },
+ "Volvo AB|Sweden": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VOLV-B.ST",
+  "verified": true
+ },
+ "Vonovia SE|Germany": {
+  "ratio": 0.765,
+  "source": "search",
+  "symbol": "VNA.DE",
+  "verified": true
+ },
+ "Vornado Realty Trust|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "VNO",
+  "verified": true
+ },
+ "WPP Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WPP.L",
+  "verified": null
+ },
+ "WPP Group Plc|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WPP.L",
+  "verified": null
+ },
+ "WPP Group|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WPP.L",
+  "verified": null
+ },
+ "WPP PLC|United Kingdom": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WPP.L",
+  "verified": null
+ },
+ "Wal-Mart Stores Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "WMT",
+  "verified": true
+ },
+ "Walmart Inc|United States": {
+  "ratio": 1.04,
+  "source": "search",
+  "symbol": "WMT",
+  "verified": true
+ },
+ "Walt Disney Co/The|United States": {
+  "ratio": 1.148,
+  "source": "search",
+  "symbol": "DIS",
+  "verified": true
+ },
+ "Walt Disney Co|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "DIS",
+  "verified": null
+ },
+ "Washington Mutual Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WM",
+  "verified": null
+ },
+ "Waste Management Inc|United States": {
+  "ratio": 1.11,
+  "source": "search",
+  "symbol": "WM",
+  "verified": true
+ },
+ "Wells Fargo & Co|United States": {
+  "ratio": 0.988,
+  "source": "search",
+  "symbol": "WFC",
+  "verified": true
+ },
+ "Welltower Inc|United States": {
+  "ratio": 1.052,
+  "source": "search",
+  "symbol": "WELL",
+  "verified": true
+ },
+ "Wesfarmers Ltd|Australia": {
+  "ratio": 0.876,
+  "source": "search",
+  "symbol": "WFAFY",
+  "verified": true
+ },
+ "Western Digital Corp|United States": {
+  "ratio": 0.545,
+  "source": "search",
+  "symbol": "WDC",
+  "verified": true
+ },
+ "Westfield Group|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "URW.PA",
+  "verified": null
+ },
+ "Westpac Banking Corp|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WBC.AX",
+  "verified": null
+ },
+ "Williams Cos Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WMB",
+  "verified": null
+ },
+ "Wolters Kluwer NV|Netherlands": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WKLA.XD",
+  "verified": null
+ },
+ "Woolworths Ltd|Australia": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "WOW.AX",
+  "verified": null
+ },
+ "Workday Inc|United States": {
+  "ratio": 0.774,
+  "source": "search",
+  "symbol": "WDAY",
+  "verified": true
+ },
+ "Xerox Corp|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "XRX",
+  "verified": null
+ },
+ "Xiaomi Corp|China": {
+  "ratio": 0.667,
+  "source": "search",
+  "symbol": "1810.HK",
+  "verified": true
+ },
+ "Xstrata PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "GLEN.L",
+  "verified": true
+ },
+ "Yahoo Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "YOJ.SG",
+  "verified": null
+ },
+ "Yahoo! Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "YOJ.SG",
+  "verified": null
+ },
+ "Zions Bancorporation|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ZION",
+  "verified": null
+ },
+ "Zoetis Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "ZTS",
+  "verified": null
+ },
+ "Zurich Financial Services AG|Switzerland": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "ZURN.SW",
+  "verified": true
+ },
+ "Zurich Insurance Group AG|Switzerland": {
+  "ratio": 0.971,
+  "source": "search",
+  "symbol": "ZURN.SW",
+  "verified": true
+ },
+ "adidas AG|Germany": {
+  "ratio": 0.872,
+  "source": "search",
+  "symbol": "ADS.DE",
+  "verified": true
+ },
+ "eBay Inc|United States": {
+  "ratio": null,
+  "source": "search",
+  "symbol": "EBAY",
+  "verified": null
+ },
+ "salesforce.com Inc|United States": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "CRM",
+  "verified": true
+ }
+}

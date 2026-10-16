@@ -203,6 +203,12 @@
     <!-- Script to load results.json and render definitions -->
     <script>
         const LOGIC_DEFINITIONS = {
+            "NBIM": {
+                formula: "Rebalances to the fund's own published holdings, weighted by reported position value",
+                logic: "Reproduces the equity portfolio of Norges Bank Investment Management, which manages Norway's sovereign wealth fund (Government Pension Fund Global). Positions and weights come from the fund's own published holdings reports, archived under nbim/. The portfolio rebalances on the fund's reporting dates - semiannually since 2024, annually before - applied with a 60-day lag so the simulation never trades on figures that were not yet public. Companies are identified by name and country in the source data and resolved to Yahoo Finance tickers, each verified against the fund's disclosed ownership stake; see nbim/ticker_review.csv for the audit trail and the coverage note in the README.",
+                warning: "⚠ Coverage and bias: the mirror holds the largest positions of each report, not all ~7,000 companies, so it tracks the fund's concentrated core rather than the whole book. Fixed income, unlisted real estate and renewable infrastructure (about 30% of the fund) cannot be simulated and are excluded. Names that could not be resolved to a price history are dropped and the remaining weights renormalised.",
+                color: "#ba0c2f"
+            },
             "MAG 10": {
                 formula: "Equal Weighted, Top 10 by Market Cap",
                 logic: "Rebalances monthly. Selects the 10 largest primary share class S&P 500 constituents based on trailing market capitalization. Grouped share classes (e.g. GOOG/GOOGL) are aggregated.",
@@ -233,25 +239,26 @@
                 logic: "Rebalances every 13 months. Selects the 10 largest companies in the MSCI Emerging Markets index and weights them equally.",
                 color: "#f59e0b"
             },
-            "Ult-Yield": {
+            "Ult-GoldenCross": {
                 formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the FRED 10Y-2Y Treasury Yield Spread. If T10Y2Y <= 0 (inverted curve), selects 5 Low Volatility + 5 High Dividend stocks (Risk-Off). Otherwise, selects 5 Momentum + 5 Market Cap stocks (Risk-On).",
+                logic: "Rebalances monthly. Monitors the S&P 500 Index 50-day vs 200-day Simple Moving Averages (Golden Cross). If the 50d SMA falls below the 200d SMA (death cross), shifts to the 10-stock defensive portfolio. Otherwise, remains in the 10-stock growth portfolio.",
                 color: "#f59e0b"
             },
-            "Ult-VIX": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the VIX Index. If VIX > 20 (high equity volatility), selects the 5 Low Vol + 5 High Dividend defensive portfolio. Otherwise, selects the 5 Momentum + 5 Market Cap growth portfolio.",
-                color: "#ec4899"
-            },
-            "Ult-200SMA": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the S&P 500 Index closing price relative to its 200-day Simple Moving Average (SMA). If the price is below the SMA (bearish trend), shifts to the 10-stock defensive portfolio. Otherwise, remains in the 10-stock growth portfolio.",
-                color: "#10b981"
-            },
-            "Ult-RiskKPI": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the Consolidated Risk Score (weighted index of Sahm, MOVE, SMA, Yield Curve, Fed Rates, WTI Oil). If the Risk Score >= 50, shifts to the 10-stock defensive portfolio. Otherwise, remains in the 10-stock growth portfolio.",
+            "Ult-VolTarget": {
+                formula: "Continuous Growth/Defensive scaling to 15% realized volatility",
+                logic: "Rebalances monthly. Measures the S&P 500's 20-day realized volatility. Growth sleeve (5 Momentum + 5 Market Cap) gets weight = min(1, 15% / realized vol) and the rest goes to the defensive sleeve (5 Low Vol + 5 High Dividend). Calm markets = 100% growth; volatile markets scale down smoothly.",
                 color: "#8b5cf6"
+            },
+            "Ult-Momentum10-R2000": {
+                formula: "Top-10 momentum growth sleeve (Russell 2000) + Ult-Hybrid regime scaling",
+                logic: "Identical to Ult-Momentum10 but the stock pool is the Russell 2000 (small caps, from the iShares IWM holdings) instead of the S&P 500. Both the top-10 momentum growth sleeve and the defensive sleeve (5 Low Vol + 5 High Dividend) are selected from small caps. Same regime logic: 200-day SMA emergency brake + Consolidated Risk Score scaling.",
+                warning: "⚠ Survivorship bias: the universe uses TODAY's index members, so small caps that were delisted or went bankrupt since 2004 are missing from the price history. Because small caps turn over ~25% per year, this inflates the backtest far more than for the S&P 500 strategies - treat the headline return as an upper bound, not a realistic expectation.",
+                color: "#06b6d4"
+            },
+            "Ult-Momentum10": {
+                formula: "Top-10 momentum growth sleeve + Ult-Hybrid regime scaling",
+                logic: "Rebalances monthly. Same regime logic as Ult-Hybrid: 200-day SMA emergency brake (100% Defensive when S&P 500 < 200d SMA) plus Consolidated Risk Score scaling (<40 = 100% Growth, 40-60 = 50/50, >60 = 100% Defensive). Identical defensive sleeve (5 Low Vol + 5 High Dividend). The only difference: the growth sleeve is the pure top-10 by trailing 12-month momentum - no market-cap sleeve - isolating the momentum factor.",
+                color: "#ec4899"
             },
             "Ult-Hybrid": {
                 formula: "Dynamic 3-Regime Allocation + 200-SMA Emergency Brake",
@@ -286,6 +293,10 @@
                     color: "#64748b"
                 };
 
+                const warning = def.warning
+                    ? `<p style="margin-top:10px;padding:10px;border-left:3px solid #dc2626;background:rgba(220,38,38,0.08);color:#fca5a5;font-size:12px;">${def.warning}</p>`
+                    : "";
+
                 return `
                     <div class="definition-card" style="border-top-color: ${def.color}">
                         <div class="definition-card__header">
@@ -299,6 +310,7 @@
                             <div class="logic-title">Execution Logic</div>
                             <div class="logic-text">${def.logic}</div>
                         </div>
+                        ${warning}
                     </div>
                 `;
             }).join("");

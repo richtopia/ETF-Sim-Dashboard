@@ -43,6 +43,7 @@ Open your browser and navigate to:
 ├── generate_risk_kpi.py    # Fetches FRED/YFinance macro variables and outputs the Risk Scorecard
 ├── etf_definitions.yaml    # Config file defining selection criteria and universes for simulated ETFs
 ├── universes.py            # Static lists of universe constituents (S&P 500, MSCI EAFE, MSCI EM)
+├── nbim/                   # NBIM mirror: archived fund holdings, verified ticker map, audit trail
 ├── requirements.txt        # Package requirements
 ├── cache/                  # Cached stock prices and dividends (created automatically on run)
 └── dashboard/              # Dynamic frontend files
@@ -61,12 +62,11 @@ Open your browser and navigate to:
 ## 🛠️ Work Completed (2026 Upgrades)
 
 ### 1. Regime-Switching "Ultimate" Strategies
-* Replaced the original, single *Ultimate Strategy* with five distinct variants defined in `etf_definitions.yaml`:
-  1. **`Ult-Yield`:** Switches defensive when the 10Y-2Y Treasury curve inverts ($T10Y2Y \le 0$).
-  2. **`Ult-VIX`:** Switches defensive when the VIX index exceeds $20$.
-  3. **`Ult-200SMA`:** Switches defensive when the S&P 500 index price falls below its 200-day Simple Moving Average.
-  4. **`Ult-RiskKPI`:** Switches defensive when the multi-factor Consolidated Risk Score $\ge 50$.
-  5. **`Ult-Hybrid`:** Dynamically scales exposure (100% Growth, 50/50 Balanced, 100% Defensive) based on the Consolidated Risk Score and enforces a 200-day SMA emergency brake (100% Defensive if S&P 500 is in a bear market).
+* Replaced the original, single *Ultimate Strategy* with three variants defined in `etf_definitions.yaml` (a 2004-2026 regime comparison showed the old macro triggers — yield-curve, VIX and 200-day SMA levels — were all beaten by price-based rules, so Ult-Yield, Ult-VIX, Ult-200SMA and Ult-RiskKPI were retired in favor of the two de-risking rules below):
+  1. **`Ult-GoldenCross`:** Switches to 100% Defensive when the S&P 500's 50-day SMA falls below its 200-day SMA (death cross), else 100% Growth.
+  2. **`Ult-VolTarget`:** Continuously scales exposure — Growth weight = min(1, 15% / SPY 20-day realized volatility) — so the portfolio targets 15% annualized volatility; the rest is held in the Defensive sleeve.
+  3. **`Ult-Hybrid`:** Dynamically scales exposure (100% Growth, 50/50 Balanced, 100% Defensive) based on the Consolidated Risk Score and enforces a 200-day SMA emergency brake (100% Defensive if S&P 500 is in a bear market).
+  4. **`Ult-Momentum10`:** Same regime logic and defensive sleeve as Ult-Hybrid, but the growth sleeve is the pure top-10 by trailing 12-month momentum (no market-cap sleeve) — isolating the momentum factor; highest Sharpe of the family (0.99).
 * Enforced **Risk-On** parameters: Top 5 Momentum + Top 5 Market Cap stocks.
 * Enforced **Risk-Off** (Defensive) parameters: Top 5 Low Volatility + Top 5 High Dividend Yield stocks.
 
@@ -83,16 +83,42 @@ Open your browser and navigate to:
 
 ---
 
-## 📊 Backtest Performance Summary (2004 – July 2026)
+## 🇳🇴 NBIM — Norway's sovereign wealth fund
+
+`NBIM` mirrors the **equity portfolio of Norges Bank Investment Management**,
+which manages Norway's Government Pension Fund Global. Unlike every other
+strategy here it is not rule-generated: its holdings *are the fund's own
+published positions*, archived from its public holdings reports back to 1998
+(31 reports; semiannual since 2024, annual before).
+
+* **Weights** are the fund's reported position values, so the mirror reproduces
+  NBIM's own relative positioning rather than an equal weighting.
+* **Rebalancing** happens on the fund's reporting dates — not a calendar rule —
+  applied with a 60-day publication lag, so the simulation never trades on
+  figures the fund had not yet published.
+* The source data contains **no ISIN and no ticker**, so every company name is
+  resolved to a Yahoo Finance symbol and each mapping is verified against the
+  fund's own disclosed ownership stake. Method, coverage figures and the
+  per-company audit trail are in **[`nbim/README.md`](nbim/README.md)**.
+* **Scale:** the top 250 positions of each report — 63% of the fund's equity
+  book for the most recent report.
+* **Equities only:** fixed income, unlisted real estate and renewable energy
+  infrastructure (about 30% of the fund) have no tradeable price history and are
+  excluded rather than approximated.
+
+---
+
+## 📊 Backtest Performance Summary (2004 – August 2026)
 
 | Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Primary Driver |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Ult-RiskKPI`** | **8,494.3%** | **21.88%** | -49.0% | 0.81 | Strongest absolute returns by combining macro signals. |
-| **`Ult-200SMA`** | 7,705.2% | 21.36% | -40.2% | 0.82 | Robust price trend protection during rate hikes. |
-| **`Ult-Hybrid`** | 7,542.7% | 21.25% | **-40.2%** | **0.83** | **Top risk-adjuster:** Lowest volatility, high compounding. |
-| **`Ult-Yield`** | 7,151.2% | 20.96% | -51.3% | 0.79 | Dragged down by 2022-24 yield curve false positives. |
-| **`Ult-VIX`** | 5,998.6% | 20.04% | **-38.4%** | 0.81 | Fastest downside reaction; best drawdown control. |
-| *S&P 500 (SPY)* | 910.9% | 10.82% | -55.2% | 0.38 | Passive benchmark buy-and-hold. |
+| **`Ult-GoldenCross`** | **16,246.8%** | **25.3%** | **-43.4%** | 0.97 | **Best de-risking rule:** 50/200 SMA cross beats every macro trigger. |
+| **`Ult-VolTarget`** | 14,782.6% | 24.8% | -48.5% | 0.95 | Continuous 15% vol scaling; smooth de-risking in stress. |
+| **`Ult-Momentum10`** | 14,732.3% | 24.7% | -44.8% | **0.99** | **Highest Sharpe:** pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
+| **`Ult-Momentum10-R2000`** | 531,045.6% | 46.1% | -72.5% | 0.67 | **Small-cap variant (Russell 2000):** same strategy on the IWM constituents. ⚠ Headline return is massively inflated by survivorship bias (universe = today's members; delisted small caps have no history). Expect far lower live results and brutal drawdowns. |
+| **`Ult-Hybrid`** | 11,515.4% | 23.4% | -44.9% | 0.91 | Macro-score scaling + 200-day SMA emergency brake. |
+| **`NBIM`** | 679.1% | 9.4% | -50.9% | 0.36 | **Sovereign wealth fund mirror:** holds the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Equities only — the bond/real-estate/renewables ~30% of the fund is excluded, and renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
+| *S&P 500 (SPY)* | 953.7% | 11.0% | -55.2% | 0.39 | Passive benchmark buy-and-hold. |
 
 ---
 
@@ -120,6 +146,21 @@ To define a new ETF:
 4. If you want custom weights (like the `Ult-Hybrid` scaled allocation), return a dictionary mapping `ticker: weight` directly and assign it to `current_weights`.
 5. Run `python run_backtest.py` to regenerate results. Open the simulator dashboard; the new ETF will automatically render in the checkboxes list and metrics table.
 
+### 1b. Adding a *mirror* of an external portfolio (fixed weights)
+
+A rule-based ETF picks names per rebalance. To replicate a real portfolio whose
+positions are published (as `NBIM` does), keep the weights out of the selection
+logic instead:
+
+1. Archive the source data under `nbim/` and build a verified
+   `ticker_map.json` (`nbim/fetch_holdings.py`, `nbim/build_ticker_map.py`).
+2. Add a `select_*` that returns a plain `{ticker: weight}` dict, and pass the
+   date -> weights schedule into `simulate_portfolio` through the
+   `nbim_weights` argument (see `build_nbim_rebalances` in `backtest_engine.py`).
+3. Set the ETF's `rebalance_frequency` to whatever drives that schedule.
+4. Apply a **publication lag** so the simulation cannot use positions before
+   they were disclosed, and document any coverage limitation.
+
 ### 2. Modifying Risk Weights
 To change the weight configuration of the Consolidated Risk Score:
 1. Open `generate_risk_kpi.py`, locate the **Compute Consolidated Risk Score** section (around line 125).
@@ -140,3 +181,93 @@ To change the weight configuration of the Consolidated Risk Score:
 ### 4. Code Consistency
 * **Preserve comment structure:** Keep the existing docstrings and `# ---` section separators intact.
 * **JS Downsampling:** Daily backtest timeseries are too large for browser JSON memory. Ensure the python scripts downsample/format outputs cleanly, and `downsampleTimeseries` remains active in both JS files (`app.js` and `risk_app.js`) to prevent browser chart lag.
+
+---
+
+## 🎯 SPY 0DTE Momentum Paper Trader (High-Risk, Daily)
+
+A second Alpaca **paper** account (`PA365A506689`, keys in `live/.env` under
+`ALPACA_0DTE_*`) runs a high-risk 0DTE options strategy with daily trades:
+
+| Parameter | Value |
+| :--- | :--- |
+| Underlying | SPY 0DTE options (most liquid chain) |
+| Entry (ET) | 10:00–10:06, once per day |
+| Signal | SPY above/below intraday VWAP (±0.1% band) **and** 10-min momentum in the same direction → buy ATM call/put |
+| Trend filter | 20-day SMA of SPY: no calls below it, no puts above it |
+| No signal | Stay in cash (no trade that day) |
+| Sizing | 50% of account equity in option premium (contracts = floor(budget / premium × 100)) |
+| Take profit | +100% of entry premium |
+| Stop loss | -50% of entry premium |
+| Time stop | 12:00 ET (or 20 min before an early close) — never held overnight |
+| Idle cash | Parked in SGOV (0–3m T-bill ETF, ~3.6% yield) on no-signal days — Alpaca pays nothing on idle cash |
+| Premium model | Black-Scholes (20-day realized vol, time-to-close); live Alpaca option bars when the subscription allows |
+
+Parameters tuned via `live/optimize_0dte.py` (parameter sweep on the
+120-day Alpaca IEX sample: base config was clearly negative, -$2.9k/PF 0.73;
+the tuned band + time-stop + trend filter bring it to +$308/PF 1.10 with
+a 1.4% max drawdown). SGOV carry on the ~45 idle days adds ~+$730, for
++1.0% total over the sample (max drawdown 1.0%). A second-instrument
+test (`live/analyze_second_position.py`) rejected QQQ 0DTE: -$1.3k
+standalone, and its 13 incremental trade days lost money in both halves.
+Overridable in `live/.env` via `ALPACA_0DTE_BAND`, `ALPACA_0DTE_MOM_MIN`,
+`ALPACA_0DTE_TIME_STOP`, `ALPACA_0DTE_TREND_FILTER`.
+
+### Files
+* `live/alpaca_0dte.py` — strategy engine + Alpaca wrapper (modes: `--check`, `--dry-run`, `--plan`, `--entry`, `--manage`, `--status`, `--close`).
+* `live/run_0dte_if_due.py` — cron wrapper run every 5 min Mon-Fri; self-schedules entry/manage/time-stop.
+* `live/backtest_0dte.py` — sanity backtest over the last ~7 calendar days of 1-min SPY bars (yfinance).
+* `live/Dockerfile.0dte` + `live/entrypoint_0dte.sh` — second cron container (`spy-0dte-paper` in `live/docker-compose.paper.yml`).
+
+### Run
+```bash
+python live/alpaca_0dte.py --check        # connectivity + option support
+python live/alpaca_0dte.py --dry-run      # today's signal/plan, no orders
+python live/backtest_0dte.py              # recent-data sanity backtest
+# in production, the spy-0dte-paper container runs every 5 min Mon-Fri
+docker compose -f live/docker-compose.paper.yml up -d
+```
+
+### ⚠️ Risk warning
+This is a deliberately high-risk strategy: 0DTE options decay to zero daily,
+the -50% stop on a 50% equity allocation can lose ~25% of the account in one
+session, and realized P&L will be far more volatile than the Ult-Hybrid
+monthly portfolio. It is for paper-trading demonstration only.
+
+---
+
+## 📧 Ult-Hybrid Email Notifications
+
+A notification is generated whenever the Ult-Hybrid paper portfolio changes:
+new/removed holdings, weight shifts, the risk composite crossing the 40/60
+thresholds, or any risk component moving >= 15 points since the last email.
+
+Email content (text + HTML in `live/logs/`):
+1. Current holdings with quantities, weights and estimated values
+2. The selection rule behind every holding (Momentum / Market Cap /
+   Low Volatility / Dividend Yield, Growth or Defensive sleeve)
+3. Changes vs the previous rebalance, highlighted (ADDED / REMOVED / weight)
+4. Risk KPI breakdown: composite score, the 6 weighted components with
+   latest values and 30-day moves, plus flagged significant changes
+
+Flow (credentials are NEVER stored in the repo):
+```bash
+python live\ult_hybrid_email.py          # builds content; exit 2 = no change
+python live\send_ult_hybrid_email.py     # sends via Gmail SMTP (smtplib)
+# or one click:
+live\run_email.bat
+```
+
+**Deployment:** the `ult-hybrid-paper` container on the NAS already runs
+`live/run_monthly_if_due.py` daily at 08:30 ET via its cron. That wrapper
+now builds the notification after every rebalance and sends it when
+something changed — no image rebuild needed (all scripts are mounted at
+`/app`, only the entrypoint is baked into the image). The Windows scheduled
+task uses the same wrapper, so both hosts behave identically.
+
+**Credentials:** Gmail requires an **App Password** (Google account >
+Security > 2-Step Verification > App passwords). Unattended sending needs
+it available at runtime, so it goes in `live/.env` (git-ignored, same
+pattern as the Alpaca keys) as `EMAIL_APP_PASS=xxxx xxxx xxxx xxxx`.
+Alternative for zero-storage: `live/send_ult_hybrid_email.ps1` prompts
+interactively (Windows only) instead of reading `.env`.

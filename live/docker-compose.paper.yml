@@ -1,0 +1,36 @@
+# Ult-Hybrid paper trader (cron container) - deploy on the NAS.
+#
+# Usage on the NAS (wherever the project lives, e.g. /volume1/docker/ETF_Simulator):
+#   Option A - Container Manager: create a Project from this file.
+#   Option B - SSH:  docker compose -f live/docker-compose.paper.yml up -d
+#
+# The container runs daily at 08:30/10:30 America/New_York (cron inside the
+# container). The wrapper only acts on the first trading day of the month.
+# The whole project is mounted at /app so live/.env, cache/ and live/logs/
+# stay on the NAS.
+
+services:
+  ult-hybrid-paper:
+    build:
+      context: .            # this file lives in live/, and the Dockerfile is here
+      dockerfile: Dockerfile
+    image: ult-hybrid-paper:latest
+    container_name: ult-hybrid-paper
+    restart: unless-stopped
+    volumes:
+      - ../:/app          # project root (contains live/.env, cache/, logs)
+    environment:
+      - TZ=America/New_York
+
+  # SPY 0DTE Momentum (high-risk, daily) - separate Alpaca paper account
+  spy-0dte-paper:
+    build:
+      context: .            # same context, dedicated Dockerfile/entrypoint
+      dockerfile: Dockerfile.0dte
+    image: spy-0dte-paper:latest
+    container_name: spy-0dte-paper
+    restart: unless-stopped
+    volumes:
+      - ../:/app          # project root (contains live/.env, cache/, logs)
+    environment:
+      - TZ=America/New_York
