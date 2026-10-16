@@ -41,18 +41,44 @@ import time
 from datetime import date
 from pathlib import Path
 
+import pandas as pd
 import yfinance as yf
 
 ROOT = Path(__file__).resolve().parent
 HOLDINGS = ROOT / "cache" / "holdings"
 CACHE = ROOT / "cache" / "resolve_cache.json"
 CAPCACHE = ROOT / "cache" / "cap_cache.json"
+USCACHE = ROOT / "cache" / "us_listing_cache.json"
+PAIRCACHE = ROOT / "cache" / "us_pair_cache.json"
 OVERRIDES = ROOT / "ticker_overrides.json"
 MAP_OUT = ROOT / "ticker_map.json"
 REVIEW_OUT = ROOT / "ticker_review.csv"
 INDEX = ROOT / "holdings_index.json"
 
 RATIO_MIN, RATIO_MAX = 0.3, 2.5
+
+# -- US-listing preference ---------------------------------------------------
+# The mirror should approximate a book an American investor could actually
+# build, so where a company has a US-listed line we prefer it to the home
+# listing - but only when that line is *tradeable* and has enough history.
+#
+# Two gates, because a US ticker is not automatically usable:
+#   * liquidity - the median daily dollar volume over the last ~6 months must
+#     clear MIN_USD_DOLLAR_VOLUME. Samsung's OTC line (SSNLF) turns over ~$0 a
+#     day, so it is rejected and the Korean listing kept.
+#   * history - the US line must reach back before the backtest starts. LVMH's
+#     US line (LVMUY) only begins in 2006, so the Paris listing is kept.
+# The market-cap check already used for verification is applied as well, so a
+# preferred symbol cannot be a different company.
+MIN_USD_DOLLAR_VOLUME = 1_000_000
+# Two listings of the same company move together; two similarly-sized but
+# different companies do not.  Without this, the market-cap check alone accepted
+# "Mitsubishi Corp -> MUFG" and "EQT AB -> EQT" (a Swedish private-equity firm
+# mapped to a US gas producer), because their caps happened to line up.
+MIN_RETURN_CORRELATION = 0.6
+CORRELATION_YEARS = 3
+US_LISTING_MUST_START_BEFORE = "2004-01-01"
+VOLUME_LOOKBACK_DAYS = 126  # ~6 months
 # A name last seen this many years ago cannot be checked against a live market
 # cap (the company may have merged, split or been renamed).
 RECENT_YEARS = 2
@@ -259,9 +285,164 @@ def load_json(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
+def _norm_key(key: str) -> str:
+    """Company names in NBIM's reports vary in case and spacing across years
+    ("ING Groep NV" vs "Ing Groep NV"), so overrides are matched normalised -
+    otherwise a curated ticker silently applies to only one spelling."""
+    name, _, country = key.partition("|")
+    squish = lambda s: re.sub(r"\s+", " ", s).strip().lower()  # noqa: E731
+    return f"{squish(name)}|{squish(country)}"
+
+
+def load_overrides() -> dict:
+    return {_norm_key(k): v for k, v in load_json(OVERRIDES, {}).items()}
+
+
 def save_json(path, payload):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=1, sort_keys=True))
+
+
+# ---------------------------------------------------------------------------
+# US-listing preference
+# ---------------------------------------------------------------------------
+
+def is_us_symbol(symbol: str) -> bool:
+    """US listings carry no exchange suffix; foreign ones are suffixed."""
+    return bool(symbol) and "." not in symbol
+
+
+def us_listing_stats(symbol: str, cache: dict):
+    """(first_date, median daily dollar volume) for a symbol, or None."""
+    if symbol in cache:
+        hit = cache[symbol]
+        return (hit["first"], hit["volume"]) if hit.get("first") else None
+    first, volume = None, 0.0
+    try:
+        hist = yf.Ticker(symbol).history(start="2003-01-01", auto_adjust=True)
+        if not hist.empty and "Volume" in hist:
+            first = str(hist.index[0].date())
+            dollars = (hist["Close"] * hist["Volume"]).tail(VOLUME_LOOKBACK_DAYS)
+            volume = float(dollars.median()) if not dollars.empty else 0.0
+    except Exception:  # noqa: BLE001 - proprietary/missing symbols are expected
+        pass
+    cache[symbol] = {"first": first, "volume": volume}
+    return (first, volume) if first else None
+
+
+def us_candidates(name: str, alts: list, limit: int = 3):
+    """US-listed symbols for a company, best known candidate first."""
+    out, seen = [], set()
+
+    def consider(symbol):
+        if symbol and is_us_symbol(symbol) and symbol not in seen:
+            seen.add(symbol)
+            out.append(symbol)
+
+    for symbol in alts:
+        consider(symbol)
+
+    # Query every name variant rather than stopping at the first that returns
+    # anything: search_candidates() bails out once it has ~5 hits, which for a
+    # company like "Nestle SA" are all Swiss/German listings, so its US line
+    # (NSRGY) is never seen.  `simplified` in particular drops the legal suffix
+    # that suppresses the ADR in Yahoo's search.
+    queries = [name]
+    stripped = name.replace("/The", "").replace("/the", "").strip()
+    if stripped and stripped != name:
+        queries.append(stripped)
+    simplified = re.sub(LEGAL, " ", name.lower()).strip()
+    if simplified and simplified not in {q.lower() for q in queries}:
+        queries.append(simplified)
+    queries.append(f"{name} ADR")
+
+    for query in queries:
+        if len(out) >= limit:
+            break
+        try:
+            quotes = yf.Search(query, max_results=25).quotes or []
+        except Exception:  # noqa: BLE001
+            time.sleep(0.5)
+            continue
+        for quote in quotes:
+            if quote.get("quoteType") == "EQUITY":
+                consider(quote.get("symbol") or "")
+        time.sleep(0.2)
+    return out[:limit]
+
+
+def _returns(symbol: str):
+    try:
+        hist = yf.Ticker(symbol).history(period=f"{CORRELATION_YEARS}y",
+                                         auto_adjust=True)
+        if hist.empty:
+            return None
+        series = hist["Close"].pct_change().dropna()
+        # yfinance indexes each listing in its own exchange timezone, so a
+        # London series and a New York series share no timestamps and an inner
+        # join between them is empty.  Compare calendar dates instead.
+        series.index = pd.to_datetime(series.index).tz_localize(None).normalize()
+        return series[~series.index.duplicated(keep="last")]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def return_correlation(local: str, candidate: str, pair_cache: dict):
+    """Daily-return correlation between the home listing and a US candidate."""
+    key = f"{local}->{candidate}"
+    if key in pair_cache:
+        return pair_cache[key]
+    left, right = _returns(local), _returns(candidate)
+    corr = None
+    if left is not None and right is not None:
+        joined = pd.concat([left, right], axis=1, join="inner").dropna()
+        if len(joined) > 60:
+            corr = float(joined.iloc[:, 0].corr(joined.iloc[:, 1]))
+    pair_cache[key] = corr
+    return corr
+
+
+def prefer_us_listings(rows, rates, caps, args):
+    """Switch holdings to a US listing where one is tradeable and long enough."""
+    hist = load_json(USCACHE, {})
+    pairs = load_json(PAIRCACHE, {})
+    switched = 0
+    for n, row in enumerate(rows, 1):
+        symbol = row.get("symbol")
+        if not symbol or is_us_symbol(symbol):
+            continue
+        implied = implied_cap(row)
+        if not implied or not is_recent(row["latest_date"]):
+            continue
+        for cand in us_candidates(row["name"], row.get("alts") or []):
+            cap, note = market_cap_usd(cand, rates, caps, args.refresh_caps)
+            if not cap or not (RATIO_MIN <= cap / implied <= RATIO_MAX):
+                continue
+            stats = us_listing_stats(cand, hist)
+            if not stats:
+                continue
+            first, volume = stats
+            if first >= US_LISTING_MUST_START_BEFORE or volume < MIN_USD_DOLLAR_VOLUME:
+                continue
+            corr = return_correlation(symbol, cand, pairs)
+            if corr is None or corr < MIN_RETURN_CORRELATION:
+                continue
+            logger_note = (f"{symbol} -> {cand} (vol ${volume/1e6:.1f}m/day, "
+                           f"from {first}, corr {corr:.2f})")
+            print(f"  US listing: {row['name'][:38]:<38} {logger_note}")
+            row.update(symbol=cand, source="us_listing", verified=True,
+                       ratio=round(cap / implied, 3), cap_note=note,
+                       us_first=first, us_dollar_volume=round(volume, 2))
+            switched += 1
+            break
+        if n % 40 == 0:
+            save_json(USCACHE, hist)
+            save_json(PAIRCACHE, pairs)
+            print(f"  checked {n}/{len(rows)}  (switched {switched})")
+    save_json(USCACHE, hist)
+    save_json(PAIRCACHE, pairs)
+    print(f"switched {switched} holding(s) to a US listing")
+    return switched
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +453,8 @@ def main():
                     help="mirror the top-N holdings of each snapshot (default 250)")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--refresh-caps", action="store_true")
+    ap.add_argument("--no-us-preference", action="store_true",
+                    help="keep the home listing even when a tradeable US line exists")
     args = ap.parse_args()
 
     if not INDEX.exists():
@@ -283,7 +466,7 @@ def main():
         print(f"ticker_map entries: {len(mapping)} ({good} verified)")
         return
 
-    overrides = load_json(OVERRIDES, {})
+    overrides = load_overrides()
     wanted = collect_names(args.top)
     print(f"distinct (name,country) pairs in the union of top-{args.top}: {len(wanted)}")
 
@@ -294,9 +477,10 @@ def main():
 
     for i, (key, meta) in enumerate(sorted(wanted.items(), key=lambda kv: kv[1]["best_rank"]), 1):
         entry = cache.get(key)
-        if entry is None or (key in overrides and entry.get("source") != "override"):
-            if key in overrides:
-                entry = {"symbol": overrides[key], "longname": "", "exch": "",
+        curated = overrides.get(_norm_key(key))
+        if entry is None or (curated and entry.get("source") != "override"):
+            if curated:
+                entry = {"symbol": curated, "longname": "", "exch": "",
                          "score": None, "source": "override", "alts": []}
             else:
                 cands = rank_candidates(meta["name"], meta["country"],
@@ -343,6 +527,10 @@ def main():
             save_json(CAPCACHE, caps)
             print(f"  verified {i}/{len(wanted)}")
 
+    if not args.no_us_preference:
+        print("\n=== preferring US listings where tradeable ===")
+        prefer_us_listings(rows, rates, caps, args)
+
     save_json(CACHE, cache)
     save_json(CAPCACHE, caps)
 
@@ -359,7 +547,7 @@ def main():
 
     cols = ["key", "name", "country", "best_rank", "usd_value", "latest_date",
             "latest_usd", "latest_ownership", "symbol", "source", "verified",
-            "ratio", "cap_note", "alts"]
+            "ratio", "cap_note", "us_first", "us_dollar_volume", "alts"]
     with REVIEW_OUT.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         writer.writeheader()

@@ -120,8 +120,11 @@ own published positions*, archived from its public reports back to 1998
   figures the fund had not yet published.
 * The source data contains **no ISIN and no ticker**, so every company name is
   resolved to a Yahoo Finance symbol and each mapping is verified against the
-  fund's own disclosed ownership stake. Method, coverage figures and the
-  per-company audit trail are in **[`nbim/README.md`](nbim/README.md)**.
+  fund's own disclosed ownership stake. A **US-listed line is preferred** where
+  one exists, so the mirror approximates a portfolio an American could actually
+  build - but only where the line is tradeable (median daily dollar volume over
+  $1m) and reaches back before the backtest start. Method, coverage figures and
+  the per-company audit trail are in **[`nbim/README.md`](nbim/README.md)**.
 * **Scale:** the top 250 positions of each report - 63% of the fund's equity
   book for the most recent report.
 
@@ -130,8 +133,10 @@ de-risking sleeve. NBIM publishes it too, so its composition was measured
 rather than guessed: **69% government and government-related** (US Treasury,
 Japan, UK, Germany, France...), **27% corporate** (largely banks) and **7%
 securitized**. Individual bonds have no price series, so the sleeve is emulated
-with three US-listed bond ETFs weighted to that mix - `AGG` 30%, `IEF` 50%,
-`LQD` 20% - on the fund's reporting cadence. See
+with a single listed aggregate bond ETF, **`AGG`** - the only aggregate
+bond fund whose history covers the whole 2004-start backtest. A three-fund
+blend matched the sector split more precisely and was dropped as unnecessary
+precision for a sleeve under 30% of the fund. See
 **[`nbim/README.md`](nbim/README.md)** section 5 for the derivation and its
 approximations.
 
@@ -144,17 +149,23 @@ approximations.
 
 | Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Primary Driver |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Ult-GoldenCross`** | 197,883.8% | 39.5% | -35.2% | 1.35 | 50/200 SMA cross; the strongest of the regime-switching rules. |
-| **`Ult-VolTarget`** | 97,492.6% | 35.3% | -45.1% | 1.20 | Continuous 15% vol scaling; smooth de-risking in stress. |
-| **`Ult-Momentum10`** | 395,062.6% | 43.8% | -43.3% | 1.30 | Pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
-| **`Ult-Momentum10-R2000`** | 26,754.4% | 27.8% | -71.6% | 0.57 | **Small-cap variant (Russell 2000):** same strategy on the IWM constituents. ⚠ Headline return is massively inflated by survivorship bias (universe = today's members; delisted small caps have no history) and is not reproducible between runs. Expect far lower live results and brutal drawdowns. |
-| **`Ult-Hybrid`** | 69,826.3% | 33.3% | -43.5% | 1.14 | Macro-score scaling + 200-day SMA emergency brake. |
-| **`NBIM_Equities`** | 687.6% | 9.5% | -50.5% | 0.37 | **Sovereign wealth fund — equity book:** the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
-| **`NBIM_Bonds`** | 102.0% | 3.1% | -21.7% | -0.15 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG`/`IEF`/`LQD` weighted to NBIM's disclosed 69% government / 27% corporate / 7% securitized mix. |
+| **`Ult-GoldenCross`** | 198,014.7% | 39.5% | -35.2% | 1.35 | 50/200 SMA cross; the strongest of the regime-switching rules. |
+| **`Ult-VolTarget`** | 97,500.6% | 35.3% | -45.1% | 1.20 | Continuous 15% vol scaling; smooth de-risking in stress. |
+| **`Ult-Momentum10`** | 392,379.2% | 43.8% | -43.3% | 1.30 | Pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
+| **`Ult-Hybrid`** | 69,594.7% | 33.3% | -43.5% | 1.14 | Macro-score scaling + 200-day SMA emergency brake. |
+| **`NBIM_Equities`** | 670.3% | 9.4% | -53.1% | 0.34 | **Sovereign wealth fund — equity book:** the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
+| **`NBIM_Bonds`** | 90.9% | 2.9% | -18.4% | -0.23 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG`/`IEF`/`LQD` weighted to NBIM's disclosed 69% government / 27% corporate / 7% securitized mix. |
 | *S&P 500 (SPY)* | 950.1% | 10.9% | -55.2% | 0.39 | Passive benchmark buy-and-hold. |
 
 *Figures are the current production run (`dashboard/results.json`, regenerated daily by the
 nightly pipeline). The dashboard is always authoritative.*
+
+> ⚠ **`Ult-Momentum10-R2000` is retired from the dashboard.** Its universe is *today's*
+> Russell 2000 membership, so the ~25% of small caps a year that were delisted or went bankrupt
+> have no price history - a survivorship bias so large that the headline return is meaningless
+> (it swung 17x when the price-integrity gate removed three corrupt tickers). The definition is
+> kept commented out in `etf_definitions.yaml`, along with `universes_russell2000.py`, so it can
+> be revisited.
 
 ---
 

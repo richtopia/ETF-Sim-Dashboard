@@ -92,14 +92,16 @@ def get_nbim_tickers() -> list[str]:
     return tickers
 
 
-# Fixed-income proxies for the NBIM bond mirror.  All three are US-listed with
-# price history from 2003, which the 2004-start backtest requires:
-#   AGG  US aggregate  - Treasuries + agency MBS + investment-grade corporate
-#   IEF  7-10y US Treasuries
-#   LQD  US investment-grade corporate
-# The fund's own bond book is ~69% government, ~27% corporate, ~7% securitized,
-# so the blend below reproduces that mix rather than a corporate-heavy one.
-_BOND_PROXY = ["AGG", "IEF", "LQD"]
+# Fixed-income proxy for the NBIM bond mirror.
+#   AGG  iShares Core U.S. Aggregate Bond - Treasuries + agency MBS +
+#        investment-grade corporate, i.e. the whole investment-grade market.
+# AGG is used alone: it is the only aggregate bond ETF whose history covers the
+# 2004-start backtest (from 2003-09-29).  BND starts 2007, BNDX 2013 and BNDW
+# 2018, and every global-aggregate UCITS fund launched after 2013.  A blend
+# weighted to NBIM's exact government/corporate split was tried and dropped:
+# the sleeves are so small a share of the total fund that the extra precision
+# was not worth the extra moving parts.
+_BOND_PROXY = ["AGG"]
 
 
 def get_bond_proxy_tickers() -> list[str]:

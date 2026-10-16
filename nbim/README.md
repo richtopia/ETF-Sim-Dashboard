@@ -85,6 +85,16 @@ The engine also gates the price data itself: `sanitise_prices()` in
 and blanks individual impossible days, because this archive surfaced exactly
 that problem (see section 6).
 
+4. **Prefer a US listing.** The mirror aims to approximate a book an
+   American investor could actually build, so a US-listed line is preferred to
+   the home exchange where one exists. A US ticker is only taken when it is
+   *tradeable* and *long enough*: its median daily dollar volume over the last
+   ~6 months must clear $1m, and its history must reach back before the
+   backtest starts. That rejects Samsung's OTC line (`SSNLF`, ~$0/day) and
+   LVMH's (`LVMUY`, only from 2006), keeping the Korean and Paris listings
+   instead. The same market-cap check is applied, so a preferred symbol cannot
+   be a different company. `--no-us-preference` disables the pass.
+
 Every decision is written to **`nbim/ticker_review.csv`**, one row per company
 with the chosen symbol, the ratio and the rejected alternatives, so the mapping
 can be audited by hand.
@@ -110,24 +120,25 @@ Measured against the most recent report (2026-06-30):
 | quantity | value |
 | :--- | ---: |
 | the fund's equity book | $1,661bn across 7,077 companies |
-| the mirror (top-250 positions) | $1,046bn — **63.0% of the book** |
+| the mirror (top-250 positions) | $1,046bn - **63.0% of the book** |
 | of the 250, resolved to a ticker | 250 (100%) |
 
-Across the whole archive the resolver maps **1064 of 1452** distinct
-company names that appear in any report's top 250 — 779 distinct
-tickers. Weighted by the fund's own position values:
+Across the whole archive the resolver maps **1067 of 1452** distinct
+company names that appear in any report's top 250 - 788 distinct tickers,
+of which **474 (60%) are US-listed**. Weighted by the fund's own
+position values:
 
 | verdict | share of mirrored value |
 | :--- | ---: |
-| **verified** — market cap matches the fund's disclosed stake | **84.8%** |
-| unverifiable — only appears in reports older than 2 years | 11.2% |
-| unresolved — delisted, renamed, or sanctioned | 4.1% |
+| **verified** - market cap matches the fund's disclosed stake | **85.4%** |
+| unverifiable - only appears in reports older than 2 years | 10.6% |
+| unresolved - delisted, renamed, or sanctioned | 4.0% |
 | failed validation | 0.0% |
 
 The unverifiable bucket is mostly companies that dropped out of the top 250
 years ago (`Facebook Inc`, `Daimler AG`, `Tesco PLC`), so there is no live report
-to check against; those were hand-checked where they carry weight. The per-company
-audit trail — chosen symbol, ratio, rejected alternatives — is in
+to check against; those were hand-checked where they carry weight. The
+per-company audit trail - chosen symbol, ratio, rejected alternatives - is in
 `ticker_review.csv`.
 
 ## 5. The bond sleeve (`NBIM_Bonds`)
@@ -144,34 +155,32 @@ could be measured rather than guessed. At 2026-06-30 it is **$615bn across
 | Securitized | 7% |
 
 The largest single line is *Government of United States of America* at $210bn,
-followed by Japan, the UK, Germany, France, Spain, Australia and New Zealand —
-a **sovereign-heavy, high-quality book**, not a corporate one. The corporate
-sleeve is itself dominated by banks (Morgan Stanley, Bank of America, Wells
-Fargo, JPMorgan, Goldman Sachs, UBS). Geographically it is 56% North America,
-30% Europe, 8% Asia.
+followed by Japan, the UK, Germany, France, Spain, Australia and New Zealand,
+so this is a **sovereign-heavy, high-quality book**, not a corporate one. The
+corporate sleeve is itself dominated by banks (Morgan Stanley, Bank of America,
+Wells Fargo, JPMorgan, Goldman Sachs, UBS). Geographically it is 56% North
+America, 30% Europe, 8% Asia.
 
 Individual bonds have no tradeable price series, so the sleeve is emulated with
-three **US-listed bond ETFs** whose history reaches back to 2003, as the
-2004-start backtest requires:
+a single **listed aggregate bond ETF**: `AGG` (iShares Core U.S. Aggregate
+Bond) - Treasuries, agency mortgage-backed securities and investment-grade
+corporate bonds.
 
-| weight | ETF | what it is |
-| ---: | :--- | :--- |
-| 30% | `AGG` | US aggregate - Treasuries + agency MBS + investment-grade corporate |
-| 50% | `IEF` | 7-10y US Treasuries |
-| 20% | `LQD` | US investment-grade corporate |
+`AGG` is used alone because it is the only aggregate bond ETF whose history
+covers the whole backtest (data from 2003-09-29, ahead of the 2004 start).
+`BND` begins in 2007, `BNDX` in 2013 and `BNDW` in 2018, and every
+global-aggregate UCITS fund launched after 2013.
 
-The blend follows from the table above: a US aggregate fund alone is roughly 45%
-Treasuries / 25% securitized / 25% corporate, which understates this fund's
-government tilt, so Treasuries are added and a corporate sleeve kept. The blend
-lands at roughly 68% government / 23% corporate / 7% securitized against the
-measured 69/27/7. No single pre-existing ETF offers a global government tilt
-*with* the required history — the global aggregate UCITS funds and `BNDW` all
-launched after 2013.
+A three-fund blend (`AGG`/`IEF`/`LQD` at 30/50/20) weighted to the measured
+69/27/7 government/corporate/securitized split was built first and then
+deliberately dropped: the sleeves are such a small share of the total fund that
+the extra precision was not worth the extra moving parts.
 
-**Limitations of the sleeve:** the proxies are US-listed and USD-denominated
-while the fund's book is global and largely currency-hedged, so the sector mix
-is matched but the currency composition is not, and the inflation-linked
-component is not reproduced.
+**Limitations of the sleeve:** `AGG` is US-listed and USD-denominated while the
+fund's book is global and largely currency-hedged, so it tracks the US
+investment-grade market rather than the global aggregate. It is the closest
+single fund with the required history, and this sleeve is under 30% of the
+fund's total exposure.
 
 ## 6. Known limitations
 

@@ -30,9 +30,9 @@
   "verified": null
  },
  "ABB Ltd|Switzerland": {
-  "ratio": 0.838,
-  "source": "search",
-  "symbol": "ABBN.SW",
+  "ratio": 0.831,
+  "source": "us_listing",
+  "symbol": "ABBNY",
   "verified": true
  },
  "ABN AMRO Group NV|Netherlands": {
@@ -73,9 +73,9 @@
  },
  "AMBAC Financial Group Inc|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "FGPN.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "AMBC",
+  "verified": true
  },
  "AMBEV SA|Brazil": {
   "ratio": null,
@@ -90,9 +90,9 @@
   "verified": null
  },
  "ANZ Group Holdings Ltd|Australia": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "ANZ.AX",
+  "ratio": 1.101,
+  "source": "us_listing",
+  "symbol": "ANZGY",
   "verified": true
  },
  "AP Moeller - Maersk A/S|Denmark": {
@@ -138,9 +138,9 @@
   "verified": true
  },
  "AXA SA|France": {
-  "ratio": 0.962,
-  "source": "search",
-  "symbol": "CS.PA",
+  "ratio": 0.957,
+  "source": "us_listing",
+  "symbol": "AXAHY",
   "verified": true
  },
  "AXA|France": {
@@ -252,9 +252,9 @@
   "verified": true
  },
  "Agnico Eagle Mines Ltd|Canada": {
-  "ratio": 1.178,
-  "source": "search",
-  "symbol": "AEM.SW",
+  "ratio": 1.204,
+  "source": "us_listing",
+  "symbol": "AEM",
   "verified": true
  },
  "Air Liquide SA|France": {
@@ -289,9 +289,9 @@
  },
  "Akzo Nobel Nv|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "AKZO.VI",
-  "verified": null
+  "source": "override",
+  "symbol": "AKZA.AS",
+  "verified": true
  },
  "Alcatel SA|France": {
   "ratio": null,
@@ -336,9 +336,9 @@
   "verified": true
  },
  "Alibaba Group Holding Ltd|China": {
-  "ratio": 1.202,
-  "source": "search",
-  "symbol": "AHLA.DE",
+  "ratio": null,
+  "source": "override",
+  "symbol": "9988.HK",
   "verified": true
  },
  "Allianz AG|Germany": {
@@ -348,9 +348,9 @@
   "verified": null
  },
  "Allianz SE|Germany": {
-  "ratio": 1.022,
-  "source": "search",
-  "symbol": "ALV.DE",
+  "ratio": 1.017,
+  "source": "us_listing",
+  "symbol": "ALIZY",
   "verified": true
  },
  "Allied Irish Banks PLC|Ireland": {
@@ -672,9 +672,9 @@
   "verified": null
  },
  "AstraZeneca PLC|United Kingdom": {
-  "ratio": 0.886,
-  "source": "search",
-  "symbol": "AZN.L",
+  "ratio": 0.879,
+  "source": "us_listing",
+  "symbol": "AZN",
   "verified": true
  },
  "AstraZeneca Plc|United Kingdom": {
@@ -702,9 +702,9 @@
   "verified": null
  },
  "Atlas Copco AB|Sweden": {
-  "ratio": 1.049,
-  "source": "search",
-  "symbol": "ATCO-A.ST",
+  "ratio": 1.044,
+  "source": "us_listing",
+  "symbol": "ATLKY",
   "verified": true
  },
  "Auto Data Process Inc|United States": {
@@ -805,9 +805,9 @@
  },
  "BAYER AG|Germany": {
   "ratio": null,
-  "source": "search",
+  "source": "override",
   "symbol": "BAYN.DE",
-  "verified": null
+  "verified": true
  },
  "BCE Inc|Canada": {
   "ratio": null,
@@ -823,9 +823,9 @@
  },
  "BG Group Plc|United Kingdom": {
   "ratio": null,
-  "source": "search",
-  "symbol": "BG",
-  "verified": null
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
  },
  "BHP Billiton Ltd|Australia": {
   "ratio": null,
@@ -841,9 +841,9 @@
  },
  "BHP Billiton Plc|United Kingdom": {
   "ratio": null,
-  "source": "search",
-  "symbol": "0HN3.L",
-  "verified": null
+  "source": "override",
+  "symbol": "BHP.L",
+  "verified": true
  },
  "BHP Group Ltd|Australia": {
   "ratio": null,
@@ -864,9 +864,9 @@
   "verified": null
  },
  "BNP Paribas SA|France": {
-  "ratio": 0.856,
-  "source": "search",
-  "symbol": "BNP.PA",
+  "ratio": 0.843,
+  "source": "us_listing",
+  "symbol": "BNPQY",
   "verified": true
  },
  "BNP Paribas|France": {
@@ -888,9 +888,9 @@
   "verified": true
  },
  "BP PLC|United Kingdom": {
-  "ratio": 1.299,
-  "source": "search",
-  "symbol": "BP.L",
+  "ratio": 1.325,
+  "source": "us_listing",
+  "symbol": "BP",
   "verified": true
  },
  "BP Plc|United Kingdom": {
@@ -924,9 +924,9 @@
   "verified": null
  },
  "Banco Bilbao Vizcaya Argentaria SA|Spain": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "BBVA.MC",
+  "ratio": 1.0,
+  "source": "us_listing",
+  "symbol": "BBVA",
   "verified": true
  },
  "Banco Bilbao Vizcaya SA|Spain": {
@@ -948,16 +948,16 @@
   "verified": true
  },
  "Banco Santander SA|Spain": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "SAN.MC",
+  "ratio": 0.945,
+  "source": "us_listing",
+  "symbol": "SAN",
   "verified": true
  },
  "Banco Santander Sa|Spain": {
   "ratio": null,
-  "source": "search",
-  "symbol": "SANE.XD",
-  "verified": null
+  "source": "override",
+  "symbol": "SAN.MC",
+  "verified": true
  },
  "Bank Of Ireland|Ireland": {
   "ratio": null,
@@ -990,9 +990,9 @@
   "verified": null
  },
  "Bank of Montreal|Canada": {
-  "ratio": 0.936,
-  "source": "search",
-  "symbol": "BMO.TO",
+  "ratio": 0.937,
+  "source": "us_listing",
+  "symbol": "BMO",
   "verified": true
  },
  "Bank of New York Co Inc/The|United States": {
@@ -1009,8 +1009,8 @@
  },
  "Bank of Nova Scotia/The|Canada": {
   "ratio": 1.041,
-  "source": "search",
-  "symbol": "BNS.TO",
+  "source": "us_listing",
+  "symbol": "BNS",
   "verified": true
  },
  "Bank of Nova Scotia|Canada": {
@@ -1020,9 +1020,9 @@
   "verified": null
  },
  "Barclays PLC|United Kingdom": {
-  "ratio": 0.847,
-  "source": "search",
-  "symbol": "BARC.L",
+  "ratio": 0.837,
+  "source": "us_listing",
+  "symbol": "BCS",
   "verified": true
  },
  "Barclays Plc|United Kingdom": {
@@ -1099,9 +1099,9 @@
  },
  "Bhp Billiton Plc|United Kingdom": {
   "ratio": null,
-  "source": "search",
-  "symbol": "0HN3.L",
-  "verified": null
+  "source": "override",
+  "symbol": "BHP.L",
+  "verified": true
  },
  "Billiton Plc|United Kingdom": {
   "ratio": null,
@@ -1134,9 +1134,9 @@
   "verified": true
  },
  "Blackstone Inc|United States": {
-  "ratio": 0.668,
-  "source": "search",
-  "symbol": "BX.NE",
+  "ratio": null,
+  "source": "override",
+  "symbol": "BX",
   "verified": true
  },
  "Bloom Energy Corp|United States": {
@@ -1278,9 +1278,9 @@
   "verified": null
  },
  "Brookfield Corp|Canada": {
-  "ratio": 0.717,
-  "source": "search",
-  "symbol": "BN.TO",
+  "ratio": 0.715,
+  "source": "us_listing",
+  "symbol": "BN",
   "verified": true
  },
  "Bt Group Plc|United Kingdom": {
@@ -1392,9 +1392,9 @@
   "verified": null
  },
  "Canadian Pacific Kansas City Ltd|Canada": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "CP.TO",
+  "ratio": 1.037,
+  "source": "us_listing",
+  "symbol": "CP",
   "verified": true
  },
  "Canadian Pacific Railway Ltd|Canada": {
@@ -1584,9 +1584,9 @@
   "verified": null
  },
  "Chubb Ltd|United States": {
-  "ratio": 1.181,
-  "source": "search",
-  "symbol": "CHBB.VI",
+  "ratio": null,
+  "source": "override",
+  "symbol": "CB",
   "verified": true
  },
  "Chubu Electric Power Co Inc|Japan": {
@@ -1602,9 +1602,9 @@
   "verified": null
  },
  "Cie Financiere Richemont SA|Switzerland": {
-  "ratio": 0.507,
-  "source": "search",
-  "symbol": "CFRZ.XC",
+  "ratio": null,
+  "source": "override",
+  "symbol": "CFR.SW",
   "verified": true
  },
  "Cie Generale des Etablissements Michelin|France": {
@@ -1627,9 +1627,9 @@
  },
  "Cigna Corp|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "CGN.HA",
-  "verified": null
+  "source": "override",
+  "symbol": "CI",
+  "verified": true
  },
  "Cigna Group/The|United States": {
   "ratio": 0.903,
@@ -1783,9 +1783,9 @@
  },
  "Credit Agricole SA|France": {
   "ratio": null,
-  "source": "search",
-  "symbol": "XCA.HA",
-  "verified": null
+  "source": "override",
+  "symbol": "ACA.PA",
+  "verified": true
  },
  "Credit Suisse Group AG|Switzerland": {
   "ratio": null,
@@ -1818,9 +1818,9 @@
   "verified": true
  },
  "DBS Group Holdings Ltd|Singapore": {
-  "ratio": 1.147,
-  "source": "search",
-  "symbol": "D05.SI",
+  "ratio": 1.142,
+  "source": "us_listing",
+  "symbol": "DBSDY",
   "verified": true
  },
  "DSM-Firmenich AG|Netherlands": {
@@ -1853,6 +1853,12 @@
   "symbol": "MBG.DE",
   "verified": true
  },
+ "DaimlerChrysler AG|Germany": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "MBG.DE",
+  "verified": true
+ },
  "Daimlerchrysler AG|Germany": {
   "ratio": null,
   "source": "override",
@@ -1872,9 +1878,9 @@
   "verified": true
  },
  "Danone SA|France": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "BN.PA",
+  "ratio": 0.793,
+  "source": "us_listing",
+  "symbol": "DANOY",
   "verified": true
  },
  "Danone|France": {
@@ -1957,8 +1963,8 @@
  },
  "Deutsche Telekom AG|Germany": {
   "ratio": 1.052,
-  "source": "search",
-  "symbol": "DTE.DE",
+  "source": "us_listing",
+  "symbol": "DTEGY",
   "verified": true
  },
  "Deutsche Wohnen AG|Germany": {
@@ -1986,9 +1992,9 @@
   "verified": null
  },
  "Diageo PLC|United Kingdom": {
-  "ratio": 0.952,
-  "source": "search",
-  "symbol": "DGE.L",
+  "ratio": 0.946,
+  "source": "us_listing",
+  "symbol": "DEO",
   "verified": true
  },
  "Diageo Plc|United Kingdom": {
@@ -2046,9 +2052,9 @@
   "verified": true
  },
  "E.ON SE|Germany": {
-  "ratio": 1.046,
-  "source": "search",
-  "symbol": "EOAN.DE",
+  "ratio": 1.041,
+  "source": "us_listing",
+  "symbol": "EONGY",
   "verified": true
  },
  "EDF SA|France": {
@@ -2166,9 +2172,9 @@
   "verified": null
  },
  "Enbridge Inc|Canada": {
-  "ratio": 0.897,
-  "source": "search",
-  "symbol": "ENB.TO",
+  "ratio": 0.901,
+  "source": "us_listing",
+  "symbol": "ENB",
   "verified": true
  },
  "Endesa S A|Spain": {
@@ -2215,9 +2221,9 @@
  },
  "Eni Spa|Italy": {
   "ratio": null,
-  "source": "search",
-  "symbol": "ENI.HM",
-  "verified": null
+  "source": "override",
+  "symbol": "ENI.MI",
+  "verified": true
  },
  "Equinix Inc|United States": {
   "ratio": 1.06,
@@ -2269,9 +2275,9 @@
  },
  "Everest Re Group Ltd|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "ERE.DU",
-  "verified": null
+  "source": "override",
+  "symbol": "EG",
+  "verified": true
  },
  "Exelon Corp|United States": {
   "ratio": null,
@@ -2358,9 +2364,9 @@
   "verified": true
  },
  "Ferrari NV|Italy": {
-  "ratio": 0.59,
-  "source": "search",
-  "symbol": "RACE.VI",
+  "ratio": null,
+  "source": "override",
+  "symbol": "RACE",
   "verified": true
  },
  "Fidelity National Information Services Inc|United States": {
@@ -2473,14 +2479,14 @@
  },
  "GGP Inc|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "GGP.L",
-  "verified": null
+  "source": "override",
+  "symbol": "BPY",
+  "verified": true
  },
  "GSK PLC|United Kingdom": {
-  "ratio": 0.934,
-  "source": "search",
-  "symbol": "GSK.L",
+  "ratio": 0.933,
+  "source": "us_listing",
+  "symbol": "GSK",
   "verified": true
  },
  "GTE Corp|United States": {
@@ -2575,15 +2581,15 @@
  },
  "Gillette Co/The|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "GILLETTE.NS",
-  "verified": null
+  "source": "override",
+  "symbol": "PG",
+  "verified": true
  },
  "Gillette Co|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "GILLETTE.NS",
-  "verified": null
+  "source": "override",
+  "symbol": "PG",
+  "verified": true
  },
  "Glaxo Wellcome|United Kingdom": {
   "ratio": null,
@@ -2694,15 +2700,15 @@
   "verified": null
  },
  "HDFC Bank Ltd|India": {
-  "ratio": 0.916,
-  "source": "search",
-  "symbol": "HDFCBANK.NS",
+  "ratio": 0.941,
+  "source": "us_listing",
+  "symbol": "HDB",
   "verified": true
  },
  "HSBC Holdings PLC|United Kingdom": {
-  "ratio": 0.998,
-  "source": "search",
-  "symbol": "HSBA.L",
+  "ratio": 0.993,
+  "source": "us_listing",
+  "symbol": "HSBC",
   "verified": true
  },
  "HSBC Holdings Plc|United Kingdom": {
@@ -2922,9 +2928,9 @@
   "verified": null
  },
  "ICICI Bank Ltd|India": {
-  "ratio": 1.013,
-  "source": "search",
-  "symbol": "ICICIBANK.NS",
+  "ratio": 1.031,
+  "source": "us_listing",
+  "symbol": "IBN",
   "verified": true
  },
  "ING Groep NV|Netherlands": {
@@ -2947,9 +2953,9 @@
  },
  "Iberdrola Sa|Spain": {
   "ratio": null,
-  "source": "search",
-  "symbol": "IBE1.MU",
-  "verified": null
+  "source": "override",
+  "symbol": "IBE.MC",
+  "verified": true
  },
  "Illinois Tool Works Inc|United States": {
   "ratio": null,
@@ -2982,9 +2988,9 @@
   "verified": true
  },
  "Infineon Technologies AG|Germany": {
-  "ratio": 0.625,
-  "source": "search",
-  "symbol": "IFX.DE",
+  "ratio": 0.621,
+  "source": "us_listing",
+  "symbol": "IFNNY",
   "verified": true
  },
  "Infosys Ltd|India": {
@@ -2995,15 +3001,15 @@
  },
  "Ing Groep NV|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "INN1.DU",
-  "verified": null
+  "source": "override",
+  "symbol": "ING.AS",
+  "verified": true
  },
  "Ing Groep Nv|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "INN1.DU",
-  "verified": null
+  "source": "override",
+  "symbol": "ING.AS",
+  "verified": true
  },
  "Ingersoll-Rand PLC|United States": {
   "ratio": null,
@@ -3037,9 +3043,9 @@
  },
  "International Game Technology|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "7IG.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "IGT",
+  "verified": true
  },
  "International Power|United Kingdom": {
   "ratio": null,
@@ -3277,21 +3283,21 @@
  },
  "Koninklijke KPN NV|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "KPN.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "KPN.AS",
+  "verified": true
  },
  "Koninklijke Kpn NV|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "KPN.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "KPN.AS",
+  "verified": true
  },
  "Koninklijke Kpn Nv|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "KPN.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "KPN.AS",
+  "verified": true
  },
  "Koninklijke Philips Electronics NV|Netherlands": {
   "ratio": null,
@@ -3445,9 +3451,9 @@
  },
  "Lilly(Eli)& Co|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "LLY.SW",
-  "verified": null
+  "source": "override",
+  "symbol": "LLY",
+  "verified": true
  },
  "Lincoln National Corp|United States": {
   "ratio": null,
@@ -3468,9 +3474,9 @@
   "verified": true
  },
  "Lloyds Banking Group PLC|United Kingdom": {
-  "ratio": 0.931,
-  "source": "search",
-  "symbol": "LLOY.L",
+  "ratio": 0.914,
+  "source": "us_listing",
+  "symbol": "LYG",
   "verified": true
  },
  "Lloyds TSB Group PLC|United Kingdom": {
@@ -3522,16 +3528,16 @@
   "verified": true
  },
  "Lowe's Cos Inc|United States": {
-  "ratio": 0.899,
-  "source": "search",
-  "symbol": "LOWE.VI",
+  "ratio": null,
+  "source": "override",
+  "symbol": "LOW",
   "verified": true
  },
  "Lowes Cos Inc|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "LOWE.VI",
-  "verified": null
+  "source": "override",
+  "symbol": "LOW",
+  "verified": true
  },
  "Luxshare Precision Industry Co Ltd|China": {
   "ratio": 0.649,
@@ -3624,9 +3630,9 @@
   "verified": null
  },
  "Marsh & McLennan Cos Inc|United States": {
-  "ratio": 0.971,
-  "source": "search",
-  "symbol": "MSN.F",
+  "ratio": null,
+  "source": "override",
+  "symbol": "MMC",
   "verified": true
  },
  "Marsh & Mclennan Co Inc|United States": {
@@ -3786,9 +3792,9 @@
   "verified": true
  },
  "Mitsubishi Electric Corp|Japan": {
-  "ratio": 0.846,
-  "source": "search",
-  "symbol": "6503.T",
+  "ratio": 0.831,
+  "source": "us_listing",
+  "symbol": "MIELY",
   "verified": true
  },
  "Mitsubishi Estate Co Ltd|Japan": {
@@ -3913,9 +3919,9 @@
  },
  "Munchener Ruckvers|Germany": {
   "ratio": null,
-  "source": "search",
-  "symbol": "MUVB.HA",
-  "verified": null
+  "source": "override",
+  "symbol": "MUV2.DE",
+  "verified": true
  },
  "Murata Manufacturing Co Ltd|Japan": {
   "ratio": 0.572,
@@ -4026,9 +4032,9 @@
   "verified": null
  },
  "Nestle SA|Switzerland": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "NESN.SW",
+  "ratio": 0.965,
+  "source": "us_listing",
+  "symbol": "NSRGY",
   "verified": true
  },
  "Netflix Inc|United States": {
@@ -4039,9 +4045,9 @@
  },
  "New York Community Bancorp Inc|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "QC10.DU",
-  "verified": null
+  "source": "override",
+  "symbol": "NYCB",
+  "verified": true
  },
  "Newmont Corp|United States": {
   "ratio": 1.244,
@@ -4134,9 +4140,9 @@
   "verified": true
  },
  "Nokia Oyj|Finland": {
-  "ratio": 0.698,
-  "source": "search",
-  "symbol": "NOKIA.HE",
+  "ratio": 0.684,
+  "source": "us_listing",
+  "symbol": "NOK",
   "verified": true
  },
  "Nomura Holdings Inc|Japan": {
@@ -4170,15 +4176,15 @@
   "verified": true
  },
  "Novartis AG|Switzerland": {
-  "ratio": 0.9,
-  "source": "search",
-  "symbol": "NOVN.SW",
+  "ratio": 0.897,
+  "source": "us_listing",
+  "symbol": "NVS",
   "verified": true
  },
  "Novo Nordisk A/S|Denmark": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "NOVO-B.CO",
+  "ratio": 0.793,
+  "source": "us_listing",
+  "symbol": "NVO",
   "verified": true
  },
  "Novo-Nordisk A/S|Denmark": {
@@ -4410,9 +4416,9 @@
   "verified": null
  },
  "Petroleo Brasileiro SA|Brazil": {
-  "ratio": null,
-  "source": "override",
-  "symbol": "PETR4.SA",
+  "ratio": 2.12,
+  "source": "us_listing",
+  "symbol": "PBR",
   "verified": true
  },
  "Peugeot SA|France": {
@@ -4500,9 +4506,9 @@
   "verified": true
  },
  "Prudential PLC|United Kingdom": {
-  "ratio": 0.888,
-  "source": "search",
-  "symbol": "PRU.L",
+  "ratio": 0.886,
+  "source": "us_listing",
+  "symbol": "PUK",
   "verified": true
  },
  "Prudential Plc|United Kingdom": {
@@ -4548,9 +4554,9 @@
   "verified": null
  },
  "RELX PLC|United Kingdom": {
-  "ratio": 1.221,
-  "source": "search",
-  "symbol": "REL.L",
+  "ratio": 1.223,
+  "source": "us_listing",
+  "symbol": "RELX",
   "verified": true
  },
  "RTX Corp|United States": {
@@ -4560,9 +4566,9 @@
   "verified": true
  },
  "RWE AG|Germany": {
-  "ratio": 1.023,
-  "source": "search",
-  "symbol": "RWE.DE",
+  "ratio": 1.021,
+  "source": "us_listing",
+  "symbol": "RWEOY",
   "verified": true
  },
  "Ras|Italy": {
@@ -4686,9 +4692,9 @@
   "verified": null
  },
  "Rio Tinto PLC|United Kingdom": {
-  "ratio": 0.961,
-  "source": "search",
-  "symbol": "RIO.L",
+  "ratio": 0.955,
+  "source": "us_listing",
+  "symbol": "RIO",
   "verified": true
  },
  "Rio Tinto Plc|United Kingdom": {
@@ -4716,9 +4722,9 @@
   "verified": true
  },
  "Roche Holding AG|Switzerland": {
-  "ratio": 1.095,
-  "source": "search",
-  "symbol": "ROP.SW",
+  "ratio": 1.09,
+  "source": "us_listing",
+  "symbol": "RHHBY",
   "verified": true
  },
  "Rogers Communications Inc|Canada": {
@@ -4764,9 +4770,15 @@
   "verified": true
  },
  "Royal Bank of Canada|Canada": {
-  "ratio": 0.948,
-  "source": "search",
-  "symbol": "RY.TO",
+  "ratio": 0.949,
+  "source": "us_listing",
+  "symbol": "RY",
+  "verified": true
+ },
+ "Royal Bank of Scotland Group PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "NWG.L",
   "verified": true
  },
  "Royal Bank of Scotland Group Plc|United Kingdom": {
@@ -4848,9 +4860,9 @@
   "verified": null
  },
  "SAP SE|Germany": {
-  "ratio": 1.37,
-  "source": "search",
-  "symbol": "SAP.DE",
+  "ratio": 1.363,
+  "source": "us_listing",
+  "symbol": "SAP",
   "verified": true
  },
  "SK Hynix Inc|South Korea": {
@@ -4879,15 +4891,15 @@
  },
  "STMicroelectronics NV|France": {
   "ratio": null,
-  "source": "search",
-  "symbol": "SGM.HM",
-  "verified": null
+  "source": "override",
+  "symbol": "STM",
+  "verified": true
  },
  "STMicroelectronics NV|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "SGM.HM",
-  "verified": null
+  "source": "override",
+  "symbol": "STM",
+  "verified": true
  },
  "Sainsbury (J) Plc|United Kingdom": {
   "ratio": null,
@@ -5112,12 +5124,18 @@
   "verified": null
  },
  "Shell PLC|United Kingdom": {
-  "ratio": 1.372,
-  "source": "search",
-  "symbol": "SHEL.L",
+  "ratio": 1.392,
+  "source": "us_listing",
+  "symbol": "SHEL",
   "verified": true
  },
  "Shell Transport & Trading Co PLC|United Kingdom": {
+  "ratio": null,
+  "source": "override",
+  "symbol": "SHEL.L",
+  "verified": true
+ },
+ "Shell Transport & Trading Co Plc|United Kingdom": {
   "ratio": null,
   "source": "override",
   "symbol": "SHEL.L",
@@ -5172,9 +5190,9 @@
   "verified": true
  },
  "Siemens AG|Germany": {
-  "ratio": 0.923,
-  "source": "search",
-  "symbol": "SIE.DE",
+  "ratio": 0.913,
+  "source": "us_listing",
+  "symbol": "SIEGY",
   "verified": true
  },
  "Siemens Energy AG|Germany": {
@@ -5281,9 +5299,9 @@
  },
  "Softbank Corp|Japan": {
   "ratio": null,
-  "source": "search",
+  "source": "override",
   "symbol": "9434.T",
-  "verified": null
+  "verified": true
  },
  "Sompo Holdings Inc|Japan": {
   "ratio": 1.483,
@@ -5323,9 +5341,9 @@
  },
  "Sprint Corp|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "SPRINT.ST",
-  "verified": null
+  "source": "override",
+  "symbol": "S",
+  "verified": true
  },
  "Sprint Nextel Corp|United States": {
   "ratio": null,
@@ -5521,9 +5539,9 @@
  },
  "TESCO PLC|United Kingdom": {
   "ratio": null,
-  "source": "search",
+  "source": "override",
   "symbol": "TSCO.L",
-  "verified": null
+  "verified": true
  },
  "TIM SPA|Italy": {
   "ratio": null,
@@ -5611,9 +5629,9 @@
  },
  "Telecom Italia SpA|Italy": {
   "ratio": null,
-  "source": "search",
-  "symbol": "TQIA.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "TIT.MI",
+  "verified": true
  },
  "Telecom Italia Spa|Italy": {
   "ratio": null,
@@ -5635,9 +5653,9 @@
  },
  "Telefonica Sa|Spain": {
   "ratio": null,
-  "source": "search",
-  "symbol": "TNE5.HA",
-  "verified": null
+  "source": "override",
+  "symbol": "TEF.MC",
+  "verified": true
  },
  "Telekom Austria AG|Austria": {
   "ratio": null,
@@ -5646,16 +5664,16 @@
   "verified": null
  },
  "Tencent Holdings Ltd|China": {
-  "ratio": 0.956,
-  "source": "search",
-  "symbol": "NNND.VI",
+  "ratio": null,
+  "source": "override",
+  "symbol": "0700.HK",
   "verified": true
  },
  "Tencent Holdings Ltd|Hong Kong": {
   "ratio": null,
-  "source": "search",
-  "symbol": "NNND.VI",
-  "verified": null
+  "source": "override",
+  "symbol": "0700.HK",
+  "verified": true
  },
  "Terumo Corp|Japan": {
   "ratio": null,
@@ -5671,9 +5689,9 @@
  },
  "Tesco Plc|United Kingdom": {
   "ratio": null,
-  "source": "search",
+  "source": "override",
   "symbol": "TSCO.L",
-  "verified": null
+  "verified": true
  },
  "Tesla Inc|United States": {
   "ratio": 0.894,
@@ -5808,15 +5826,15 @@
   "verified": true
  },
  "TotalEnergies SE|France": {
-  "ratio": 1.124,
-  "source": "search",
-  "symbol": "TTE.PA",
+  "ratio": 1.129,
+  "source": "us_listing",
+  "symbol": "TTE",
   "verified": true
  },
  "Toyota Motor Corp|Japan": {
-  "ratio": 0.943,
-  "source": "search",
-  "symbol": "7203.T",
+  "ratio": 0.936,
+  "source": "us_listing",
+  "symbol": "TM",
   "verified": true
  },
  "Toyota Motor Co|Japan": {
@@ -5886,9 +5904,9 @@
   "verified": true
  },
  "UBS Group AG|Switzerland": {
-  "ratio": 0.965,
-  "source": "search",
-  "symbol": "UBSG.SW",
+  "ratio": 0.955,
+  "source": "us_listing",
+  "symbol": "UBS",
   "verified": true
  },
  "UDR Inc|United States": {
@@ -5929,9 +5947,9 @@
  },
  "Ubs AG|Switzerland": {
   "ratio": null,
-  "source": "search",
+  "source": "override",
   "symbol": "UBSG.SW",
-  "verified": null
+  "verified": true
  },
  "UniCredit SpA|Italy": {
   "ratio": null,
@@ -5971,14 +5989,14 @@
  },
  "Unilever Nv|Netherlands": {
   "ratio": null,
-  "source": "search",
-  "symbol": "UNA.AS",
-  "verified": null
+  "source": "override",
+  "symbol": "ULVR.L",
+  "verified": true
  },
  "Unilever PLC|United Kingdom": {
-  "ratio": 1.1,
-  "source": "search",
-  "symbol": "ULVR.L",
+  "ratio": 1.098,
+  "source": "us_listing",
+  "symbol": "UL",
   "verified": true
  },
  "Unilever Plc|United Kingdom": {
@@ -6337,9 +6355,9 @@
  },
  "Yahoo! Inc|United States": {
   "ratio": null,
-  "source": "search",
-  "symbol": "YOJ.SG",
-  "verified": null
+  "source": "override",
+  "symbol": "AABA",
+  "verified": true
  },
  "Zions Bancorporation|United States": {
   "ratio": null,
@@ -6360,9 +6378,9 @@
   "verified": true
  },
  "Zurich Insurance Group AG|Switzerland": {
-  "ratio": 0.971,
-  "source": "search",
-  "symbol": "ZURN.SW",
+  "ratio": 0.967,
+  "source": "us_listing",
+  "symbol": "ZURVY",
   "verified": true
  },
  "adidas AG|Germany": {

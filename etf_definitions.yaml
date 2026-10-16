@@ -84,13 +84,23 @@ etfs:
     weighting: "equal"
     rebalance_frequency: "monthly"
 
-  - name: "Ult-Momentum10-R2000"
-    description: "Ult-Momentum10 on the Russell 2000 universe (top-10 momentum + defensive from small caps)"
-    universe: "russell2000"
-    selection_rule: "ult_mom10"
-    n: 10
-    weighting: "equal"
-    rebalance_frequency: "monthly"
+  # ---------------------------------------------------------------------------
+  # RETIRED from the dashboard (kept here so it can be revisited).
+  # The Russell 2000 universe is TODAY's index membership, so companies that
+  # were delisted or went bankrupt since 2004 are missing from the price
+  # history, and small caps turn over ~25% a year. That survivorship bias is so
+  # large that the headline return is meaningless - and it moved by 17x when the
+  # price-integrity gate removed three corrupt tickers. Uncomment to bring it
+  # back; also see the README's performance table note.
+  #
+  # - name: "Ult-Momentum10-R2000"
+  #   description: "Ult-Momentum10 on the Russell 2000 universe (top-10 momentum + defensive from small caps)"
+  #   universe: "russell2000"
+  #   selection_rule: "ult_mom10"
+  #   n: 10
+  #   weighting: "equal"
+  #   rebalance_frequency: "monthly"
+  # ---------------------------------------------------------------------------
 
 
 
@@ -103,15 +113,13 @@ etfs:
     rebalance_frequency: "nbim"
 
   - name: "NBIM_Bonds"
-    description: "Fixed-income sleeve of Norway's sovereign wealth fund, emulated with listed bond ETFs (the fund's bond book is ~69% government, ~27% corporate, ~7% securitized)"
+    description: "Fixed-income sleeve of Norway's sovereign wealth fund, emulated with a single aggregate bond ETF (AGG), covering the whole backtest history"
     universe: "bond_proxy"
     selection_rule: "fixed_weights"
     weights:
-      AGG: 0.30
-      IEF: 0.50
-      LQD: 0.20
-    n: 3
-    weighting: "target_blend"
+      AGG: 1.0
+    n: 1
+    weighting: "aggregate"
     rebalance_frequency: "nbim"
 
 
