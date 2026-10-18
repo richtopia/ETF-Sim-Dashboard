@@ -9,6 +9,16 @@ The cases below therefore assert the day AFTER the blanked day.  An earlier
 version of this test used a two-sided oscillation, where blanking does restore
 the level, and passed while the real pathology went undetected.
 
+Extended after review card t_a2651bfa found the repair probe was *asymmetric*:
+it rechecked only the jump leg and non-finite values, so series reported as
+"repaired" still carried their plunge legs (BETR -93.2%, JBIO -94.3%) and a
+-90.0% day passed through the exclusive boundary test.  Case 6 covers the
+boundary and case 7 asserts the symmetry over the real frame - never trust a
+"repaired" report without re-deriving the engine's view of it.
+
+Extended again when the impossible bar was tightened 1,000% -> 300% (owner's
+call, review card t_a2651bfa finding 5).
+
 Run:  python tests/test_price_repair.py
 """
 import sys
@@ -20,7 +30,8 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from backtest_engine import sanitise_prices  # noqa: E402
+from backtest_engine import (IMPOSSIBLE_DAILY_MOVE, PLUNGE_DAILY_MOVE,  # noqa: E402
+                             sanitise_prices)
 
 PRICE_CACHE = sorted(REPO.glob("cache/prices_*.csv"))
 
@@ -41,6 +52,10 @@ def worst_move(returns, column):
 
 def main():
     failures = []
+    print("bar under test: impossible=%.1f (%.0f%%), plunge=%.2f (%.0f%%)"
+          % (IMPOSSIBLE_DAILY_MOVE, IMPOSSIBLE_DAILY_MOVE * 100,
+             PLUNGE_DAILY_MOVE, PLUNGE_DAILY_MOVE * 100))
+    print()
 
     # 1. Isolated bad print: the next genuine price restores the level, so this
     #    must be repaired rather than dropped.
@@ -58,16 +73,16 @@ def main():
     view = engine_view(frame)
     print(f"[2] level shift (TDS)   -> kept={not view.empty} "
           f"worst={worst_move(view, 'TDS'):.3%}")
-    if not view.empty and worst_move(view, "TDS") > 10.0:
+    if not view.empty and worst_move(view, "TDS") > IMPOSSIBLE_DAILY_MOVE:
         failures.append("2: level shift must be dropped, the phantom move survived")
 
-    # 3. Two-day bogus segment: the -99% leg sits below the +-1,000% bar and was
+    # 3. Two-day bogus segment: the -99% leg sits below the jump bar and was
     #    previously invisible, so the reciprocal jump came straight back.
     frame = pd.DataFrame({"DRUG": series([50.0] * 30 + [0.5] + [0.5] + [50.0] * 30)})
     view = engine_view(frame)
     print(f"[3] two-day bogus leg   -> kept={not view.empty} "
           f"worst={worst_move(view, 'DRUG'):.3%}")
-    if not view.empty and worst_move(view, "DRUG") > 10.0:
+    if not view.empty and worst_move(view, "DRUG") > IMPOSSIBLE_DAILY_MOVE:
         failures.append("3: two-day bogus segment left an impossible move")
 
     # 4. A healthy series must pass through untouched.
@@ -80,6 +95,7 @@ def main():
         failures.append("4: healthy ticker was dropped")
 
     # 5. The real production frame must come out clean.
+    raw = None
     if PRICE_CACHE:
         raw = pd.read_csv(PRICE_CACHE[-1], index_col=0, parse_dates=True)
         clean = sanitise_prices(raw)
@@ -90,10 +106,37 @@ def main():
         print(f"[5] production frame    -> {raw.shape[1]} -> {clean.shape[1]} tickers, "
               f"worst_move={worst:,.3f}, non_finite={non_finite}, "
               f"non_positive={non_positive}")
-        if worst > 10.0 or non_finite or non_positive:
+        if worst > IMPOSSIBLE_DAILY_MOVE or non_finite or non_positive:
             failures.append("5: production frame still holds impossible prices")
     else:
         print("[5] no price cache found - skipped")
+
+    # 6. The plunge boundary is INCLUSIVE: a day of exactly -90.0% is bad data.
+    #    (The test was `returns < -0.9`, so a -90.0% day was invisible.)
+    frame = pd.DataFrame({"IVT": series([50.0] * 30 + [5.0] + [50.0] * 30)})
+    view = engine_view(frame)
+    surviving = [c for c in view.columns if bool((view[c] <= -PLUNGE_DAILY_MOVE).any())]
+    print(f"[6] -90.0%% boundary     -> kept={not view.empty} "
+          f"surviving_plunge={surviving}")
+    if surviving:
+        failures.append("6: a -90.0% day survived the gate (boundary not inclusive)")
+
+    # 7. Symmetry over the real frame: nothing the gate KEEPS may still carry a
+    #    plunge or a non-positive price in the engine's view.  This is the check
+    #    that would have caught the asymmetric probe in t_a2651bfa.
+    if raw is not None:
+        clean = sanitise_prices(raw)
+        view = clean.ffill(limit=5).bfill(limit=5).pct_change()
+        plunge = [c for c in view.columns
+                  if bool((view[c] <= -PLUNGE_DAILY_MOVE).any())]
+        nonpos = [c for c in clean.columns if bool((clean[c] <= 0).any())]
+        print(f"[7] kept-but-dirty      -> plunge={len(plunge)} non_positive={len(nonpos)}")
+        if plunge:
+            print("     plunge survivors: %s" % ", ".join(sorted(plunge)[:15]))
+        if nonpos:
+            print("     non-positive:     %s" % ", ".join(sorted(nonpos)[:15]))
+        if plunge or nonpos:
+            failures.append("7: the gate reported these series as clean but they are not")
 
     print()
     if failures:
@@ -101,7 +144,8 @@ def main():
         for failure in failures:
             print("  -", failure)
         return 1
-    print("PASS: repair verified, level shifts dropped, healthy series untouched")
+    print("PASS: repair verified, level shifts dropped, healthy series untouched, "
+          "kept series symmetric")
     return 0
 
 

@@ -1,0 +1,54 @@
+{
+  "generated": "2026-10-18T14:36:29Z",
+  "tolerance_pct": 2.0,
+  "names_checked": 105,
+  "names_in_adjusted_cache": 589,
+  "coverage_pct": 17.83,
+  "window": [
+    "2019-06-03",
+    "2026-08-07"
+  ],
+  "median_deviation_pct": 0.0388,
+  "worst": [
+    {
+      "ticker": "LYB",
+      "max_deviation_pct": 0.9186
+    },
+    {
+      "ticker": "F",
+      "max_deviation_pct": 0.8085
+    },
+    {
+      "ticker": "PGR",
+      "max_deviation_pct": 0.7293
+    },
+    {
+      "ticker": "VZ",
+      "max_deviation_pct": 0.6011
+    },
+    {
+      "ticker": "VICI",
+      "max_deviation_pct": 0.5297
+    },
+    {
+      "ticker": "DVN",
+      "max_deviation_pct": 0.4775
+    },
+    {
+      "ticker": "PFE",
+      "max_deviation_pct": 0.4582
+    },
+    {
+      "ticker": "IVZ",
+      "max_deviation_pct": 0.4023
+    }
+  ],
+  "breaches": [],
+  "passed": true,
+  "sources": {
+    "raw": "ohlc_2020_2026.csv",
+    "dividends": "dividends_e958659260f689ee3fc54788815cddbe.csv",
+    "adjusted": "prices_e958659260f689ee3fc54788815cddbe.csv"
+  },
+  "caveat": "Sampled subset only (~4% of the universe, fixed 2020-2026 window). Not a clean bill of health for the full price frame."
+}

@@ -81,14 +81,14 @@ inflated a mirror's annualised return from 9.4% to 20.2%.
 data, on load and on download:
 
 * a **structurally damaged** series is dropped - any non-finite return (a price
-  hitting zero), any move beyond +/-10,000%, more than two moves beyond
-  +/-1,000%, or more than ten moves beyond +/-100% *and* at least one beyond
-  +/-1,000%;
+  hitting zero), any move beyond +/-10,000%, more than two impossible days, or
+  more than ten moves beyond +/-100% *and* at least one impossible day;
 * an otherwise sound series has the individual impossible day blanked to `NaN`,
   so the forward-fill carries the last good price and the position earns ~0 that
-  day instead of a fictitious jump. A day counts as impossible if it moves more
-  than +/-1,000%, falls more than -90%, or carries a non-positive price - the
-  vendor emits 0 and negative sentinels (`DP4B.HM` -20.39, `MRSK.VI` -509.84);
+  day instead of a fictitious jump. A day counts as impossible if it moves
+  beyond +/-300%, falls -90% or more, or carries a non-positive price - the
+  vendor emits 0 and negative sentinels (`DP4B.HM` -20.39, `MRSK.VI` -509.84).
+  One or two such days are repaired; three or more condemn the series;
 * that repair is then **verified**, because blanking only works when the
   corruption is an isolated print. When it is instead a *level shift* - a stale
   or unadjusted segment - the forward-fill carries the old level into the next
@@ -99,18 +99,38 @@ data, on load and on download:
   forward-fill the engine applies next and drops any ticker that still shows an
   impossible move, instead of blanking a day and calling it repaired.
 
-Both events are logged with the affected tickers. Measuring the full fetched
-universe (2,701 tickers): **27 dropped outright (1.0%) and 7 repaired (0.3%)**.
+Both events are logged with the affected tickers. On the frame the pipeline
+currently fetches (1,059 tickers) the 300% bar drops **2** tickers outright that
+the old 1,000% bar kept, and blanks **1** further day; on the older 2,701-ticker
+frame the same gate dropped 27 and repaired 7.
 
-**Residual, measured.** Moves between +/-100% and +/-1,000% are counted as
-*extreme* rather than *impossible*, so a few thin foreign lines still carry
-split-style artefacts underneath that bar in the current production frame:
-`8766.T` (992.9% in a day), `GE.BA` (435%), `CGUD` (354%) and `RELIANCE.NS`
-(337%). They remain in the universe - none was selected around its jump day in
-the current run, so the published numbers are unaffected - but the bar could be
-tightened: 500% would remove `8766.T`, 300% all four. `_check_adjustments.py`
-already reconstructs total-return series and, folded into the pipeline, would
-catch exactly this pattern.
+**The impossible bar is 300%**, tightened from 1,000% on the owner's call
+after review card `t_a2651bfa` showed the tightening cost had never been
+measured. The cost is **frame-dependent**, so a figure is meaningless without
+its frame - an earlier note here claimed "300% drops all four" (true of one
+frame) while the reviewer measured "far more" (true of another):
+
+| frame | tickers | dropped at 1,000% | dropped at 300% | extra |
+| :--- | ---: | ---: | ---: | --- |
+| fetched by the current pipeline | 1,059 | 0 | 2 | `CGUD`, `GE.BA` |
+| older frames incl. the retired Russell 2000 universe | ~2,960 | 27 | 52 | 25 |
+
+Measured effect on the published numbers, by A/B on **one** price cache with
+hash-verified engines (`dd923aab...` old, `94cf4330...` new): **only
+`Mag 10 EEM` (5,088.1% -> 4,123.6%, -964.5pp) and `Mag 10 EEM Annual`
+(3,163.1% -> 2,556.5%, -606.7pp) change.** The other ten strategies and all
+seven benchmarks are unchanged to the decimal, and re-running on the previous
+day's data reproduced the pre-change numbers exactly, so the delta is the gate
+and not a data refresh. The +/-100% "extreme" class is unchanged, and the drop
+policy is unchanged: a series is removed, never substituted.
+
+`backtrader/_check_adjustments.py` now runs in the nightly pipeline and writes
+`dashboard/adjustment_audit.json`, exiting non-zero when the worst deviation
+breaches its tolerance. **Its coverage is a sample, not a clean bill of health:**
+~105 names shared by the raw OHLC cache and the adjusted cache - about 18% of
+that cache and roughly 4% of the ~1,060-name production universe - over a fixed
+2020-2026 window. Widening it requires fetching raw OHLC and dividends for the
+production frame, which is separate work.
 
 ### 3. Macro-Financial Risk Scoreboard
 * Programmed `generate_risk_kpi.py` to fetch daily leading economic variables from FRED and Yahoo Finance:
@@ -171,16 +191,19 @@ approximations.
 
 | Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Primary Driver |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Ult-GoldenCross`** | 198,014.7% | 39.5% | -35.2% | 1.35 | 50/200 SMA cross; the strongest of the regime-switching rules. |
-| **`Ult-VolTarget`** | 97,500.6% | 35.3% | -45.1% | 1.20 | Continuous 15% vol scaling; smooth de-risking in stress. |
-| **`Ult-Momentum10`** | 392,379.2% | 43.8% | -43.3% | 1.30 | Pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
-| **`Ult-Hybrid`** | 69,594.7% | 33.3% | -43.5% | 1.14 | Macro-score scaling + 200-day SMA emergency brake. |
-| **`NBIM_Equities`** | 670.3% | 9.4% | -53.1% | 0.34 | **Sovereign wealth fund — equity book:** the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
-| **`NBIM_Bonds`** | 90.9% | 2.9% | -18.4% | -0.23 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG` alone - the only aggregate bond ETF whose history covers the 2004-start backtest. The fund's measured 69% government / 27% corporate / 7% securitized mix is a property of `AGG` itself, not a tilt applied on top of it. |
-| *S&P 500 (SPY)* | 950.1% | 10.9% | -55.2% | 0.39 | Passive benchmark buy-and-hold. |
+| **`Ult-GoldenCross`** | 184,969.7% | 39.1% | -35.2% | 1.33 | 50/200 SMA cross; the strongest of the regime-switching rules. |
+| **`Ult-VolTarget`** | 91,699.8% | 34.9% | -45.1% | 1.18 | Continuous 15% vol scaling; smooth de-risking in stress. |
+| **`Ult-Momentum10`** | 342,141.7% | 42.9% | -43.3% | 1.27 | Pure top-10 momentum growth sleeve (no market-cap sleeve), same risk-KPI regime logic as Ult-Hybrid. |
+| **`Ult-Hybrid`** | 65,531.2% | 32.9% | -43.5% | 1.12 | Macro-score scaling + 200-day SMA emergency brake. |
+| **`NBIM_Equities`** | 719.6% | 9.7% | -51.4% | 0.36 | **Sovereign wealth fund — equity book:** the fund's own published positions (top 250 per report = 63% of its equity book), rebalanced on its reporting dates. ⚠ Renormalising over a subset roughly doubles the concentration of the largest positions versus the real fund. |
+| **`NBIM_Bonds`** | 90.8% | 2.9% | -18.4% | -0.23 | **Sovereign wealth fund — bond book** (about 30% of the fund and its de-risking sleeve), emulated with `AGG` alone - the only aggregate bond ETF whose history covers the 2004-start backtest. The fund's measured 69% government / 27% corporate / 7% securitized mix is a property of `AGG` itself, not a tilt applied on top of it. |
+| *S&P 500 (SPY)* | 938.5% | 10.8% | -55.2% | 0.38 | Passive benchmark buy-and-hold. |
 
-*Figures are the current production run (`dashboard/results.json`, regenerated daily by the
-nightly pipeline). The dashboard is always authoritative.*
+*Figures are the production run of 2026-10-18 with the 300% price-integrity bar
+(`dashboard/results.json`, regenerated daily by the nightly pipeline). The dashboard is
+always authoritative. Day-to-day data refreshes move the `Ult-*` numbers by a few per
+cent, which is why this table is dated; the `Mag 10 EEM` rows are not listed here and
+are the ones the 300% bar moved (see the residual section above).*
 
 > ⚠ **`Ult-Momentum10-R2000` is retired from the dashboard.** Its universe is *today's*
 > Russell 2000 membership, so the ~25% of small caps a year that were delisted or went bankrupt

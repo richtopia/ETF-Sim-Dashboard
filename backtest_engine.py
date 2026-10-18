@@ -218,7 +218,12 @@ def fetch_shares_outstanding(tickers: list[str]) -> dict[str, float]:
 # ---------------------------------------------------------------------------
 
 # A single day beyond this is not a market move, it is bad data.
-IMPOSSIBLE_DAILY_MOVE = 10.0     # 1000%
+# Tightened 1,000% -> 300% on the owner's call once the frame-wide cost was
+# measured. The cost is frame-dependent, so always quote the frame with the
+# number: on the production frame (~1,050 tickers) 300% drops 3 tickers
+# (8766.T, GE.BA, CGUD); on the older ~2,960-ticker frames that still carry
+# the retired Russell 2000 universe it drops 25.
+IMPOSSIBLE_DAILY_MOVE = 3.0      # 300%
 # Repeated moves beyond this condemn the whole series.
 EXTREME_DAILY_MOVE = 1.0         # 100%
 MAX_EXTREME_DAYS = 10
@@ -226,7 +231,7 @@ MAX_EXTREME_DAYS = 10
 ABSURD_DAILY_MOVE = 100.0
 # A 90%+ one-day collapse in a large-cap is not a market move, it is bad data.
 # Needed because corruption arrives in reciprocal pairs: a bogus low print
-# (-99%, below the +-1,000% bar) followed by a return to the true level
+# (-99%, below the +-300% bar) followed by a return to the true level
 # (+9,900%).  Without an explicit plunge test the bogus low survives, the
 # paired jump is blanked, and the forward-fill re-creates it a day later.
 PLUNGE_DAILY_MOVE = 0.9
@@ -245,11 +250,15 @@ def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
 
     * any non-finite return (a price hitting zero);
     * any single-day move beyond +/-10,000%;
-    * any single-day fall beyond -90%;
-    * any non-positive price (zero or negative);
-    * more than two single-day moves beyond +/-1,000%; or
-    * more than ten moves beyond +/-100% *and* at least one beyond +/-1,000%
+    * any single-day fall of -90% or more;
+    * more than two impossible days, where a day is impossible if it moves
+      beyond +/-300%, falls -90% or more, or carries a non-positive price; or
+    * more than ten moves beyond +/-100% *and* at least one beyond +/-300%
       (a series that violent is not a market, it is a bad feed).
+
+    One or two non-positive prints are therefore repaired rather than fatal -
+    the vendor emits 0 and negative sentinels (DP4B.HM -20.39, MRSK.VI
+    -509.84) - while three or more condemn the series.
 
     For everything else the impossible day is blanked to NaN and the repair is
     then **verified**, because blanking only works when the corruption is an
@@ -273,7 +282,7 @@ def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
     # sentinels (DP4B.HM -20.39, MRSK.VI -509.84, CGUD 0.00 all reached
     # production), and a zero makes the following day's return infinite.
     absurd = ((returns.abs() > IMPOSSIBLE_DAILY_MOVE)
-              | (returns < -PLUNGE_DAILY_MOVE)
+              | (returns <= -PLUNGE_DAILY_MOVE)
               | ((prices <= 0) & prices.notna())
               | non_finite)
     absurd_days = absurd.sum()
@@ -300,9 +309,17 @@ def sanitise_prices(prices: pd.DataFrame) -> pd.DataFrame:
         clean = clean.mask(mask)
 
         # Verify the repair survives the forward-fill the engine applies next.
-        probe = clean.ffill(limit=5).bfill(limit=5).pct_change()
+        # The probe must recheck EVERY class the gate detects, not only the
+        # jump leg.  An earlier version rechecked just |r| > the impossible
+        # bar and non-finite values, so series reported as "repaired" still
+        # carried their plunge legs (BETR -93.2%, JBIO -94.3%) and a -90.0%
+        # day slipped through the exclusive boundary test.
+        filled = clean.ffill(limit=5).bfill(limit=5)
+        probe = filled.pct_change()
         probe_bad = ((probe.abs() > IMPOSSIBLE_DAILY_MOVE)
-                     | ((~np.isfinite(probe)) & probe.notna()))
+                     | (probe <= -PLUNGE_DAILY_MOVE)
+                     | ((~np.isfinite(probe)) & probe.notna())
+                     | ((filled <= 0) & filled.notna()))
         unrepairable = [c for c in clean.columns if bool(probe_bad[c].any())]
         if unrepairable:
             logger.warning(
