@@ -8,16 +8,32 @@ let riskChart = null;
 
 // Color mapping for lines
 const LINE_STYLES = [
-    { key: "composite", label: "Consolidated Risk Score", color: "#ec4899", width: 3.5, active: true },
-    { key: "fed", label: "Fed Funds 12M Change", color: "#8b5cf6", width: 2, active: false },
-    { key: "move", label: "MOVE Index (Bonds)", color: "#6366f1", width: 2, active: false },
-    { key: "trend", label: "Trend Momentum (SMA)", color: "#a1a1aa", width: 2, active: false },
-    { key: "yield", label: "Yield Curve Inversion", color: "#f59e0b", width: 2, active: false },
-    { key: "sahm", label: "Sahm Rule (Labor)", color: "#10b981", width: 2, active: false },
-    { key: "oil", label: "Oil Price Shock", color: "#06b6d4", width: 2, active: false },
-    { key: "usd", label: "US Dollar Index (DXY)", color: "#a855f7", width: 2, active: false },
+    { key: "composite", label: "Consolidated Risk Score (v1 + PMI)", color: "#ec4899", width: 3.5, active: true },
+    { key: "market_stress", label: "Market Stress pillar", color: "#f472b6", width: 2, active: false },
+    { key: "macro", label: "Macro pillar", color: "#fb7185", width: 2, active: false },
+    { key: "override", label: "Trend/Volatility override", color: "#fda4af", width: 2, active: false },
+    { key: "trend", label: "Trend group", color: "#a1a1aa", width: 2, active: false },
+    { key: "move", label: "Volatility group (VIX, MOVE)", color: "#6366f1", width: 2, active: false },
+    { key: "usd", label: "Credit group (BAA10Y)", color: "#a855f7", width: 2, active: false },
+    { key: "yield", label: "Curve re-steepening", color: "#f59e0b", width: 2, active: false },
+    { key: "sahm", label: "Sahm Rule (lagged)", color: "#10b981", width: 2, active: false },
+    { key: "fed", label: "Fed tightening", color: "#8b5cf6", width: 2, active: false },
+    { key: "oil", label: "PMI rollover", color: "#06b6d4", width: 2, active: false },
+    { key: "gold_weight", label: "Defensive sleeve: Gold weight", color: "#eab308", width: 2, active: false },
     { key: "spy", label: "S&P 500 Index (RHS)", color: "rgba(255, 255, 255, 0.45)", width: 1.5, active: true, yAxisID: "y2" }
 ];
+
+// Read a component series, preferring the explicit v1+PMI key and falling back to the legacy key.
+function componentSeries(name, legacy) {
+    const c = RAW_DATA.components || {};
+    if (Array.isArray(c[name])) return c[name];
+    if (legacy && Array.isArray(c[legacy])) return c[legacy];
+    return RAW_DATA.dates.map(() => null);
+}
+
+function isNum(v) {
+    return v !== null && v !== undefined && Number.isFinite(Number(v));
+}
 
 document.addEventListener("DOMContentLoaded", async () => {
     try {
@@ -148,28 +164,32 @@ function getFilteredData(startDateStr, endDateStr) {
         }
     });
 
-    const datasetMap = {
-        composite: [],
-        sahm: [],
-        move: [],
-        trend: [],
-        yield: [],
-        fed: [],
-        oil: [],
-        usd: [],
-        spy: []
+    const sources = {
+        composite: RAW_DATA.composite,
+        market_stress: componentSeries("market_stress"),
+        macro: componentSeries("macro"),
+        override: componentSeries("override"),
+        trend: componentSeries("trend_group", "trend"),
+        move: componentSeries("volatility_group", "move"),
+        usd: componentSeries("credit_group", "usd"),
+        yield: componentSeries("curve_resteepening", "yield"),
+        sahm: componentSeries("sahm_lagged", "sahm"),
+        fed: componentSeries("fed_tightening", "fed"),
+        oil: componentSeries("pmi_rollover", "oil"),
+        gold_weight: (RAW_DATA.defensive_sleeve && Array.isArray(RAW_DATA.defensive_sleeve.gold_weight))
+            ? RAW_DATA.defensive_sleeve.gold_weight.map(v => (isNum(v) ? Number(v) * 100 : null))
+            : RAW_DATA.dates.map(() => null),
+        spy: (RAW_DATA.raw && RAW_DATA.raw.spy) || RAW_DATA.dates.map(() => null)
     };
 
+    const datasetMap = {};
+    Object.keys(sources).forEach(k => { datasetMap[k] = []; });
     indices.forEach(idx => {
-        datasetMap.composite.push(RAW_DATA.composite[idx]);
-        datasetMap.sahm.push(RAW_DATA.components.sahm[idx]);
-        datasetMap.move.push(RAW_DATA.components.move[idx]);
-        datasetMap.trend.push(RAW_DATA.components.trend[idx]);
-        datasetMap.yield.push(RAW_DATA.components.yield[idx]);
-        datasetMap.fed.push(RAW_DATA.components.fed[idx]);
-        datasetMap.oil.push(RAW_DATA.components.oil[idx]);
-        datasetMap.usd.push(RAW_DATA.components.usd[idx]);
-        datasetMap.spy.push(RAW_DATA.raw.spy[idx]);
+        Object.keys(sources).forEach(k => {
+            const v = sources[k][idx];
+            // null stays null so Chart.js draws a gap instead of a false zero (e.g. early Sahm values)
+            datasetMap[k].push(isNum(v) ? Number(v) : null);
+        });
     });
 
     return { dates: filteredDates, datasetMap };
@@ -227,6 +247,7 @@ function renderChart() {
             borderColor: style.color,
             borderWidth: style.width,
             pointRadius: 0,
+            spanGaps: false,
             pointHitRadius: 8,
             fill: false,
             tension: 0.1,
@@ -286,7 +307,11 @@ function renderChart() {
                     padding: 12,
                     callbacks: {
                         label: function(context) {
-                            return ` ${context.dataset.label}: ${context.raw.y.toFixed(1)}`;
+                            const y = context.raw ? context.raw.y : null;
+                            if (!isNum(y)) return ` ${context.dataset.label}: n/a`;
+                            if (context.dataset.yAxisID === "y2") return ` ${context.dataset.label}: $${Number(y).toFixed(1)}`;
+                            if (context.dataset.label.startsWith("Defensive sleeve")) return ` ${context.dataset.label}: ${Number(y).toFixed(0)}%`;
+                            return ` ${context.dataset.label}: $${Number(y).toFixed(1)}`;
                         }
                     }
                 }
@@ -316,17 +341,31 @@ function renderStatsBar() {
     const latestIdx = RAW_DATA.dates.length - 1;
     const latestDate = RAW_DATA.dates[latestIdx];
 
+    const sleeve = RAW_DATA.defensive_sleeve || null;
     const statsConfig = [
-        { label: "Consolidated Risk", val: RAW_DATA.composite[latestIdx], color: "#ec4899", suffix: "", weight: "100%" },
-        { label: "Fed Funds (12M Δ)", val: RAW_DATA.components.fed[latestIdx], color: "#8b5cf6", suffix: "", weight: "15% wt" },
-        { label: "MOVE Index", val: RAW_DATA.components.move[latestIdx], color: "#6366f1", suffix: "", weight: "15% wt" },
-        { label: "Trend (vs SMA)", val: RAW_DATA.components.trend[latestIdx], color: "#a1a1aa", suffix: "", weight: "20% wt" },
-        { label: "Yield Inversion", val: RAW_DATA.components.yield[latestIdx], color: "#f59e0b", suffix: "", weight: "15% wt" },
-        { label: "Sahm Rule", val: RAW_DATA.components.sahm[latestIdx], color: "#10b981", suffix: "", weight: "15% wt" },
-        { label: "Oil Price Shock", val: RAW_DATA.components.oil[latestIdx], color: "#06b6d4", suffix: "", weight: "10% wt" },
-        { label: "US Dollar Index", val: RAW_DATA.components.usd[latestIdx], color: "#a855f7", suffix: "", weight: "10% wt" },
+        { label: "Consolidated Risk", val: RAW_DATA.composite[latestIdx], color: "#ec4899", weight: "v1 + PMI" },
+        { label: "Market Stress", val: componentSeries("market_stress")[latestIdx], color: "#f472b6", weight: "50% of base" },
+        { label: "Macro", val: componentSeries("macro")[latestIdx], color: "#fb7185", weight: "50% of base" },
+        { label: "Trend/Vol override", val: componentSeries("override")[latestIdx], color: "#fda4af", weight: "floor" },
+        { label: "Trend group", val: componentSeries("trend_group", "trend")[latestIdx], color: "#a1a1aa", weight: "stress" },
+        { label: "Volatility group", val: componentSeries("volatility_group", "move")[latestIdx], color: "#6366f1", weight: "stress" },
+        { label: "Credit group", val: componentSeries("credit_group", "usd")[latestIdx], color: "#a855f7", weight: "stress" },
+        { label: "Curve re-steepening", val: componentSeries("curve_resteepening", "yield")[latestIdx], color: "#f59e0b", weight: "macro" },
+        { label: "Sahm Rule (lagged)", val: componentSeries("sahm_lagged", "sahm")[latestIdx], color: "#10b981", weight: "macro" },
+        { label: "Fed tightening", val: componentSeries("fed_tightening", "fed")[latestIdx], color: "#8b5cf6", weight: "macro" },
+        { label: "PMI rollover", val: componentSeries("pmi_rollover", "oil")[latestIdx], color: "#06b6d4", weight: "macro" },
         { label: "S&P 500 Price", val: RAW_DATA.raw.spy[latestIdx], color: "#ffffff", suffix: "$", weight: "RHS Index" }
     ];
+    if (sleeve) {
+        const gw = sleeve.gold_weight ? sleeve.gold_weight[latestIdx] : null;
+        statsConfig.push({
+            label: "Sleeve Gold / Cash",
+            val: isNum(gw) ? `${(Number(gw) * 100).toFixed(0)}% / ${((1 - Number(gw)) * 100).toFixed(0)}%` : null,
+            color: "#eab308",
+            weight: `Macro ${sleeve.macro_gate && sleeve.macro_gate[latestIdx] ? "on" : "off"} · Trend ${sleeve.trend_gate && sleeve.trend_gate[latestIdx] ? "on" : "off"}`,
+            text: true
+        });
+    }
 
     const statsBar = document.getElementById("kpi-stats-bar");
     
@@ -339,7 +378,14 @@ function renderStatsBar() {
     `;
 
     cardsHtml += statsConfig.map(c => {
-        const displayVal = c.suffix === "$" ? `$${c.val.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})}` : c.val.toFixed(1);
+        let displayVal = "n/a";
+        if (c.text) {
+            displayVal = c.val !== null ? c.val : "n/a";
+        } else if (isNum(c.val)) {
+            displayVal = c.suffix === "$"
+                ? `$${Number(c.val).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})}`
+                : Number(c.val).toFixed(1);
+        }
         return `
             <div class="kpi-stat-card" style="border-left-color: ${c.color}">
                 <div class="kpi-stat-card__label" title="${c.label}">${c.label}</div>

@@ -585,17 +585,9 @@ function getETFColor(etf, i) {
         // Vibrant Violet/Purple
         return { main: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.12)', border: 'rgba(139, 92, 246, 0.8)' };
     }
-    if (etf.name === 'Ult-Hybrid') {
-        // Vibrant Sky Blue
-        return { main: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.12)', border: 'rgba(14, 165, 233, 0.8)' };
-    }
-    const isAnnual = etf.name.toLowerCase().includes('annual');
-    if (isAnnual) {
-        const siblingName = etf.name.replace(/\s+Annual$/i, '');
-        const siblingIdx = DATA.etfs.findIndex(e => e.name === siblingName);
-        if (siblingIdx !== -1) {
-            return COLORS.etfs[siblingIdx % COLORS.etfs.length];
-        }
+    if (etf.name === 'Grok') {
+        // Signature Electric Sky Blue
+        return { main: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.12)', border: 'rgba(14, 165, 233, 0.85)' };
     }
     return COLORS.etfs[i % COLORS.etfs.length];
 }
@@ -611,7 +603,7 @@ function renderPerformanceChart() {
     // ETFs
     DATA.etfs.forEach((etf, i) => {
         let color = getETFColor(etf, i);
-        const isAnnual = etf.name.toLowerCase().includes('annual');
+
 
         datasets.push({
             label: etf.name,
@@ -619,7 +611,7 @@ function renderPerformanceChart() {
             borderColor: color.main,
             backgroundColor: color.bg,
             borderWidth: 2.5,
-            borderDash: isAnnual ? [2, 4] : [], // Dotted style for Annual ETFs
+            borderDash: [],
             pointRadius: 0,
             pointHitRadius: 8,
             fill: false,
@@ -885,17 +877,17 @@ function renderDrawdownChart() {
 
     DATA.etfs.forEach((etf, i) => {
         let color = getETFColor(etf, i);
-        const isAnnual = etf.name.toLowerCase().includes('annual');
+
 
         datasets.push({
             label: etf.name,
             data: downsampleTimeseries(etf.drawdown.dates, etf.drawdown.values),
             borderColor: color.main,
-            backgroundColor: isAnnual ? 'transparent' : color.bg,
+            backgroundColor: color.bg,
             borderWidth: 1.5,
-            borderDash: isAnnual ? [2, 4] : [], // Dotted style for Annual ETFs
+            borderDash: [],
             pointRadius: 0,
-            fill: !isAnnual,
+            fill: true,
             tension: 0.1,
         });
     });

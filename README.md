@@ -1,6 +1,6 @@
 # ETF Simulator & Macro-Financial Risk Dashboard
 
-An interactive quantitative simulation platform and macroeconomic scoreboard. The project simulates concentrated, monthly-rebalanced ETF portfolios against global benchmarks and integrates a multi-factor **Consolidated Risk Score** to dynamically switch between Growth and Defensive equity regimes.
+An interactive quantitative simulation platform and macroeconomic scoreboard. The project simulates concentrated, monthly-rebalanced ETF portfolios against global benchmarks and integrates a multi-factor **Consolidated Risk Score** (the v1 + PMI two-pillar model) to dynamically switch between a Growth equity regime and a defensive Gold/Cash sleeve.
 
 ---
 
@@ -61,38 +61,47 @@ Open your browser and navigate to:
 ## 🛠️ Work Completed (2026 Upgrades)
 
 ### 1. Regime-Switching "Ultimate" Strategies
-* Replaced the original, single *Ultimate Strategy* with five distinct variants defined in `etf_definitions.yaml`:
-  1. **`Ult-Yield`:** Switches defensive when the 10Y-2Y Treasury curve inverts ($T10Y2Y \le 0$).
-  2. **`Ult-VIX`:** Switches defensive when the VIX index exceeds $20$.
-  3. **`Ult-200SMA`:** Switches defensive when the S&P 500 index price falls below its 200-day Simple Moving Average.
-  4. **`Ult-RiskKPI`:** Switches defensive when the multi-factor Consolidated Risk Score $\ge 50$.
-  5. **`Ult-Hybrid`:** Dynamically scales exposure (100% Growth, 50/50 Balanced, 100% Defensive) based on the Consolidated Risk Score and enforces a 200-day SMA emergency brake (100% Defensive if S&P 500 is in a bear market).
-* Enforced **Risk-On** parameters: Top 5 Momentum + Top 5 Market Cap stocks.
-* Enforced **Risk-Off** (Defensive) parameters: Top 5 Low Volatility + Top 5 High Dividend Yield stocks.
+* Lineup of **8 distinct strategies** defined in `etf_definitions.yaml` (3 monthly Market-Cap sleeves: `MAG 10`, `Mag 10 EAFE`, `Mag 10 EEM`; 4 weekly regime-switching `Ult-*` variants; and **`Grok`**):
+  1. **`Ult-RiskKPI`:** Checks the v1 + PMI Consolidated Risk Score weekly (last US trading day of each week) with 50/40 hysteresis (enter defensive $\ge 50$, exit $< 40$).
+  2. **`Ult-200SMA`:** Checks weekly whether `SPY` closes below its 200-day Simple Moving Average.
+  3. **`Ult-Yield`:** Checks weekly with 50/40 hysteresis on the zero-lookahead post-inversion curve re-steepening score (`curve_resteepening` from `dashboard/risk_kpi.json`).
+  4. **`Ult-VIX`:** Checks weekly with 25/20 VIX hysteresis (enter defensive $> 25$, exit $< 20$).
+  5. **`Grok`:** Fixed-upfront, zero-market-cap-distortion strategy. Monthly S&P 500 equity sleeve (eligible: $\ge 252$d history, $> 200$-SMA, $+6$M return; ranked by `12-1M return / 126d vol`; top 10, max 2/GICS sector, 63d inv-vol, 15% cap) + weekly 16% vol target (no leverage, buffer to T-bills) + 3-tier Risk-KPI scaling (40/55 with 5-pt exit hysteresis) + 2-slot defensive sleeve (50% Bravos Gold/Cash + 50% `IEF` trend/momentum vs T-bills).
+* **Risk-On (Growth) sleeve (all 4 `Ult-*`):** Refreshed monthly — Top 5 Momentum (capped at **max 2 stocks per GICS sector**) + Top 5 Market Cap, weighted by **trailing 63-day inverse volatility** with a **20% single-name cap**.
+* **Risk-Off (Defensive) sleeve (all 4 `Ult-*`):** **Bravos Macro+Trend Gold/Cash mix** (`GLD` / 3M T-bill `DTB3`), refreshed weekly while defensive.
 
 ### 2. Macro-Financial Risk Scoreboard
-* Programmed `generate_risk_kpi.py` to fetch daily leading economic variables from FRED and Yahoo Finance:
-  * **Sahm Rule Real-time recession indicator** (FRED: `SAHMREALTIME`, Weight: 15%)
-  * **MOVE Index bond volatility** (Yahoo: `^MOVE`, Weight: 20%)
-  * **Trend Momentum** (S&P 500 Index `^GSPC` vs. its 200-day SMA, Weight: 20%)
-  * **Yield Curve Inversion** (FRED: `T10Y2Y`, Weight: 15%)
-  * **Fed Funds Rate 12M Change** (FRED: `DFF`, Weight: 20%)
-  * **Oil Price Shock** (FRED: `DCOILWTICO` positive-only increases, Weight: 10%)
-* Created a dedicated dashboard to plot these series with NBER recession bands, dynamic monthly scaling, and an overlay of the actual S&P 500 Index on a secondary right-hand Y-axis.
-* Added a dynamic metadata status bar showing the latest scores for each component as of the last trading day.
+* `generate_risk_kpi.py` computes the **v1 + PMI** Consolidated Risk Score on NYSE trading days, with publication lags applied and no lookahead:
+  * **Composite** = max(0.5 × Market Stress + 0.5 × Macro, mean(Trend, Volatility)). The second term is a fast Trend/Volatility override.
+  * **Market Stress** (fast pillar) = mean(Trend, Volatility, Credit [BAA10Y], Financial Conditions [NFCI]).
+  * **Macro** (slow pillar) = mean(T10Y2Y re-steepening after inversion, Sahm Rule [publication-lagged], Fed tightening, PMI rollover from the Philly Fed, Empire State and CFNAI surveys).
+  * Each input is scored 0–100 by its expanding percentile versus its own past, keeping only the upper half.
+* It also computes the **Bravos Macro+Trend defensive sleeve** and stores it under `defensive_sleeve` in `dashboard/risk_kpi.json` (`gold_weight`, `cash_weight`, `macro_gate`, `trend_gate`, `dtb3_rate`, `gld_price`, plus the native gold-price and DTB3 series the backtest uses):
+  * **Macro gate:** PMI rollover ≥ 50 OR 63-day change in `DGS2` < 0 OR 63-day change in `DFII10` < 0.
+  * **Trend gate:** gold price > its 100-trading-day SMA. Gold is `GLD`, with `GC=F` spliced in before GLD's 2004-11-18 inception.
+  * **Sizing:** 100% Gold if both gates are true; 50% Gold / 50% T-bill cash (`DTB3`) if only the macro gate is true; otherwise 100% T-bill cash.
+* `backtest_engine.py` reads the scores and the sleeve straight from `dashboard/risk_kpi.json` (no extra downloads) and fails loudly if the file or the sleeve section is missing or invalid.
+* The dedicated dashboard plots these series with NBER recession bands, dynamic monthly scaling, and an overlay of the S&P 500 Index on a secondary right-hand Y-axis, plus a status bar with the latest scores and the current sleeve mix.
 
 ---
 
-## 📊 Backtest Performance Summary (2004 – July 2026)
+## 📊 Backtest Performance Summary (2004-01-01 – 2026-12-24)
 
-| Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Primary Driver |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Ult-RiskKPI`** | **8,494.3%** | **21.88%** | -49.0% | 0.81 | Strongest absolute returns by combining macro signals. |
-| **`Ult-200SMA`** | 7,705.2% | 21.36% | -40.2% | 0.82 | Robust price trend protection during rate hikes. |
-| **`Ult-Hybrid`** | 7,542.7% | 21.25% | **-40.2%** | **0.83** | **Top risk-adjuster:** Lowest volatility, high compounding. |
-| **`Ult-Yield`** | 7,151.2% | 20.96% | -51.3% | 0.79 | Dragged down by 2022-24 yield curve false positives. |
-| **`Ult-VIX`** | 5,998.6% | 20.04% | **-38.4%** | 0.81 | Fastest downside reaction; best drawdown control. |
-| *S&P 500 (SPY)* | 910.9% | 10.82% | -55.2% | 0.38 | Passive benchmark buy-and-hold. |
+From `run_backtest.py` output (`dashboard/results.json`). Engine settings: **full 503-stock S&P 500 universe** (589 total tickers loaded across universes/benchmarks), **US equity trading-day calendar** (`SPY` dates, zero weekend rows), **natural weight drift** between rebalances, **earn-before-trade rebalance-day accounting**, **10 bps one-way transaction cost** on actual drifted turnover, **daily FRED `DTB3` risk-free rate** for Sharpe, **forward-fill only** (no `.bfill()` lookahead), and **unadjusted Close** for dividend yield. All 4 `Ult-*` strategies use **sector-capped momentum (max 2/GICS sector)**, **63-day inverse-volatility weighting (20% cap)**, weekly regime checks, and the **Bravos Macro+Trend Gold/Cash** defensive sleeve.
+
+*Caveat:* Using today's S&P 500 constituent list back to 2004 still carries index-inclusion survivorship bias (stocks added after big runs, e.g. `CVNA`, `APP`, `SNDK`, are present before they joined the index), and market-cap ranking uses current shares outstanding × historical price (which can distort post-merger/restructured tickers such as `SKYD`).
+
+| Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Volatility | Primary Driver |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`Ult-RiskKPI`** | **7,609.7%** | **20.82%** | **-31.5%** | **0.98** | **19.4%** | Weekly 50/40 v1 + PMI Risk Score; Bravos Gold/Cash sleeve. #1 CAGR & #1 Sharpe. |
+| **`Ult-200SMA`** | 5,399.3% | 19.05% | -30.0% | 0.91 | 19.2% | Weekly `SPY < 200-SMA` switch; Bravos Gold/Cash sleeve. Shallowest Max DD. |
+| **`Ult-Yield`** | 4,944.1% | 18.61% | -50.0% | 0.81 | 21.9% | Weekly 50/40 post-inversion curve re-steepening; Bravos Gold/Cash sleeve. |
+| **`Mag 10 EEM`** | 3,288.3% | 16.57% | -55.5% | 0.69 | 23.5% | Top 10 Emerging Markets by market cap, equal weighted (monthly). |
+| **`Grok`** | **2,335.3%** | **14.91%** | **-17.8%** | **0.90** | **14.7%** | Risk-adj. momentum (15% cap, inv-vol) + 16% vol target + 3-tier Risk-KPI + Gold/IEF/Cash. Shallowest Max DD & lowest vol in lineup. |
+| **`Ult-VIX`** | 1,855.7% | 13.82% | -54.0% | 0.68 | 19.1% | Weekly 25/20 VIX hysteresis; Bravos Gold/Cash sleeve. |
+| **`MAG 10`** | 1,106.1% | 11.45% | -64.1% | 0.54 | 21.0% | Top 10 S&P 500 by market cap, equal weighted (monthly). |
+| **`Mag 10 EAFE`** | 391.2% | 7.17% | -33.9% | 0.40 | 16.3% | Top 10 Developed ex-US (EAFE) by market cap, equal weighted (monthly). |
+| *S&P 500 (SPY)* | 910.9% | 10.59% | -55.2% | 0.54 | 18.6% | Passive benchmark buy-and-hold. |
 
 ---
 
@@ -117,21 +126,14 @@ To define a new ETF:
        # Write a select_ult_custom helper function and assign new_tickers
        new_tickers = select_ult_custom(prices, shares, date, n)
    ```
-4. If you want custom weights (like the `Ult-Hybrid` scaled allocation), return a dictionary mapping `ticker: weight` directly and assign it to `current_weights`.
+4. For weekly regime-switching strategies with the Bravos Gold/Cash sleeve and inverse-volatility growth weighting, add a trigger branch in `simulate_ult_weekly()` in `backtest_engine.py`.
 5. Run `python run_backtest.py` to regenerate results. Open the simulator dashboard; the new ETF will automatically render in the checkboxes list and metrics table.
 
-### 2. Modifying Risk Weights
-To change the weight configuration of the Consolidated Risk Score:
-1. Open `generate_risk_kpi.py`, locate the **Compute Consolidated Risk Score** section (around line 125).
-2. Adjust the decimal coefficients. Ensure they sum to exactly `1.0`:
-   ```python
-   df["Composite"] = (
-       0.15 * df["I_Sahm"] +
-       0.20 * df["I_MOVE"] + ...
-   )
-   ```
-3. Update the text labels in the static HTML sidebar inside `dashboard/risk_kpi.html` (around line 85) to reflect the new weights on the UI.
-4. Run `python generate_risk_kpi.py` to recompile.
+### 2. Modifying the Risk Model
+The Consolidated Risk Score is no longer a fixed weighted sum. Its pillar definitions live in `build()` in `generate_risk_kpi.py`, and the defensive-sleeve rules live in `build_defensive_sleeve()`. The weekly 50/40 hysteresis and sleeve execution live in `simulate_ult_weekly()` in `backtest_engine.py`.
+1. Change the model code.
+2. Update the descriptions in `dashboard/risk_kpi.html`, `dashboard/definitions.html`, `dashboard/risk_app.js` and this README.
+3. Run `python generate_risk_kpi.py`, then `python run_backtest.py`.
 
 ### 3. API Guidelines
 * **yfinance downloads:** Yahoo Finance is queried directly. Standard tickers like `^MOVE` (MOVE Index), `^GSPC` (S&P 500 Index), and individual company tickers are supported. To avoid MultiIndex header issues when downloading multiple tickers, retrieve columns individually or download single tickers as series.

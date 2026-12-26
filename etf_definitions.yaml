@@ -1,10 +1,9 @@
-# ETF Backtesting Simulator - Hypothetical ETF Definitions
-# Each ETF defines rules for stock selection and weighting.
-# The backtesting engine reads this file to construct and rebalance portfolios.
+# Hypothetical ETF definitions for backtesting
+# Each ETF specifies a universe, selection rule, weighting scheme, and rebalance frequency
 
 etfs:
   - name: "MAG 10"
-    description: "Top 10 largest S&P 500 companies, equal weighted"
+    description: "Top 10 largest S&P 500 companies by market cap, equal weighted"
     universe: "sp500"
     selection_rule: "top_n_by_market_cap"
     n: 10
@@ -12,7 +11,7 @@ etfs:
     rebalance_frequency: "monthly"
 
   - name: "Mag 10 EAFE"
-    description: "Top 10 largest EAFE (EFA) companies, equal weighted"
+    description: "Top 10 largest Developed ex-US (EAFE) companies, equal weighted"
     universe: "efa"
     selection_rule: "top_n_by_market_cap"
     n: 10
@@ -27,72 +26,45 @@ etfs:
     weighting: "equal"
     rebalance_frequency: "monthly"
 
-
-  - name: "MAG 10 Annual"
-    description: "Top 10 largest S&P 500 companies, equal weighted"
-    universe: "sp500"
-    selection_rule: "top_n_by_market_cap"
-    n: 10
-    weighting: "equal"
-    rebalance_frequency: "13_months"
-
-  - name: "Mag 10 EAFE Annual"
-    description: "Top 10 largest EAFE (EFA) companies, equal weighted"
-    universe: "efa"
-    selection_rule: "top_n_by_market_cap"
-    n: 10
-    weighting: "equal"
-    rebalance_frequency: "13_months"
-
-  - name: "Mag 10 EEM Annual"
-    description: "Top 10 largest Emerging Markets (EEM) companies, equal weighted"
-    universe: "eem"
-    selection_rule: "top_n_by_market_cap"
-    n: 10
-    weighting: "equal"
-    rebalance_frequency: "13_months"
-
   - name: "Ult-Yield"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (T10Y2Y <= 0)"
+    description: "Sector-capped Momentum/MC growth (63d inv-vol, 20% cap); weekly 50/40 hysteresis on post-inversion curve re-steepening; defensive = Bravos Macro+Trend Gold/Cash"
     universe: "sp500"
     selection_rule: "ult_yield"
     n: 10
-    weighting: "equal"
+    weighting: "inverse_vol"
     rebalance_frequency: "monthly"
 
   - name: "Ult-VIX"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (VIX > 20)"
+    description: "Sector-capped Momentum/MC growth (63d inv-vol, 20% cap); weekly 25/20 VIX hysteresis (enter > 25, exit < 20); defensive = Bravos Macro+Trend Gold/Cash"
     universe: "sp500"
     selection_rule: "ult_vix"
     n: 10
-    weighting: "equal"
+    weighting: "inverse_vol"
     rebalance_frequency: "monthly"
 
   - name: "Ult-200SMA"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (SPY < 200-day SMA)"
+    description: "Sector-capped Momentum/MC growth (63d inv-vol, 20% cap); weekly SPY < 200-day SMA check; defensive = Bravos Macro+Trend Gold/Cash"
     universe: "sp500"
     selection_rule: "ult_200sma"
     n: 10
-    weighting: "equal"
+    weighting: "inverse_vol"
     rebalance_frequency: "monthly"
 
   - name: "Ult-RiskKPI"
-    description: "Momentum/MC in normal market, Low Vol/High Dividend in risk-off (Consolidated Risk Score >= 50)"
+    description: "Sector-capped Momentum/MC growth (63d inv-vol, 20% cap); weekly 50/40 hysteresis on v1 + PMI Risk Score; defensive = Bravos Macro+Trend Gold/Cash"
     universe: "sp500"
     selection_rule: "ult_riskkpi"
     n: 10
-    weighting: "equal"
+    weighting: "inverse_vol"
     rebalance_frequency: "monthly"
 
-  - name: "Ult-Hybrid"
-    description: "Scaled exposure (Growth/Balanced/Defensive) based on Risk Score + 200SMA emergency brake"
+  - name: "Grok"
+    description: "Risk-adjusted momentum S&P 500 (top 10, >200-SMA & +6M filter, max 2/sector, 63d inv-vol, 15% cap); weekly 16% vol target; 3-tier Risk-KPI scaling (40/55, 5-pt hysteresis); 2-slot Gold/IEF/Cash safe-haven sleeve"
     universe: "sp500"
-    selection_rule: "ult_hybrid"
+    selection_rule: "grok"
     n: 10
-    weighting: "equal"
+    weighting: "inverse_vol"
     rebalance_frequency: "monthly"
-
-
 
 benchmarks:
   - ticker: "SPY"

@@ -218,44 +218,29 @@
                 logic: "Rebalances monthly. Selects the 10 largest companies in the MSCI Emerging Markets index (EM) and weights them equally.",
                 color: "#f59e0b"
             },
-            "MAG 10 Annual": {
-                formula: "Equal Weighted, Top 10 by Market Cap (Annual)",
-                logic: "Rebalances every 13 months (to safely satisfy long-term capital gains tax holding periods). Selects the 10 largest companies in the S&P 500 and weights them equally.",
-                color: "#6366f1"
-            },
-            "Mag 10 EAFE Annual": {
-                formula: "Equal Weighted, Top 10 by Market Cap (EAFE, Annual)",
-                logic: "Rebalances every 13 months. Selects the 10 largest companies in the MSCI EAFE developed markets index and weights them equally.",
-                color: "#06b6d4"
-            },
-            "Mag 10 EEM Annual": {
-                formula: "Equal Weighted, Top 10 by Market Cap (EM, Annual)",
-                logic: "Rebalances every 13 months. Selects the 10 largest companies in the MSCI Emerging Markets index and weights them equally.",
-                color: "#f59e0b"
-            },
             "Ult-Yield": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the FRED 10Y-2Y Treasury Yield Spread. If T10Y2Y <= 0 (inverted curve), selects 5 Low Volatility + 5 High Dividend stocks (Risk-Off). Otherwise, selects 5 Momentum + 5 Market Cap stocks (Risk-On).",
+                formula: "Risk-On (Sector-Capped Momentum + Market Cap, Inv-Vol) vs. Risk-Off (Bravos Gold/Cash Sleeve)",
+                logic: "Growth picks (5 Momentum capped at max 2 per GICS sector + 5 Market Cap, weighted by 63-day inverse volatility with a 20% single-name cap) refresh monthly. Regime is checked weekly on the last US trading day of each week with 50/40 hysteresis on the zero-lookahead post-inversion curve re-steepening score: enters defensive at >= 50 and exits below 40. While defensive, holds the Bravos Macro+Trend Gold/Cash sleeve.",
                 color: "#f59e0b"
             },
             "Ult-VIX": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the VIX Index. If VIX > 20 (high equity volatility), selects the 5 Low Vol + 5 High Dividend defensive portfolio. Otherwise, selects the 5 Momentum + 5 Market Cap growth portfolio.",
+                formula: "Risk-On (Sector-Capped Momentum + Market Cap, Inv-Vol) vs. Risk-Off (Bravos Gold/Cash Sleeve)",
+                logic: "Growth picks (5 Momentum capped at max 2 per GICS sector + 5 Market Cap, weighted by 63-day inverse volatility with a 20% single-name cap) refresh monthly. Regime is checked weekly on the last US trading day of each week with 25/20 VIX hysteresis: enters defensive when VIX > 25 and stays defensive until VIX < 20. While defensive, holds the Bravos Macro+Trend Gold/Cash sleeve.",
                 color: "#ec4899"
             },
             "Ult-200SMA": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the S&P 500 Index closing price relative to its 200-day Simple Moving Average (SMA). If the price is below the SMA (bearish trend), shifts to the 10-stock defensive portfolio. Otherwise, remains in the 10-stock growth portfolio.",
+                formula: "Risk-On (Sector-Capped Momentum + Market Cap, Inv-Vol) vs. Risk-Off (Bravos Gold/Cash Sleeve)",
+                logic: "Growth picks (5 Momentum capped at max 2 per GICS sector + 5 Market Cap, weighted by 63-day inverse volatility with a 20% single-name cap) refresh monthly. Regime is checked weekly on the last US trading day of each week: enters defensive when SPY closes below its 200-day Simple Moving Average and returns to growth when SPY >= 200-day SMA. While defensive, holds the Bravos Macro+Trend Gold/Cash sleeve.",
                 color: "#10b981"
             },
             "Ult-RiskKPI": {
-                formula: "Risk-On (Momentum + Market Cap) vs. Risk-Off (Low Vol + Dividend Yield)",
-                logic: "Rebalances monthly. Monitors the Consolidated Risk Score (weighted index of Sahm, MOVE, SMA, Yield Curve, Fed Rates, WTI Oil). If the Risk Score >= 50, shifts to the 10-stock defensive portfolio. Otherwise, remains in the 10-stock growth portfolio.",
+                formula: "Risk-On (Sector-Capped Momentum + Market Cap, Inv-Vol) vs. Risk-Off (Bravos Gold/Cash Sleeve)",
+                logic: "Risk score: v1 + PMI model. Composite = max(0.5 x Market Stress + 0.5 x Macro, mean(Trend, Volatility)). Market Stress = mean(Trend, Volatility, Credit [BAA10Y], Financial Conditions [NFCI]); Macro = mean(T10Y2Y re-steepening after inversion, Sahm Rule [publication-lagged], Fed tightening, PMI rollover). Regime: checked weekly on the last US trading day of each week with 50/40 hysteresis - enters defensive when score >= 50 and exits below 40. Growth picks (5 Momentum capped at max 2 per GICS sector + 5 Market Cap, weighted by 63-day inverse volatility with a 20% single-name cap) refresh monthly. Defensive sleeve: Bravos Macro+Trend Gold/Cash mix, refreshed weekly while defensive.",
                 color: "#8b5cf6"
             },
-            "Ult-Hybrid": {
-                formula: "Dynamic 3-Regime Allocation + 200-SMA Emergency Brake",
-                logic: "Rebalances monthly. If S&P 500 Index < 200-day SMA, triggers emergency 100% Defensive allocation. Otherwise, dynamically scales allocation based on the Consolidated Risk Score: <40 = 100% Growth, 40-60 = 50% Growth / 50% Defensive, >60 = 100% Defensive.",
+            "Grok": {
+                formula: "Risk-Adjusted Momentum (15% Cap, Inv-Vol) + 16% Vol Target + 3-Tier Risk-KPI + Gold/IEF/Cash Safe Haven",
+                logic: "Zero-market-cap-distortion, zero-lookahead multi-layer strategy. Equity sleeve (refreshed monthly): S&P 500 stocks with >=252d history, price > 200-day SMA, and positive 6M return, ranked by 12-1M return / 126d realized volatility; top 10 with max 2 per GICS sector, weighted by 63d inverse volatility (15% single-name cap). Weekly overlays: (1) 16% annualized volatility target on trailing 21d equity-sleeve vol (no leverage; buffer goes to DTB3 T-bills); (2) 3-tier Risk-KPI regime scaling with 5-point exit hysteresis — Calm (100% risk-on), Caution (50/50, enter >=40, exit <35), Stress (100% defensive, enter >=55, step down <50). Defensive sleeve: 50% Gold slot (Bravos Macro+Trend rule) + 50% Intermediate Treasury slot (IEF if IEF > 100-day SMA and 63d IEF return > 63d DTB3 cash return, else DTB3 cash).",
                 color: "#0ea5e9"
             }
         };

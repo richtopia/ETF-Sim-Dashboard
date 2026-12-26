@@ -3,6 +3,7 @@ Universe definitions for ETF backtesting.
 Provides constituent ticker lists for each investment universe.
 """
 
+import io
 import pandas as pd
 import requests
 import logging
@@ -13,27 +14,48 @@ logger = logging.getLogger(__name__)
 def get_sp500_tickers() -> list[str]:
     """
     Fetch current S&P 500 constituent tickers from Wikipedia.
-    Falls back to a hardcoded list of the largest companies if scraping fails.
+    Fails loudly if the fetch or parse fails instead of silently falling back to a tiny subset.
     """
+    url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
     try:
-        import requests
-        url = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-        html = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'}).text
-        tables = pd.read_html(html)
+        resp = requests.get(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        tables = pd.read_html(io.StringIO(resp.text))
+        if not tables:
+            raise RuntimeError("No HTML tables found on Wikipedia S&P 500 page")
         df = tables[0]
-        tickers = df["Symbol"].tolist()
-        # Clean tickers: replace '.' with '-' for Yahoo Finance compatibility
-        tickers = [t.replace(".", "-") for t in tickers]
-        
-        # Save a global map for names
-        global _SP500_NAMES_CACHE
-        _SP500_NAMES_CACHE = {t.replace(".", "-"): n for t, n in zip(df["Symbol"], df["Security"])}
-        
+        if "Symbol" not in df.columns:
+            raise RuntimeError(f"Expected 'Symbol' column in Wikipedia table, got {list(df.columns)}")
+        tickers = [str(t).strip().replace(".", "-") for t in df["Symbol"].dropna().tolist()]
+        if len(tickers) < 400:
+            raise RuntimeError(f"Expected ~500 S&P 500 tickers, got only {len(tickers)}")
+
+        # Save global maps for names and GICS sectors (zero extra network calls)
+        global _SP500_NAMES_CACHE, _SP500_SECTORS_CACHE
+        if "Security" in df.columns:
+            _SP500_NAMES_CACHE = {
+                str(t).strip().replace(".", "-"): str(n).strip()
+                for t, n in zip(df["Symbol"], df["Security"])
+                if pd.notna(t) and pd.notna(n)
+            }
+        if "GICS Sector" in df.columns:
+            _SP500_SECTORS_CACHE = {
+                str(t).strip().replace(".", "-"): str(sec).strip()
+                for t, sec in zip(df["Symbol"], df["GICS Sector"])
+                if pd.notna(t) and pd.notna(sec)
+            }
+
         logger.info(f"Fetched {len(tickers)} S&P 500 tickers from Wikipedia")
         return tickers
     except Exception as e:
-        logger.warning(f"Failed to scrape S&P 500 from Wikipedia: {e}. Using fallback list.")
-        return _SP500_FALLBACK
+        raise RuntimeError(
+            f"Failed to fetch S&P 500 constituents from Wikipedia ({e}). "
+            "Refusing to silently fall back to the 31-stock subset."
+        ) from e
 
 
 def get_efa_tickers() -> list[str]:
@@ -66,6 +88,14 @@ def get_universe(universe_name: str) -> list[str]:
 
 
 _SP500_NAMES_CACHE = {}
+_SP500_SECTORS_CACHE = {}
+
+
+def get_sp500_sectors() -> dict[str, str]:
+    """Return ticker -> GICS Sector map from the Wikipedia S&P 500 table."""
+    if not _SP500_SECTORS_CACHE:
+        get_sp500_tickers()
+    return dict(_SP500_SECTORS_CACHE)
 
 def get_all_ticker_names() -> dict[str, str]:
     """
