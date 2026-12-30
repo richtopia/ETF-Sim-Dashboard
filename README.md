@@ -105,7 +105,7 @@ The previous 2004–2026 performance table was removed: it was produced before t
 
 ### Use point-in-time data rather than estimates
 
-The free Yahoo/Wikipedia/FRED sources do **not** supply a complete historical universe, delisting recoveries, contemporaneous capitalization, historical sector classifications, or macro vintages. The default lineup deliberately requires `--allow-biased-data` to acknowledge exploratory inputs; a data coverage pass is not a certification of an investable historical strategy. Taxes, realistic foreign market slippage, and gold-futures rolling costs remain unmodeled.
+The free Yahoo/Wikipedia sources do **not** supply a complete historical universe, delisting recoveries, contemporaneous capitalization or historical sector classifications. The latest-value FRED download does not supply the historical vintages (use ALFRED instead). The default lineup deliberately requires `--allow-biased-data` to acknowledge exploratory inputs; a data coverage pass is not a certification of an investable historical strategy. Taxes, realistic foreign market slippage, and gold-futures rolling costs remain unmodeled.
 
 You can supply your own historical data under a directory outside the repository:
 
@@ -119,14 +119,42 @@ You can supply your own historical data under a directory outside the repository
 
 Prices must include at least 400 calendar days of warm-up before the requested window; the actual backtest must also have DTB3, the defensive sleeve and required regime data. Use the same stable ticker identifiers consistently. Foreign symbols use the recognized native market suffixes, and FX pairs use the specified Yahoo-style units; market caps supplied directly in USD are not converted again.
 
-For macro data, prepare ALFRED **initial-release** exports (not a retrospective revised FRED download), named `<series_id>.csv`, with columns `observation_date,available_date,value`. Include BAA10Y, NFCI, T10Y2Y, SAHMREALTIME, DFF, GACDFSA066MSFRBPHI, GACDISA066MSFRBNY, CFNAI, DGS2, DFII10 and DTB3. The generator freezes each observation at first release, ignores later revisions, and makes it usable the day after the actual release date. It fails if insufficient historical inputs remain. This is a conservative first-release strategy variation; it does not model revisions that would have been known in real time. Some series were not published at the beginning of the default window, so actual vintage history may require a later test start or revised model; never substitute later backfills as if known earlier.
+### Import ALFRED first-release macro history
+
+Get your own free [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html) and keep it outside the repository. The importer reads the `FRED_API_KEY` environment variable, not a command-line argument or configuration file. On Bash, the following enters the key without recording it in your command history:
 
 ```bash
-python generate_risk_kpi.py --fred-first-releases /path/to/alfred
-python run_backtest.py --market-data-dir /path/to/historical-data --allow-biased-data --min-coverage 1
+read -rsp "FRED API key: " FRED_API_KEY; echo
+export FRED_API_KEY
+python import_alfred.py
+unset FRED_API_KEY
+```
+
+The default output is `cache/alfred_first_releases/`, excluded from Git. The importer retrieves all 11 required series (BAA10Y, NFCI, T10Y2Y, SAHMREALTIME, DFF, GACDFSA066MSFRBPHI, GACDISA066MSFRBNY, CFNAI, DGS2, DFII10 and DTB3) using the official [FRED observations API, output type 4](https://fred.stlouisfed.org/docs/api/fred/series_observations.html). It requests initial releases from the earliest available real-time period and preserves the row's recorded ALFRED availability date. An API or parsing failure is an error, not permission to substitute revised values; the previous completed snapshot remains unchanged if a download fails.
+
+Each CSV has `observation_date,available_date,value`. A checksum manifest records request bounds, archived and usable date coverage, missing observations and collapsed/late backfills. Late archive additions are never treated as if available on their earlier observation dates. You can verify the import later without a key:
+
+```bash
+python import_alfred.py --check-only
+# Optional: reproduce a historical cutoff, with enough observation warmup
+# python import_alfred.py --observation-start 2000-01-01 --as-of 2024-12-31
+```
+
+Run the risk generator with this corpus. Use an explicit evaluation start if the early archived releases cannot support all signal warmup periods; do not assume that 2004 is valid merely because the observation dates go back that far. A series may have been introduced much later, or ALFRED may lack early release dates. On a missing required signal, the generator reports the missing dates and (if available) suggests a continuous suffix for those signals; the defensive inputs must also pass. The manifest's availability cutoff constrains the evaluation end. Set the output to an ignored cache file to keep the existing dashboard risk scores unchanged until the new run is verified.
+
+```bash
+# Example dates only; use the import's coverage and generator validation.
+python generate_risk_kpi.py --fred-first-releases cache/alfred_first_releases \
+    --eval-start 2019-01-01 --output cache/risk_kpi_alfred.json
+python run_backtest.py --market-data-dir /path/to/historical-data --allow-biased-data --min-coverage 1 \
+    --start 2019-01-02 --risk-kpi-file cache/risk_kpi_alfred.json
 # Or use only the historical capitalization file with the Yahoo price workflow:
 python run_backtest.py --market-caps /path/to/market_caps.csv --allow-biased-data
 ```
+
+ALFRED uses actual release dates where known; some dates represent when the data were first archived rather than their original release. The generator uses the day after recorded availability (conservative for after-close releases) and freezes first values. It does **not** simulate later revisions that were genuinely available to market participants. The first-release path therefore represents a conservative, explicitly defined strategy variant rather than a reconstruction of a real-time revision-aware model. A manually supplied directory with the same CSV files is still supported, but its provenance is not manifest-verified.
+
+Never commit an API key, raw vendor history or generated dashboard datasets. Review data-source licensing before redistribution.
 
 The explicit research flag remains appropriate even with supplied data because the full lineup retains a modeled historical gold/cash sleeve and cannot certify the provenance of external data. For a market-cap-only config with a complete supplied historic universe no research flag is needed. `--risk-kpi-file` accepts a supplied compatible risk JSON as an alternative to generating it.
 
@@ -137,7 +165,7 @@ python -m unittest discover -s tests -v
 node tests/test_dashboard.js
 ```
 
-The deterministic tests verify next-close execution, drift, fees, delisting loss/recovery, foreign units/holidays, cap data as-of, first-release vintage handling, benchmark availability, missing data rejection, all eight strategies and six benchmarks through the CLI, and JavaScript metrics. Synthetic fixtures test the arithmetic rather than claim historical returns.
+The deterministic tests verify next-close execution, drift, fees, delisting loss/recovery, foreign units/holidays, cap data as-of, first-release vintage import/pagination, missing or late vintages, corrupted snapshots, CLI integration, benchmark availability, missing data rejection, all eight strategies and six benchmarks through the CLI, and JavaScript metrics. Synthetic fixtures test the arithmetic rather than claim historical returns.
 
 ---
 

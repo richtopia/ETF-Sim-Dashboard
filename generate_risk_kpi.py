@@ -67,6 +67,9 @@ import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
+import pandas_market_calendars as mcal
+
+from import_alfred import (MANIFEST_NAME, SERIES_IDS, AlfredImportError, iso_date, verify_bundle)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -77,6 +80,7 @@ CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache", "r
 
 DATA_START = "2000-01-01"     # warm-up for expanding percentiles and 18m curve lookback
 EVAL_START = "2004-01-01"
+EVAL_END = None
 MIN_PCT_HISTORY = 756         # ~3 years of trading days
 MIN_MONTHLY_HISTORY = 36      # monthly releases
 DEFENSIVE_THRESHOLD = 50.0
@@ -100,13 +104,22 @@ def load_first_release(path):
     following calendar day, conservatively avoiding after-close releases.
     A late backfill of older observations never replaces a newer observation.
     """
-    frame = pd.read_csv(path, parse_dates=["observation_date", "available_date"])
-    frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
-    frame = frame.dropna(subset=["observation_date", "available_date", "value"])
-    if frame.empty or not np.isfinite(frame["value"]).all():
+    try:
+        frame = pd.read_csv(path, dtype={"observation_date": str, "available_date": str, "value": str},
+                            keep_default_na=False)
+        for column in ("observation_date", "available_date"):
+            frame[column] = pd.to_datetime(frame[column], format="%Y-%m-%d", errors="raise")
+        # Accept explicit missing release values, but reject malformed numeric data.
+        frame = frame.loc[~frame["value"].isin([".", ""])].copy()
+        frame["value"] = pd.to_numeric(frame["value"], errors="raise")
+    except (OSError, KeyError, ValueError, TypeError) as e:
+        raise DataError(f"Invalid initial release CSV: {path}") from e
+    if frame.empty or frame[["observation_date", "available_date"]].isna().any().any() or not np.isfinite(frame["value"]).all():
         raise DataError(f"Missing/invalid initial release data: {path}")
     if (frame["available_date"] < frame["observation_date"]).any():
         raise DataError(f"Observation released before reference date: {path}")
+    if (frame.groupby(["available_date", "observation_date"])["value"].nunique() > 1).any():
+        raise DataError(f"Conflicting values on the same release date: {path}")
     first = frame.sort_values(["available_date", "observation_date"]).drop_duplicates("observation_date")
     # Ignore older observations newly backfilled after more recent releases.
     first = first[first["observation_date"] == first["observation_date"].cummax()]
@@ -253,8 +266,12 @@ def build():
     spx = download_yahoo("^GSPC")
     vix = download_yahoo("^VIX")
     move = download_yahoo("^MOVE")
-    cal = spx.index[spx.index >= pd.Timestamp(DATA_START)]
-    cal = cal[cal <= pd.Timestamp(datetime.now().date())]
+    completed = (pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
+                 - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    last_day = EVAL_END or completed
+    cal = mcal.get_calendar("NYSE").schedule(DATA_START, last_day).index
+    if cal.empty:
+        raise DataError("No NYSE sessions in requested evaluation range")
 
     baa10y = download_fred("BAA10Y")
     nfci = download_fred("NFCI")
@@ -268,7 +285,8 @@ def build():
     df = pd.DataFrame(index=cal)
     df["SPX"] = spx.reindex(cal)
     if df["SPX"].isna().any():
-        raise DataError("S&P 500 calendar contains missing closes")
+        gap = df["SPX"].isna()
+        raise DataError(f"S&P 500 price history is missing {int(gap.sum())} NYSE sessions; first {cal[gap][0].date()}")
     df["VIX"] = align_to_trading_days(vix, cal)
     df["MOVE"] = align_to_trading_days(move, cal)
     df["BAA10Y"] = align_to_trading_days(baa10y, cal)
@@ -335,10 +353,21 @@ def build():
     df.loc[df["Base"].isna() | df["Override"].isna(), "Composite"] = np.nan
 
     out = df.loc[EVAL_START:].copy()
-    bad = out["Composite"].isna()
+    if out.empty:
+        raise DataError("No trading sessions at or after requested evaluation start")
+    # The strategy lineup uses the curve trigger and PMI gold gate separately
+    # from the composite. A valid composite alone cannot substitute for them.
+    required = ["Composite", "M_Curve", "M_PMI"]
+    bad = out[required].isna().any(axis=1)
     if bad.any():
-        raise DataError(f"Composite score unavailable on {int(bad.sum())} days from {EVAL_START} "
-                        f"(first {out.index[bad][0].date()}); refusing to write partial risk_kpi.json")
+        last_missing = out.index[bad][-1]
+        remaining = out.index[out.index > last_missing]
+        suffix = (f" These signals have a continuous suffix starting {remaining[0].date()}; "
+                  "other defensive-sleeve inputs must still pass."
+                  if len(remaining) else " At least one required signal is still unavailable at the requested end.")
+        missing = ", ".join(f"{name}: {int(out[name].isna().sum())}" for name in required if out[name].isna().any())
+        raise DataError(f"Required risk signals unavailable on {int(bad.sum())} days from {EVAL_START} ({missing}) "
+                        f"(first {out.index[bad][0].date()}); refusing to write a partial dataset." + suffix)
     out["Defensive"] = out["Composite"] >= DEFENSIVE_THRESHOLD
     sleeve = build_defensive_sleeve(out)
     return out, sleeve
@@ -421,8 +450,8 @@ def build_defensive_sleeve(df):
     out["trend_gate"] = trend_gate
     out["gold_weight"] = gold_w
     out["cash_weight"] = 1.0 - gold_w
-    out.attrs["gold_native"] = gold
-    out.attrs["dtb3_native"] = dtb3
+    out.attrs["gold_native"] = gold.loc[:cal[-1]]
+    out.attrs["dtb3_native"] = dtb3.loc[:cal[-1]]
     out.attrs["gld_start"] = gld_start
     return out
 
@@ -432,17 +461,41 @@ def series_or_none(s, digits=2):
     return [None if pd.isna(v) else round(float(v), digits) for v in s]
 
 
-def main():
-    global FIRST_RELEASE_DIR
+def main(argv=None):
+    global FIRST_RELEASE_DIR, EVAL_START, EVAL_END
     parser = argparse.ArgumentParser(description="Generate risk score history")
-    parser.add_argument("--fred-first-releases", help="Directory containing actual ALFRED initial-release CSVs, one per FRED series")
-    args = parser.parse_args()
+    parser.add_argument("--fred-first-releases", help="Directory containing actual ALFRED initial-release CSVs (created by import_alfred.py)")
+    parser.add_argument("--eval-start", default="2004-01-01", help="First evaluation session; older data remain for indicator warmup")
+    parser.add_argument("--eval-end", help="Inclusive end date; defaults to the last completed market day or the ALFRED snapshot cutoff, whichever is earlier")
+    parser.add_argument("--output", default=OUTPUT_PATH, help="Risk KPI JSON destination")
+    args = parser.parse_args(argv)
     FIRST_RELEASE_DIR = args.fred_first_releases
+    EVAL_START = args.eval_start
+    output = Path(args.output)
+    manifest = None
     try:
+        completed = (pd.Timestamp.now(tz="America/New_York").normalize().tz_localize(None)
+                     - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+        end_limit = completed
+        if FIRST_RELEASE_DIR:
+            directory = Path(FIRST_RELEASE_DIR)
+            if (directory / MANIFEST_NAME).exists():
+                manifest = verify_bundle(directory)
+                end_limit = min(end_limit, manifest["as_of"])
+            # Manually supplied initial-release files are still supported, but
+            # their origin is not checked by the importer manifest.
+            missing = [sid for sid in SERIES_IDS if not (directory / f"{sid}.csv").is_file()]
+            if missing:
+                raise DataError("Missing first-release CSVs: " + ", ".join(missing))
+        EVAL_END = args.eval_end or end_limit
+        if iso_date(EVAL_START) < iso_date(DATA_START) or iso_date(EVAL_START) > iso_date(EVAL_END):
+            raise DataError("Require data start <= eval start <= eval end")
+        if iso_date(EVAL_END) > iso_date(end_limit):
+            raise DataError(f"Requested eval end exceeds completed market date or ALFRED cutoff {end_limit}")
         df, sleeve = build()
-    except DataError as e:
+    except (DataError, AlfredImportError) as e:
         logger.error(f"DATA ERROR: {e}")
-        sys.exit(1)
+        return 1
 
     dates = df.index.strftime("%Y-%m-%d").tolist()
     output_data = {
@@ -531,20 +584,30 @@ def main():
                 "fed": "fed_tightening",
             },
             "generated_at": datetime.now().isoformat(timespec="seconds"),
+            "evaluation_start": dates[0],
+            "evaluation_end": dates[-1],
             "macro_vintage": "point_in_time" if FIRST_RELEASE_DIR else "latest_revised",
-            "macro_vintage_note": ("Supplied first-release observations, frozen; available the day after the actual initial release date. Later revisions ignored."
+            "macro_vintage_note": ("First archived release observations, frozen; available one calendar day after the recorded availability date. Subsequent revisions ignored; historical archive coverage can be incomplete."
                                    if FIRST_RELEASE_DIR else "Estimated publication lags are not real-time ALFRED vintages."),
+            "macro_source": ("ALFRED imported snapshot (checksums verified)" if manifest else
+                             "user-supplied first-release CSVs (provenance unverified)" if FIRST_RELEASE_DIR else "FRED latest revised"),
+            "alfred_snapshot_as_of": manifest["as_of"] if manifest else None,
+            "alfred_snapshot_fetched_at": manifest["fetched_at_utc"] if manifest else None,
+            "alfred_series_sha256": ({sid: entry["sha256"] for sid, entry in manifest["series"].items()} if manifest else None),
         },
     }
 
-    os.makedirs(DASHBOARD_DIR, exist_ok=True)
-    tmp = OUTPUT_PATH + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(output_data, f, indent=2, allow_nan=False)
-    os.replace(tmp, OUTPUT_PATH)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    tmp = output.with_suffix(output.suffix + ".tmp")
+    try:
+        with tmp.open("w") as f:
+            json.dump(output_data, f, indent=2, allow_nan=False)
+        os.replace(tmp, output)
+    finally:
+        tmp.unlink(missing_ok=True)
 
-    logger.info(f"Successfully generated Risk KPI data at {OUTPUT_PATH}")
-    logger.info(f"File size: {os.path.getsize(OUTPUT_PATH) / 1024:.1f} KB")
+    logger.info(f"Successfully generated Risk KPI data at {output}")
+    logger.info(f"File size: {output.stat().st_size / 1024:.1f} KB")
     last = df.iloc[-1]
     logger.info(f"Latest {df.index[-1].date()}: Composite={last['Composite']:.1f} MarketStress={last['MarketStress']:.1f} "
                 f"Macro={last['Macro']:.1f} Override={last['Override']:.1f} PMI={last['M_PMI']:.1f} "
@@ -552,4 +615,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
