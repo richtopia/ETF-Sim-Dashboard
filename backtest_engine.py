@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pandas_market_calendars as mcal
 import yfinance as yf
 import yaml
 import io
@@ -25,6 +26,9 @@ import requests
 
 from universes import get_universe, get_all_ticker_names, get_sp500_sectors
 from sp500_membership import SP500Membership, restrict_to_members
+from backtest_validation import (CASH, DataQualityError, FX, fx_spec, usd_prices,
+    require_series, market_caps_at, load_market_caps, mark_positions, execute_target, align_prior,
+    DatedMembership, load_price_files, load_delistings)
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +42,10 @@ DEFAULT_TRANSACTION_COST_BPS = 10.0  # 10 bps one-way transaction cost
 # should be combined with the primary for ranking purposes.
 COMPANY_GROUPS = {
     "GOOGL": ["GOOG"],   # Alphabet Class A + Class C
+    "FOXA": ["FOX"],
+    "NWSA": ["NWS"],
+    "UAA": ["UA"],
+    "LEN": ["LEN-B", "LEN.B", "LEN_B"],
 }
 
 
@@ -84,6 +92,7 @@ def fetch_prices_and_dividends(
     end: str,
     use_cache: bool = True,
     return_unadjusted: bool = False,
+    coverage=None,
 ):
     """
     Fetch adjusted close prices (for total returns), unadjusted close prices (for dividend yield),
@@ -94,105 +103,85 @@ def fetch_prices_and_dividends(
       (prices_df, dividends_df) by default, or
       (prices_df, dividends_df, unadj_prices_df) when return_unadjusted=True.
     """
-    key = hashlib.md5(f"v2_uscal_{sorted(tickers)}_{start}_{end}".encode()).hexdigest()
-    prices_cache = CACHE_DIR / f"prices_v2_{key}.csv"
-    unadj_cache = CACHE_DIR / f"unadj_v2_{key}.csv"
-    div_cache = CACHE_DIR / f"dividends_v2_{key}.csv"
+    logger.info("Downloading prices/dividends for %d tickers (%s to %s)", len(tickers), start, end)
+    # Cache each successful raw symbol independently. A retry only downloads
+    # missing symbols, never treats a partial batch as a successful universe.
+    root = CACHE_DIR / "raw_symbols_v4"
+    def symbol_path(t):
+        key = hashlib.sha256(f"{t}|{start}|{end}".encode()).hexdigest()
+        return root / f"{key}.csv"
 
-    if use_cache and prices_cache.exists() and unadj_cache.exists() and div_cache.exists():
-        logger.info("Loading cached US-calendar prices, unadjusted closes, and dividends")
-        prices_df = pd.read_csv(prices_cache, index_col=0, parse_dates=True)
-        unadj_df = pd.read_csv(unadj_cache, index_col=0, parse_dates=True)
-        dividends_df = pd.read_csv(div_cache, index_col=0, parse_dates=True)
-        return (prices_df, dividends_df, unadj_df) if return_unadjusted else (prices_df, dividends_df)
+    series = {}
+    for t in tickers:
+        path = symbol_path(t)
+        if use_cache and path.is_file():
+            try:
+                frame = pd.read_csv(path, index_col=0, parse_dates=True)
+                if not frame["adj"].dropna().empty:
+                    series[t] = frame
+            except (ValueError, OSError, KeyError):
+                logger.warning("Ignoring invalid cached symbol %s", t)
 
-    logger.info(f"Downloading prices and dividends for {len(tickers)} tickers from {start} to {end}...")
-
-    batch_size = 50
-    all_adj = []
-    all_unadj = []
-    all_dividends = []
-
-    for i in range(0, len(tickers), batch_size):
-        batch = tickers[i : i + batch_size]
-        logger.info(f"  Batch {i // batch_size + 1}/{(len(tickers) + batch_size - 1) // batch_size}: {len(batch)} tickers")
+    # Download essential symbols first and limit concurrency to reduce provider throttling.
+    missing = [t for t in sorted(tickers, key=lambda t: (0 if t in {"SPY", "^VIX", "EFA", "EEM", "OEF", "VT", "IAU"} or t.endswith("=X") else 1, t)) if t not in series]
+    batch_size = 25
+    for i in range(0, len(missing), batch_size):
+        batch = missing[i:i+batch_size]
+        logger.info("Downloading batch %d/%d (%d tickers)", i//batch_size+1, (len(missing)+batch_size-1)//batch_size, len(batch))
         try:
-            data = yf.download(
-                batch,
-                start=start,
-                end=end,
-                auto_adjust=False,
-                actions=True,
-                progress=False,
-                threads=True,
-            )
+            data = yf.download(batch, start=start, end=end, auto_adjust=False, actions=True,
+                               progress=False, threads=4)
             if data.empty:
                 continue
-
-            if isinstance(data.columns, pd.MultiIndex):
-                adj = data["Adj Close"] if "Adj Close" in data.columns.levels[0] else data["Close"]
-                unadj = data["Close"]
-                divs = data["Dividends"] if "Dividends" in data.columns.levels[0] else pd.DataFrame(0.0, index=adj.index, columns=adj.columns)
-            else:
-                adj_col = "Adj Close" if "Adj Close" in data.columns else "Close"
-                adj = data[[adj_col]].rename(columns={adj_col: batch[0]})
-                unadj = data[["Close"]].rename(columns={"Close": batch[0]})
-                if "Dividends" in data.columns:
-                    divs = data[["Dividends"]].rename(columns={"Dividends": batch[0]})
-                else:
-                    divs = pd.DataFrame(0.0, index=adj.index, columns=[batch[0]])
-
-            all_adj.append(adj)
-            all_unadj.append(unadj)
-            all_dividends.append(divs)
+            for t in batch:
+                try:
+                    if isinstance(data.columns, pd.MultiIndex):
+                        raw = data.xs(t, level=1, axis=1)
+                    else:
+                        if len(batch) != 1:
+                            raise ValueError("Unexpected single-ticker price layout")
+                        raw = data
+                    # Never substitute unadjusted closes for a missing total-return field.
+                    frame = pd.DataFrame({"adj": raw["Adj Close"], "close": raw["Close"],
+                                          "div": raw.get("Dividends", 0.0)})
+                    frame.index = pd.to_datetime(frame.index).tz_localize(None)
+                    frame = frame.sort_index()
+                    frame = frame.where(np.isfinite(frame))
+                    frame["adj"] = frame["adj"].where(frame["adj"] > 0)
+                    frame["close"] = frame["close"].where(frame["close"] > 0)
+                    if frame["adj"].dropna().empty:
+                        continue
+                    series[t] = frame
+                    if use_cache:
+                        root.mkdir(parents=True, exist_ok=True)
+                        path = symbol_path(t)
+                        tmp = path.with_suffix(".tmp")
+                        frame.to_csv(tmp)
+                        os.replace(tmp, path)
+                except (KeyError, ValueError) as e:
+                    logger.warning("Invalid data for %s: %s", t, e)
         except Exception as e:
-            logger.error(f"  Error downloading batch: {e}")
+            logger.error("Price download batch failed: %s", e)
 
-    if not all_adj:
-        raise RuntimeError("No price data could be downloaded")
+    if coverage is not None:
+        coverage["downloaded_tickers"] = sorted(series)
+        coverage["missing_tickers"] = sorted(set(tickers) - set(series))
+        coverage["download_fraction"] = len(series)/len(tickers)
+    if not series:
+        raise DataQualityError("No price data could be downloaded")
+    prices_df = pd.concat({t: f["adj"] for t, f in series.items()}, axis=1).sort_index()
+    unadj_df = pd.concat({t: f["close"] for t, f in series.items()}, axis=1).sort_index()
+    dividends_df = pd.concat({t: f["div"] for t, f in series.items()}, axis=1).sort_index()
+    # A missing SPY must never silently turn foreign dates into the US calendar.
+    if "SPY" not in prices_df.columns:
+        raise DataQualityError("SPY missing: cannot establish US trading calendar")
+    us_calendar = prices_df["SPY"].dropna().index
+    us_calendar = us_calendar[us_calendar.dayofweek < 5]
+    prices_df = prices_df.reindex(us_calendar)
+    unadj_df = unadj_df.reindex(us_calendar)
 
-    prices_df = pd.concat(all_adj, axis=1).sort_index()
-    prices_df = prices_df.loc[:, ~prices_df.columns.duplicated()]
-    prices_df.index = pd.to_datetime(prices_df.index).tz_localize(None)
-
-    unadj_df = pd.concat(all_unadj, axis=1).sort_index()
-    unadj_df = unadj_df.loc[:, ~unadj_df.columns.duplicated()]
-    unadj_df.index = pd.to_datetime(unadj_df.index).tz_localize(None)
-
-    # Drop columns that are entirely NaN in adjusted prices
-    valid_cols = prices_df.dropna(how="all", axis=1).columns
-    dropped = set(prices_df.columns) - set(valid_cols)
-    if dropped:
-        logger.warning(f"Dropped {len(dropped)} tickers with no price data: {sorted(dropped)[:20]}")
-    prices_df = prices_df[valid_cols]
-    unadj_df = unadj_df.reindex(columns=valid_cols)
-
-    # Align strictly to US equity trading days (SPY dates, weekdays only) so foreign listings
-    # never inject weekend rows or distort row-based lookbacks / rebalance dates.
-    if "SPY" in prices_df.columns:
-        spy_valid = prices_df["SPY"].dropna()
-        us_calendar = spy_valid.index[spy_valid.index.dayofweek < 5]
-    else:
-        us_calendar = prices_df.index[prices_df.index.dayofweek < 5]
-
-    # Forward-fill ONLY across short holidays/gaps (max 5 trading days); never .bfill()
-    prices_df = prices_df.ffill(limit=5).reindex(us_calendar)
-    unadj_df = unadj_df.ffill(limit=5).reindex(us_calendar)
-
-    if all_dividends:
-        dividends_df = pd.concat(all_dividends, axis=1).sort_index()
-        dividends_df = dividends_df.loc[:, ~dividends_df.columns.duplicated()]
-        dividends_df.index = pd.to_datetime(dividends_df.index).tz_localize(None)
-        dividends_df = dividends_df.reindex(index=us_calendar, columns=valid_cols).fillna(0.0)
-    else:
-        dividends_df = pd.DataFrame(0.0, index=us_calendar, columns=valid_cols)
-
-    # Cache
-    CACHE_DIR.mkdir(exist_ok=True)
-    prices_df.to_csv(prices_cache)
-    unadj_df.to_csv(unadj_cache)
-    dividends_df.to_csv(div_cache)
-    logger.info(f"Cached US-calendar prices ({len(prices_df)} days, {len(prices_df.columns)} tickers)")
+    dividends_df = dividends_df.reindex(index=us_calendar, columns=prices_df.columns).fillna(0.0)
+    logger.info("Available US-calendar prices (%d days, %d/%d tickers)", len(prices_df), len(prices_df.columns), len(tickers))
 
     return (prices_df, dividends_df, unadj_df) if return_unadjusted else (prices_df, dividends_df)
 
@@ -203,14 +192,14 @@ def fetch_prices(tickers: list[str], start: str, end: str, use_cache: bool = Tru
     return prices_df
 
 
-def fetch_shares_outstanding(tickers: list[str]) -> dict[str, float]:
+def fetch_shares_outstanding(tickers: list[str], use_cache: bool = True) -> dict[str, float]:
     """
     Fetch current shares outstanding for market cap estimation.
     Returns dict of ticker -> shares outstanding.
     """
     cache_file = CACHE_DIR / "shares_outstanding.json"
     cached = {}
-    if cache_file.exists():
+    if use_cache and cache_file.exists():
         with open(cache_file) as f:
             cached = json.load(f)
 
@@ -242,8 +231,9 @@ def fetch_shares_outstanding(tickers: list[str]) -> dict[str, float]:
 
         # Update cache
         CACHE_DIR.mkdir(exist_ok=True)
-        with open(cache_file, "w") as f:
-            json.dump(cached, f, indent=2)
+        if use_cache:
+            with open(cache_file, "w") as f:
+                json.dump(cached, f, indent=2)
 
     for t in tickers:
         if t in cached:
@@ -281,74 +271,28 @@ def select_top_n_by_market_cap(
 ) -> list[str]:
     """
     Select the top N tickers by approximate market cap on a given date.
-    Market cap = price × shares outstanding (using current shares as proxy).
+    Use dated USD market cap, or an explicitly exploratory current-share proxy on USD unadjusted closes.
 
     Companies with multiple share classes (e.g. Alphabet GOOGL/GOOG) are
     combined into a single entity for ranking. Only the primary ticker is
     included in the result.
     """
-    available_tickers = [t for t in prices.columns if t in shares]
-
-    # Get prices on or just before the target date
-    mask = prices.index <= date
-    if not mask.any():
+    price_slice = prices.loc[:date]
+    if price_slice.empty:
         return []
-
-    latest_prices = prices.loc[mask].iloc[-1]
-
-    # Approximate FX rates to USD mapped by ticker suffix
-    # This prevents local currencies (e.g. KRW, JPY, SAR) from inflating the MC ranking
-    fx_multipliers = {
-        ".KS": 0.00075,
-        ".HK": 0.13,
-        ".NS": 0.012,
-        ".SR": 0.27,
-        ".TW": 0.031,
-        ".T":  0.0066,
-        ".AX": 0.65,
-        ".L":  1.26,
-        ".DE": 1.08,
-        ".PA": 1.08,
-        ".MI": 1.08,
-        ".MC": 1.08,
-        ".SW": 1.11,
-        ".CO": 0.14,
-        ".BK": 0.027,
-        ".JO": 0.053,
-    }
-
-    # Compute individual market caps normalized to USD
-    individual_caps = {}
-    for ticker in available_tickers:
-        price = latest_prices.get(ticker, np.nan)
-        if pd.notna(price) and price > 0:
-            raw_mc = price * shares[ticker]
-            # Extract suffix
-            suffix = ticker[ticker.rfind("."):] if "." in ticker else ""
-            multiplier = fx_multipliers.get(suffix, 1.0)
-            individual_caps[ticker] = raw_mc * multiplier
-
-    # Build set of alternate tickers that should be folded into a primary
-    alt_to_primary = {}
-    for primary, alts in COMPANY_GROUPS.items():
-        for alt in alts:
-            alt_to_primary[alt] = primary
-
-    # Combine market caps for grouped companies
-    market_caps = {}
-    for ticker, cap in individual_caps.items():
-        if ticker in alt_to_primary:
-            # Add this cap to the primary ticker's total
-            primary = alt_to_primary[ticker]
-            market_caps[primary] = market_caps.get(primary, 0) + cap
-        else:
-            market_caps[ticker] = market_caps.get(ticker, 0) + cap
-
-    # Sort and return top N
-    sorted_tickers = sorted(market_caps.keys(), key=lambda t: market_caps[t], reverse=True)
-    top_n = sorted_tickers[:n]
-
-    return top_n
+    close = price_slice.iloc[-1]
+    caps = market_caps_at(shares, close, date)
+    caps = caps.where((close > 0) & (caps > 0) & np.isfinite(caps)).dropna()
+    # Combine share classes, but choose only a currently priced eligible class.
+    groups = {t: p for p, alts in COMPANY_GROUPS.items() for t in alts}
+    ranked = {}
+    representatives = {}
+    for ticker, cap in caps.items():
+        group = groups.get(ticker, ticker)
+        ranked[group] = ranked.get(group, 0.0) + cap
+        if group not in representatives or ticker == group:
+            representatives[group] = ticker
+    return [representatives[g] for g in sorted(ranked, key=ranked.get, reverse=True)[:n]]
 
 
 def select_top_n_by_momentum(
@@ -374,7 +318,7 @@ def select_top_n_by_momentum(
     prices_end = price_slice.iloc[-21]
     prices_start = price_slice.iloc[-252]
 
-    valid_mask = (prices_start > 0) & (prices_end > 0)
+    valid_mask = (prices_start > 0) & (prices_end > 0) & (price_slice.iloc[-1] > 0) & (price_slice.tail(252).notna().sum() >= 252)
     prices_start = prices_start[valid_mask]
     prices_end = prices_end[valid_mask]
 
@@ -392,7 +336,7 @@ def select_top_n_by_momentum(
         if base in seen_comp:
             continue
         sec = sector_map.get(ticker)
-        if sec is not None and sector_counts.get(sec, 0) >= max_per_sector:
+        if sec is None or sector_counts.get(sec, 0) >= max_per_sector:
             continue
         selected.append(ticker)
         seen_comp.add(base)
@@ -418,7 +362,7 @@ def select_top_n_by_low_volatility(
     price_slice = price_slice.tail(252)
     daily_returns = price_slice.pct_change(fill_method=None)
     valid_counts = daily_returns.count()
-    volatility = daily_returns.std().where(valid_counts >= 126)
+    volatility = daily_returns.std().where((valid_counts >= 126) & (price_slice.iloc[-1] > 0))
     volatility = volatility.dropna().sort_values(ascending=True)
     return volatility.index[:n].tolist()
 
@@ -468,6 +412,7 @@ def get_base_company_ticker(ticker: str) -> str:
         "UAA": "UA",
         "LEN.B": "LEN",
         "LEN_B": "LEN",
+        "LEN-B": "LEN",
     }
     return mapping.get(ticker_upper, ticker_upper)
 
@@ -495,8 +440,6 @@ def compute_inverse_vol_weights(
     """
     if not tickers:
         return {}
-    if len(tickers) == 1:
-        return {tickers[0]: 1.0}
 
     px_slice = prices.loc[:date, [t for t in tickers if t in prices.columns]].tail(lookback + 1)
     rets = px_slice.pct_change(fill_method=None)
@@ -515,9 +458,9 @@ def compute_inverse_vol_weights(
     fallback_std = float(np.median(valid_stds)) if valid_stds else 0.015
     inv_vol = {t: 1.0 / max(vols.get(t, fallback_std), vol_floor) for t in tickers}
 
-    # If cap is mathematically infeasible (e.g. fewer than 1/max_weight tickers), return equal weights
+    # If the cap is infeasible, allocate remaining capital to cash
     if len(tickers) * max_weight < 1.0 - 1e-9:
-        return compute_equal_weights(tickers)
+        return {t: max_weight for t in tickers}
 
     weights: dict[str, float] = {}
     remaining = set(tickers)
@@ -567,86 +510,67 @@ def simulate_portfolio(
     unadj_prices: pd.DataFrame = None,
     transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
     membership=None,
+    market_open: pd.DataFrame = None,
+    cash_returns: pd.Series = None,
+    delistings=None,
 ) -> tuple[pd.Series, list[dict]]:
-    """
-    Simulate a portfolio with natural weight drift between rebalances and realistic rebalance-day accounting.
-
-    On every trading day:
-      1. Existing (drifted) positions earn that day's return first (no rebalance-day 0% return bug).
-      2. If it is a rebalance date, target weights are computed from data through the close,
-         one-way turnover is measured against actual pre-trade drifted weights, transaction costs
-         are deducted, and positions are set to target weights (which earn from the next trading day).
-    """
-    daily_returns = prices.pct_change(fill_method=None).fillna(0.0)
+    """Signals at close; execute on the next session close, after earning its return."""
+    daily_returns = prices.pct_change(fill_method=None)
     rebset = set(rebalance_dates)
-
     portfolio_values = pd.Series(index=prices.index, dtype=float)
     holdings_log = []
     current_value = starting_value
-    positions: dict[str, float] = {}  # ticker -> current dollar value (drifts naturally)
-
+    positions = {}
+    pending = None
+    delistings = delistings or {}
     for i, date in enumerate(prices.index):
-        # 1. Earn today's return on existing drifted positions
+        returns = daily_returns.loc[date].to_dict()
+        returns[CASH] = cash_returns.get(date, np.nan) if cash_returns is not None else 0.0
         if positions:
-            new_val = 0.0
-            for ticker, pos_val in list(positions.items()):
-                ret = daily_returns.at[date, ticker] if ticker in daily_returns.columns else 0.0
-                if pd.isna(ret):
-                    ret = 0.0
-                updated = pos_val * (1.0 + ret)
-                positions[ticker] = updated
-                new_val += updated
-            current_value = new_val
-
-        # 2. If rebalance date, rebalance at close with transaction costs on actual drifted turnover
+            positions = mark_positions(positions, returns, date, delistings.get(date))
+            current_value = sum(positions.values())
+        if pending is not None:
+            for t in delistings.get(date, {}):
+                pending[1][CASH] = pending[1].get(CASH, 0) + pending[1].pop(t, 0)
+        if current_value == 0:
+            portfolio_values.iloc[i] = 0
+            continue
+        trade_assets = (set(positions) | set(pending[1])) - {CASH} if pending else set()
+        can_trade = market_open is None or all(market_open.at[date, t] for t in trade_assets)
+        if pending is not None and can_trade:
+            signal_date, target = pending
+            positions, current_value, turnover = execute_target(
+                positions, current_value, target, prices.loc[date], date, transaction_cost_bps)
+            holdings_log.append({"date": date.strftime("%Y-%m-%d"),
+                "signal_date": signal_date.strftime("%Y-%m-%d"), "turnover": round(turnover, 4),
+                "holdings": [{"ticker": t, "weight": round(v/current_value, 4)} for t,v in positions.items()]})
+            pending = None
         if date in rebset:
-            if selection_rule == "top_n_by_market_cap":
-                new_tickers = select_top_n_by_market_cap(restrict_to_members(prices, date, membership), shares, date, n)
-            else:
-                raise ValueError(f"Unknown selection rule for simulate_portfolio: {selection_rule}")
-
-            if not new_tickers:
-                logger.warning(f"No tickers selected on {date}, keeping previous holdings")
-                target_weights = {}
-            elif weighting == "equal":
-                target_weights = compute_equal_weights(new_tickers)
+            if selection_rule != "top_n_by_market_cap":
+                raise ValueError(f"Unknown selection rule: {selection_rule}")
+            source = prices if unadj_prices is None else unadj_prices
+            picks = select_top_n_by_market_cap(restrict_to_members(source.where(prices > 0), date, membership), shares, date, n)
+            if len(picks) < n:
+                raise DataQualityError(f"Only {len(picks)} of {n} market-cap picks available on {date.date()}")
+            if weighting == "equal":
+                target = compute_equal_weights(picks)
             elif weighting == "inverse_vol":
-                target_weights = compute_inverse_vol_weights(prices, new_tickers, date)
+                target = compute_inverse_vol_weights(prices, picks, date)
             else:
                 raise ValueError(f"Unknown weighting: {weighting}")
-
-            if target_weights:
-                if positions and current_value > 0:
-                    drifted_w = {t: v / current_value for t, v in positions.items()}
-                    all_keys = set(target_weights) | set(drifted_w)
-                    turnover = 0.5 * sum(abs(target_weights.get(k, 0.0) - drifted_w.get(k, 0.0)) for k in all_keys)
-                else:
-                    turnover = 0.0
-
-                if transaction_cost_bps > 0 and turnover > 0:
-                    current_value *= (1.0 - turnover * (transaction_cost_bps / 10000.0))
-
-                positions = {t: current_value * w for t, w in target_weights.items() if w > 0}
-                holdings_log.append({
-                    "date": date.strftime("%Y-%m-%d"),
-                    "turnover": round(turnover, 4),
-                    "holdings": [
-                        {"ticker": t, "weight": round(w, 4)}
-                        for t, w in target_weights.items() if w > 0
-                    ],
-                })
-
+            pending = (date, target)
         portfolio_values.iloc[i] = current_value
-
     return portfolio_values, holdings_log
 
 
 def simulate_benchmark(prices: pd.Series, starting_value: float = 10000.0) -> pd.Series:
-    """Simulate buy-and-hold for a benchmark ETF."""
-    daily_returns = prices.pct_change().fillna(0)
-    values = starting_value * (1 + daily_returns).cumprod()
-    values.iloc[0] = starting_value
-    return values
+    """Start at first actual quote; reject interior gaps and terminal missing data."""
+    first = prices.first_valid_index()
+    if first is None:
+        raise DataQualityError("Benchmark has no prices in requested window")
+    prices = prices.loc[first:]
+    require_series(prices, prices.index, str(prices.name or "benchmark"), positive=True)
+    return starting_value * prices / prices.iloc[0]
 
 
 # ---------------------------------------------------------------------------
@@ -675,18 +599,18 @@ def compute_metrics(values: pd.Series, rf_daily: pd.Series = None) -> dict:
     annualized_return = (1 + total_return) ** (1 / max(n_years, 0.01)) - 1
 
     # Daily returns
-    daily_returns = values.pct_change().dropna()
-    volatility = daily_returns.std() * np.sqrt(TRADING_DAYS_PER_YEAR)
+    daily_returns = values.pct_change(fill_method=None).mask((values == 0) & (values.shift(1) == 0), 0).dropna()
+    volatility = daily_returns.std() * np.sqrt(TRADING_DAYS_PER_YEAR) if len(daily_returns) > 1 else 0.0
 
     # Sharpe ratio (time-varying DTB3 daily excess return when available)
     if rf_daily is not None and not rf_daily.empty:
-        rf_aligned = rf_daily.reindex(daily_returns.index).ffill().fillna(0.0)
+        rf_aligned = require_series(rf_daily, daily_returns.index, "DTB3 daily accrual")
         excess = daily_returns - rf_aligned
         ex_std = excess.std()
         sharpe = (excess.mean() / ex_std) * np.sqrt(TRADING_DAYS_PER_YEAR) if ex_std > 0 else 0.0
     else:
-        excess_return = annualized_return - RISK_FREE_RATE
-        sharpe = excess_return / volatility if volatility > 0 else 0.0
+        excess = daily_returns - RISK_FREE_RATE / TRADING_DAYS_PER_YEAR
+        sharpe = excess.mean() / excess.std() * np.sqrt(TRADING_DAYS_PER_YEAR) if len(excess) > 1 and excess.std() > 0 else 0.0
 
     # Max drawdown
     cummax = values.cummax()
@@ -714,24 +638,29 @@ def compute_monthly_returns(values: pd.Series) -> pd.DataFrame:
     Compute monthly returns formatted as year × month table.
     Returns DataFrame with year as index and month (1-12) as columns.
     """
-    monthly = values.resample("ME").last()
-    monthly_returns = monthly.pct_change().dropna() * 100
+    values = values.dropna()
+    if len(values) < 2:
+        return []
+    # First period starts at the actual initial portfolio valuation, not a
+    # fictional previous month; subsequent months use the prior month-end.
+    monthly = values.resample("ME").last().dropna()
+    base = monthly.shift(1)
+    base.iloc[0] = values.iloc[0]
+    changes = ((monthly / base - 1).mask((monthly == 0) & (base == 0), 0)) * 100
+    if len(values[values.index.to_period("M") == values.index[0].to_period("M")]) == 1:
+        changes = changes.iloc[1:]
+    return [{"year": date.year, "month": date.month, "return": round(float(ret), 2)}
+            for date, ret in changes.items()]
 
-    result = []
-    for date, ret in monthly_returns.items():
-        result.append({"year": date.year, "month": date.month, "return": round(ret, 2)})
 
-    return result
-
-
-def load_risk_kpi_scores() -> pd.Series:
+def load_risk_kpi_scores(risk_path=None) -> pd.Series:
     """Load Consolidated Risk Scores from dashboard/risk_kpi.json.
 
     Fails loudly: a missing or invalid file raises instead of returning an empty
     series, which would silently leave Ult-RiskKPI in growth mode.
     Run generate_risk_kpi.py first.
     """
-    path = Path(__file__).parent / "dashboard" / "risk_kpi.json"
+    path = Path(risk_path) if risk_path else Path(__file__).parent / "dashboard" / "risk_kpi.json"
     if not path.exists():
         raise FileNotFoundError(
             f"risk_kpi.json not found at {path}. Run 'python generate_risk_kpi.py' before the backtest; "
@@ -750,9 +679,9 @@ def load_risk_kpi_scores() -> pd.Series:
 
 
 
-def load_curve_resteepening_scores() -> pd.Series:
-    """Load zero-lookahead post-inversion curve re-steepening scores from dashboard/risk_kpi.json."""
-    path = Path(__file__).parent / "dashboard" / "risk_kpi.json"
+def load_curve_resteepening_scores(risk_path=None) -> pd.Series:
+    """Load post-inversion curve re-steepening scores from dashboard/risk_kpi.json."""
+    path = Path(risk_path) if risk_path else Path(__file__).parent / "dashboard" / "risk_kpi.json"
     if not path.exists():
         raise FileNotFoundError(
             f"risk_kpi.json not found at {path}. Run 'python generate_risk_kpi.py' before the backtest."
@@ -769,7 +698,7 @@ def load_curve_resteepening_scores() -> pd.Series:
     return scores.sort_index()
 
 
-def load_defensive_sleeve() -> dict:
+def load_defensive_sleeve(risk_path=None) -> dict:
     """Load the Bravos Macro+Trend Gold/Cash defensive sleeve from dashboard/risk_kpi.json.
 
     Returns dict with:
@@ -778,7 +707,7 @@ def load_defensive_sleeve() -> dict:
       dtb3:        pd.Series of 3M T-bill rate (%) on its native dates
     Fails loudly if the section is missing or invalid.
     """
-    path = Path(__file__).parent / "dashboard" / "risk_kpi.json"
+    path = Path(risk_path) if risk_path else Path(__file__).parent / "dashboard" / "risk_kpi.json"
     if not path.exists():
         raise FileNotFoundError(
             f"risk_kpi.json not found at {path}. Run 'python generate_risk_kpi.py' before the backtest."
@@ -848,6 +777,8 @@ def simulate_ult_weekly(
     starting_value: float = 10000.0,
     transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
     membership=None,
+    unadj_prices: pd.DataFrame = None,
+    delistings=None,
 ) -> tuple[pd.Series, list[dict]]:
     """
     Unified weekly regime-switching simulator for all Ult-* strategies:
@@ -862,17 +793,17 @@ def simulate_ult_weekly(
           * "ult_200sma":  SPY < 200-day SMA (enter < SMA, exit >= SMA)
       - Defensive sleeve: Bravos Macro+Trend Gold/Cash mix, refreshed weekly while defensive.
       - Natural weight drift, earn-before-trade rebalance-day accounting, and transaction costs
-        on actual drifted one-way turnover. Zero lookahead.
+        on actual dollars traded. Signals executed next session close; input vintage limitations apply.
     """
-    daily_returns = prices.pct_change(fill_method=None).fillna(0.0)
+    daily_returns = prices.pct_change(fill_method=None)
     idx = prices.index
 
     tb = sleeve["dtb3"]
-    tb_al = tb.reindex(tb.index.union(idx)).ffill().reindex(idx)
-    cash_ret = ((tb_al.shift(1) / 100.0) / TRADING_DAYS_PER_YEAR).fillna(0.0)
+    tb_al = align_prior(tb, idx)
+    cash_ret = ((tb_al.shift(1) / 100.0) / TRADING_DAYS_PER_YEAR)
     gp = sleeve["gold_price"]
-    gold_px = gp.reindex(gp.index.union(idx)).ffill().reindex(idx)
-    gold_ret = gold_px.pct_change().fillna(0.0)
+    gold_px = gp.reindex(idx)
+    gold_ret = gold_px.pct_change(fill_method=None)
     gold_weight = sleeve["gold_weight"]
 
     # Precompute SPY 200-day SMA if needed
@@ -881,6 +812,8 @@ def simulate_ult_weekly(
         spy_sma200 = spy_prices.rolling(200, min_periods=200).mean()
 
     rebset = set(rebalance_dates)
+    if not rebalance_dates:
+        raise ValueError("No rebalance dates")
     first_reb = min(rebalance_dates)
     weeks = weekly_check_dates(idx)
 
@@ -889,13 +822,14 @@ def simulate_ult_weekly(
     defensive = False
     growth: list[str] = []
     positions: dict[str, float] = {}
-    last_target_w: dict[str, float] = {}
     log: list[dict] = []
+    pending = None
+    delistings = delistings or {}
 
     def sleeve_target(date) -> dict[str, float]:
-        gw = _asof_value(gold_weight, date)
+        gw = gold_weight.get(date, np.nan)
         if np.isnan(gw):
-            gw = 0.0
+            raise DataQualityError(f"Missing gold allocation signal on {date.date()}")
         out = {}
         if gw > 0:
             out["GLD"] = gw
@@ -905,9 +839,9 @@ def simulate_ult_weekly(
 
     def evaluate_trigger(date, currently_defensive: bool) -> bool:
         if trigger == "ult_riskkpi":
-            sc = _asof_value(risk_kpi_scores, date) if risk_kpi_scores is not None else np.nan
+            sc = risk_kpi_scores.get(date, np.nan) if risk_kpi_scores is not None else np.nan
             if np.isnan(sc):
-                return currently_defensive
+                raise DataQualityError(f"Missing {trigger} signal on {date.date()}")
             if not currently_defensive and sc >= 50.0:
                 return True
             if currently_defensive and sc < 40.0:
@@ -915,9 +849,9 @@ def simulate_ult_weekly(
             return currently_defensive
 
         if trigger == "ult_yield":
-            sc = _asof_value(curve_scores, date) if curve_scores is not None else np.nan
+            sc = curve_scores.get(date, np.nan) if curve_scores is not None else np.nan
             if np.isnan(sc):
-                return currently_defensive
+                raise DataQualityError(f"Missing {trigger} signal on {date.date()}")
             if not currently_defensive and sc >= 50.0:
                 return True
             if currently_defensive and sc < 40.0:
@@ -925,9 +859,9 @@ def simulate_ult_weekly(
             return currently_defensive
 
         if trigger == "ult_vix":
-            v = _asof_value(vix_prices, date) if vix_prices is not None else np.nan
+            v = vix_prices.get(date, np.nan) if vix_prices is not None else np.nan
             if np.isnan(v):
-                return currently_defensive
+                raise DataQualityError(f"Missing VIX signal on {date.date()}")
             if not currently_defensive and v > 25.0:
                 return True
             if currently_defensive and v < 20.0:
@@ -936,34 +870,40 @@ def simulate_ult_weekly(
 
         if trigger == "ult_200sma":
             if spy_prices is None or spy_sma200 is None:
-                return currently_defensive
-            px = _asof_value(spy_prices, date)
-            sma = _asof_value(spy_sma200, date)
+                raise DataQualityError("SPY 200-day signal missing")
+            px = spy_prices.get(date, np.nan)
+            sma = spy_sma200.get(date, np.nan)
             if np.isnan(px) or np.isnan(sma):
-                return currently_defensive
+                raise DataQualityError(f"Missing SPY/SMA signal on {date.date()}")
             return px < sma
 
         raise ValueError(f"Unknown Ult-* trigger: {trigger}")
 
     for i, date in enumerate(idx):
-        # 1. Earn today's return on existing drifted positions
+        quotes = prices.loc[date].to_dict()
+        returns = daily_returns.loc[date].to_dict()
+        quotes["GLD"] = gold_px.at[date]
+        returns["GLD"] = gold_ret.at[date]
+        returns[CASH] = cash_ret.at[date]
+
         if positions:
-            new_val = 0.0
-            for asset, pos_val in list(positions.items()):
-                if asset == "GLD":
-                    r = gold_ret.at[date]
-                elif asset == "CASH (T-bills)":
-                    r = cash_ret.at[date]
-                elif asset in daily_returns.columns:
-                    r = daily_returns.at[date, asset]
-                else:
-                    r = 0.0
-                if pd.isna(r):
-                    r = 0.0
-                updated = pos_val * (1.0 + r)
-                positions[asset] = updated
-                new_val += updated
-            value = new_val
+            positions = mark_positions(positions, returns, date, delistings.get(date))
+            value = sum(positions.values())
+        if pending is not None:
+            for t in delistings.get(date, {}):
+                pending[1][CASH] = pending[1].get(CASH, 0) + pending[1].pop(t, 0)
+        if value == 0:
+            values.iloc[i] = 0
+            continue
+        if pending is not None:
+            signal_date, target_w, signal_regime = pending
+            positions, value, turnover = execute_target(
+                positions, value, target_w, quotes, date, transaction_cost_bps)
+            log.append({"date": date.strftime("%Y-%m-%d"),
+                "signal_date": signal_date.strftime("%Y-%m-%d"), "regime": signal_regime,
+                "turnover": round(turnover, 4),
+                "holdings": [{"ticker": k, "weight": round(v/value, 4)} for k,v in positions.items()]})
+            pending = None
 
         # 2. Check monthly growth refresh and weekly regime / sleeve update at close
         is_reb = date in rebset
@@ -974,16 +914,19 @@ def simulate_ult_weekly(
         if is_reb:
             sel_prices = restrict_to_members(prices, date, membership)
             p_mom = select_top_n_by_momentum(
-                sel_prices, date, 5, sector_map=sector_map, max_per_sector=max_per_sector
+                sel_prices, date, 5, sector_map=membership.sectors(date) if hasattr(membership, "sectors") else sector_map, max_per_sector=max_per_sector
             )
-            p_mc = select_top_n_by_market_cap(sel_prices, shares, date, 5)
+            cap_prices = sel_prices if unadj_prices is None else unadj_prices[sel_prices.columns].where(sel_prices > 0)
+            p_mc = select_top_n_by_market_cap(cap_prices, shares, date, 5)
+            if len(p_mc) < 5:
+                raise DataQualityError(f"Insufficient market-cap picks on {date.date()}")
             g = _dedupe_companies(p_mom + p_mc, n)
             if g:
                 growth = g
             if not defensive:
                 do_trade = True
 
-        if is_weekly:
+        if is_weekly or date == first_reb:
             new_def = evaluate_trigger(date, defensive)
             if new_def != defensive:
                 defensive = new_def
@@ -993,6 +936,7 @@ def simulate_ult_weekly(
                 do_trade = True  # weekly defensive-sleeve re-evaluation
 
         if do_trade:
+            growth = [t for t in growth if t not in {t for d, events in delistings.items() if d <= date for t in events}]
             if not defensive:
                 if growth:
                     if weighting == "inverse_vol":
@@ -1005,29 +949,9 @@ def simulate_ult_weekly(
                 target_w = sleeve_target(date)
 
             if target_w:
-                if positions and value > 0:
-                    drifted_w = {k: v / value for k, v in positions.items()}
-                    all_keys = set(target_w) | set(drifted_w)
-                    turnover = 0.5 * sum(abs(target_w.get(k, 0.0) - drifted_w.get(k, 0.0)) for k in all_keys)
-                else:
-                    turnover = 0.0
-
-                if transaction_cost_bps > 0 and turnover > 0:
-                    value *= (1.0 - turnover * (transaction_cost_bps / 10000.0))
-
-                positions = {k: value * w for k, w in target_w.items() if w > 0}
-
-                if regime_changed or (not defensive and is_reb) or target_w != last_target_w:
-                    log.append({
-                        "date": date.strftime("%Y-%m-%d"),
-                        "regime": "defensive" if defensive else "growth",
-                        "turnover": round(turnover, 4),
-                        "holdings": [
-                            {"ticker": k, "weight": round(w, 4)}
-                            for k, w in target_w.items() if w > 0
-                        ],
-                    })
-                    last_target_w = dict(target_w)
+                if sum(target_w.values()) < 1 - 1e-10:
+                    target_w[CASH] = target_w.get(CASH, 0) + 1 - sum(target_w.values())
+                pending = (date, target_w, "defensive" if defensive else "growth")
 
         values.iloc[i] = value
 
@@ -1039,17 +963,18 @@ def fetch_single_ticker_series(
     start_date: str,
     end_date: str,
     target_index: pd.DatetimeIndex,
+    use_cache: bool = True,
 ) -> pd.Series:
     """
     Download and cache a single ticker's Adjusted Close series from Yahoo Finance,
-    aligned strictly to `target_index` with forward-fill only (zero lookahead / no .bfill()).
+    aligned strictly to `target_index` without filling missing quotes.
     """
     CACHE_DIR.mkdir(exist_ok=True)
     safe_t = ticker.replace("^", "").replace("/", "_")
     cache_path = CACHE_DIR / f"ticker_{safe_t}_{start_date}_{end_date}.csv"
 
     s = None
-    if cache_path.exists():
+    if use_cache and cache_path.exists():
         try:
             df = pd.read_csv(cache_path, index_col=0, parse_dates=True)
             if not df.empty:
@@ -1071,14 +996,15 @@ def fetch_single_ticker_series(
         if s.index.tz is not None:
             s.index = s.index.tz_localize(None)
         s.name = ticker
-        s.to_frame().to_csv(cache_path)
+        if use_cache:
+            s.to_frame().to_csv(cache_path)
 
     s.index = pd.to_datetime(s.index)
     if s.index.tz is not None:
         s.index = s.index.tz_localize(None)
     s = s.sort_index()
-    # Forward-fill only onto target_index (strictly zero lookahead)
-    aligned = s.reindex(s.index.union(target_index)).ffill().reindex(target_index)
+    # Retain missing quotes so the validator can detect them.
+    aligned = s.reindex(target_index)
     return aligned
 
 
@@ -1138,7 +1064,7 @@ def select_grok_equity_sleeve(
         if base in seen_comp:
             continue
         sec = sector_map.get(ticker) if sector_map else None
-        if max_per_sector and sec is not None and sector_counts.get(sec, 0) >= max_per_sector:
+        if max_per_sector and (sec is None or sector_counts.get(sec, 0) >= max_per_sector):
             continue
         selected.append(ticker)
         seen_comp.add(base)
@@ -1182,9 +1108,10 @@ def simulate_grok(
     vol_target: float = 0.16,
     starting_value: float = 10000.0,
     transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
+    delistings=None,
 ) -> tuple[pd.Series, list[dict]]:
     """
-    Grok strategy simulator (fixed upfront rules, zero lookahead, zero market-cap distortion):
+    Grok strategy simulator (fixed upfront rules, no market-cap ranking; input vintage limitations apply):
       1. Monthly equity sleeve: S&P 500 stocks with >=252d history, price > 200-SMA, positive 6M return;
          ranked by return_12_1m / vol_126d; top 10 with max 2/GICS sector; 63d inverse-vol with 15% cap.
       2. Weekly 16% annualized volatility target on trailing 21d equity-sleeve realized vol (no leverage;
@@ -1197,24 +1124,26 @@ def simulate_grok(
            - 50% Gold slot: Bravos Macro+Trend rule (gold_weight in {1.0, 0.5, 0.0}, rest Cash)
            - 50% Intermediate Treasury slot (IEF): IEF if IEF > SMA100(IEF) and 63d IEF return > 63d Cash return, else Cash.
     """
-    daily_returns = prices.pct_change(fill_method=None).fillna(0.0)
+    daily_returns = prices.pct_change(fill_method=None)
     idx = prices.index
 
     tb = sleeve["dtb3"]
-    tb_al = tb.reindex(tb.index.union(idx)).ffill().reindex(idx)
-    cash_ret = ((tb_al.shift(1) / 100.0) / TRADING_DAYS_PER_YEAR).fillna(0.0)
+    tb_al = align_prior(tb, idx)
+    cash_ret = ((tb_al.shift(1) / 100.0) / TRADING_DAYS_PER_YEAR)
     cash_index = (1.0 + cash_ret).cumprod()
 
     gp = sleeve["gold_price"]
-    gold_px = gp.reindex(gp.index.union(idx)).ffill().reindex(idx)
-    gold_ret = gold_px.pct_change().fillna(0.0)
+    gold_px = gp.reindex(idx)
+    gold_ret = gold_px.pct_change(fill_method=None)
     gold_weight = sleeve["gold_weight"]
 
-    ief_px = ief_prices.reindex(idx).ffill()
-    ief_ret = ief_px.pct_change().fillna(0.0)
+    ief_px = ief_prices.reindex(idx)
+    ief_ret = ief_px.pct_change(fill_method=None)
     ief_sma100 = ief_px.rolling(100, min_periods=100).mean()
 
     rebset = set(rebalance_dates)
+    if not rebalance_dates:
+        raise ValueError("No rebalance dates")
     first_reb = min(rebalance_dates)
     weeks = weekly_check_dates(idx)
 
@@ -1224,10 +1153,12 @@ def simulate_grok(
     eq_weights: dict[str, float] = {}  # target weights within the equity sleeve (sum <= 1.0)
     positions: dict[str, float] = {}
     log: list[dict] = []
+    pending = None
+    delistings = delistings or {}
 
     def step_regime(cur: str, sc: float) -> str:
         if np.isnan(sc):
-            return cur
+            raise DataQualityError("Missing Grok regime score")
         if cur == "calm":
             if sc >= 55.0:
                 return "stress"
@@ -1256,7 +1187,7 @@ def simulate_grok(
         cols = [t for t in eq_weights if t in daily_returns.columns]
         if not cols:
             return 1.0
-        ret_win = daily_returns.loc[:date, cols].tail(21)
+        ret_win = daily_returns.loc[:date, cols].tail(21).dropna()
         if len(ret_win) < 10:
             return 1.0
         w_vec = np.array([eq_weights[t] / w_sum for t in cols], dtype=float)
@@ -1290,9 +1221,9 @@ def simulate_grok(
         # 2. Defensive 2-slot Safe-Haven sleeve (50% Gold slot + 50% IEF slot)
         if def_frac > 0:
             # Slot A (50%): Bravos Macro+Trend Gold/Cash
-            gw = _asof_value(gold_weight, date)
+            gw = gold_weight.get(date, np.nan)
             if np.isnan(gw):
-                gw = 0.0
+                raise DataQualityError(f"Missing gold allocation signal on {date.date()}")
             gold_alloc = def_frac * 0.50 * gw
             if gold_alloc > 0:
                 target["GLD"] = target.get("GLD", 0.0) + gold_alloc
@@ -1327,26 +1258,31 @@ def simulate_grok(
         return target
 
     for i, date in enumerate(idx):
-        # 1. Earn today's return on existing drifted positions
+        quotes = prices.loc[date].to_dict()
+        returns = daily_returns.loc[date].to_dict()
+        quotes["GLD"] = gold_px.at[date]
+        returns["GLD"] = gold_ret.at[date]
+        returns[CASH] = cash_ret.at[date]
+        quotes["IEF"] = ief_px.at[date]
+        returns["IEF"] = ief_ret.at[date]
         if positions:
-            new_val = 0.0
-            for asset, pos_val in list(positions.items()):
-                if asset == "GLD":
-                    r = gold_ret.at[date]
-                elif asset == "IEF":
-                    r = ief_ret.at[date]
-                elif asset == "CASH (T-bills)":
-                    r = cash_ret.at[date]
-                elif asset in daily_returns.columns:
-                    r = daily_returns.at[date, asset]
-                else:
-                    r = 0.0
-                if pd.isna(r):
-                    r = 0.0
-                updated = pos_val * (1.0 + r)
-                positions[asset] = updated
-                new_val += updated
-            value = new_val
+            positions = mark_positions(positions, returns, date, delistings.get(date))
+            value = sum(positions.values())
+        if pending is not None:
+            for t in delistings.get(date, {}):
+                pending[1][CASH] = pending[1].get(CASH, 0) + pending[1].pop(t, 0)
+        if value == 0:
+            values.iloc[i] = 0
+            continue
+        if pending is not None:
+            signal_date, target_w, signal_regime = pending
+            positions, value, turnover = execute_target(
+                positions, value, target_w, quotes, date, transaction_cost_bps)
+            log.append({"date": date.strftime("%Y-%m-%d"),
+                "signal_date": signal_date.strftime("%Y-%m-%d"), "regime": signal_regime,
+                "turnover": round(turnover, 4),
+                "holdings": [{"ticker": k, "weight": round(v/value, 4)} for k,v in positions.items()]})
+            pending = None
 
         # 2. Check monthly equity refresh and weekly vol-target / regime / defensive-sleeve update
         is_reb = date in rebset
@@ -1356,13 +1292,13 @@ def simulate_grok(
 
         if is_reb:
             picks = select_grok_equity_sleeve(
-                restrict_to_members(prices, date, membership), date, n=n, sector_map=sector_map, max_per_sector=max_per_sector
+                restrict_to_members(prices, date, membership), date, n=n, sector_map=membership.sectors(date) if hasattr(membership, "sectors") else sector_map, max_per_sector=max_per_sector
             )
             eq_weights = compute_grok_equity_weights(prices, picks, date, lookback=63, max_weight=0.15)
             do_trade = True
 
-        if is_weekly:
-            sc = _asof_value(risk_kpi_scores, date)
+        if is_weekly or date == first_reb:
+            sc = risk_kpi_scores.get(date, np.nan)
             new_regime = step_regime(regime, sc)
             if new_regime != regime:
                 regime = new_regime
@@ -1370,30 +1306,13 @@ def simulate_grok(
             do_trade = True
 
         if do_trade and date >= first_reb:
+            for t in {t for d, events in delistings.items() if d <= date for t in events}:
+                eq_weights.pop(t, None)
             target_w = build_target_weights(date, regime)
             if target_w:
-                if positions and value > 0:
-                    drifted_w = {k: v / value for k, v in positions.items()}
-                    all_keys = set(target_w) | set(drifted_w)
-                    turnover = 0.5 * sum(abs(target_w.get(k, 0.0) - drifted_w.get(k, 0.0)) for k in all_keys)
-                else:
-                    turnover = 0.0
-
-                if transaction_cost_bps > 0 and turnover > 0:
-                    value *= (1.0 - turnover * (transaction_cost_bps / 10000.0))
-
-                positions = {k: value * w for k, w in target_w.items() if w > 0}
-
-                if is_reb or regime_changed or turnover >= 0.01 or not log:
-                    log.append({
-                        "date": date.strftime("%Y-%m-%d"),
-                        "regime": regime,
-                        "turnover": round(turnover, 4),
-                        "holdings": [
-                            {"ticker": k, "weight": round(w, 4)}
-                            for k, w in sorted(target_w.items(), key=lambda kv: -kv[1]) if w > 0
-                        ],
-                    })
+                if sum(target_w.values()) < 1 - 1e-10:
+                    target_w[CASH] = target_w.get(CASH, 0) + 1 - sum(target_w.values())
+                pending = (date, target_w, regime)
 
         values.iloc[i] = value
 
@@ -1404,7 +1323,10 @@ def simulate_grok(
 # Main backtest runner
 # ---------------------------------------------------------------------------
 
-def run_backtest(config_path: str, start_date: str, end_date: str, transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS) -> dict:
+def run_backtest(config_path: str, start_date: str, end_date: str,
+                 transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
+                 *, use_cache=True, min_coverage=0.95, allow_biased_data=False,
+                 market_caps_path=None, risk_kpi_path=None, market_data_dir=None, coverage=None) -> dict:
     """
     Run the full backtest pipeline.
 
@@ -1416,12 +1338,53 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
     Returns:
         dict with all results for the dashboard
     """
+    if not 0 < min_coverage <= 1:
+        raise ValueError("min_coverage must be in (0, 1]")
+    if not np.isfinite(transaction_cost_bps) or not 0 <= transaction_cost_bps < 10000:
+        raise ValueError("Invalid transaction cost")
+    # Date range is inclusive; do not fetch today's possibly incomplete close.
+    end_date = min(pd.Timestamp(end_date), pd.Timestamp.now(tz="America/New_York").tz_localize(None).normalize() - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    if pd.Timestamp(start_date) > pd.Timestamp(end_date):
+        raise ValueError("Start must precede the last completed session")
+    coverage = {} if coverage is None else coverage
+    coverage.update(status="running", minimum_coverage=min_coverage, warnings=[], rebalances={})
     # Load config
     with open(config_path) as f:
         config = yaml.safe_load(f)
 
     etf_configs = config["etfs"]
     benchmark_configs = config["benchmarks"]
+    rules = {c["selection_rule"] for c in etf_configs}
+    needs_caps = bool(rules - {"grok"})
+    needs_risk = any(r.startswith("ult_") or r == "grok" for r in rules)
+    warnings = coverage["warnings"]
+    provider_memberships = {}
+    if market_data_dir:
+        membership_path = Path(market_data_dir) / "membership.csv"
+        if membership_path.is_file():
+            frame = pd.read_csv(membership_path, parse_dates=["date"])
+            provider_memberships = {u: DatedMembership(g) for u,g in frame.groupby("universe")}
+        cap_file = Path(market_data_dir) / "market_caps.csv"
+        if market_caps_path is None and cap_file.is_file():
+            market_caps_path = cap_file
+    if needs_caps and not market_caps_path:
+        warnings.append("Market-cap ranks use current shares outstanding (lookahead/survivorship proxy), not historical capitalization.")
+    if any(c["universe"] in {"efa", "eem"} and c["universe"] not in provider_memberships for c in etf_configs):
+        warnings.append("EAFE/EEM universes are present-day curated holdings, not historical constituents; some ADR and share-class caps may be incomplete.")
+    if needs_risk:
+        rp = Path(risk_kpi_path) if risk_kpi_path else Path(__file__).parent / "dashboard" / "risk_kpi.json"
+        with open(rp) as f:
+            risk_meta = json.load(f).get("meta", {})
+        if risk_meta.get("macro_vintage") != "point_in_time":
+            warnings.append("Macro scores use revised FRED history and estimated release lags, not point-in-time vintages.")
+        if any(c["universe"] not in provider_memberships for c in etf_configs if c["selection_rule"].startswith("ult_") or c["selection_rule"] == "grok"):
+            warnings.append("Growth sector labels are current classifications, not historical sectors.")
+        warnings.append("Historical gold futures splice and cash rates are investability proxies.")
+    if any(c["universe"] == "sp500" and "sp500" not in provider_memberships for c in etf_configs):
+        warnings.append("Bundled historical S&P membership omits many unavailable delisted securities; consult coverage.")
+    if warnings and not allow_biased_data:
+        raise DataQualityError("Biased research inputs: " + " ".join(warnings) + " Explicitly pass --allow-biased-data to explore, not validate, these strategies.")
+
 
     results = {
         "meta": {
@@ -1442,7 +1405,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
     for etf_cfg in etf_configs:
         universe_name = etf_cfg["universe"]
         if universe_name not in all_universe_tickers:
-            tickers = get_universe(universe_name)
+            tickers = provider_memberships[universe_name].tickers if universe_name in provider_memberships else get_universe(universe_name)
             all_universe_tickers[universe_name] = tickers
             logger.info(f"Universe '{universe_name}': {len(tickers)} tickers")
 
@@ -1450,7 +1413,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
     # tickers that were index members on that date. Former members with usable Yahoo
     # price history are added to the S&P 500 universe (eligible only while members).
     membership = None
-    if "sp500" in all_universe_tickers:
+    if "sp500" in all_universe_tickers and "sp500" not in provider_memberships:
         membership = SP500Membership(all_universe_tickers["sp500"])
         extra = [t for t in membership.former if t not in all_universe_tickers["sp500"]]
         all_universe_tickers["sp500"] = list(all_universe_tickers["sp500"]) + extra
@@ -1462,6 +1425,14 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
             "Yahoo Finance still provides their price history"
         )
 
+    memberships = dict(provider_memberships)
+    if membership is not None:
+        memberships["sp500"] = membership
+    coverage["source"] = "supplied local historical files" if market_data_dir else "Yahoo Finance"
+    coverage["membership_sources"] = {u: "supplied point-in-time snapshots" if u in provider_memberships
+        else "bundled incomplete historical membership" if u == "sp500" else "static modern holdings"
+        for u in all_universe_tickers}
+
     results["ticker_names"] = get_all_ticker_names()
     if membership is not None:
         for t, nm in membership.former_names.items():
@@ -1472,50 +1443,172 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
 
     benchmark_tickers = [b["ticker"] for b in benchmark_configs]
 
-    # Fetch all price data (including ^VIX)
-    all_tickers = list(set(
-        sum(all_universe_tickers.values(), []) + benchmark_tickers + ["^VIX"]
-    ))
+    # Structural upper bound: if even every configured symbol had prices,
+    # could the requested historical membership coverage possibly pass?
+    # Avoid a huge doomed network download and report what data is needed.
+    fetch_start = (pd.Timestamp(start_date) - timedelta(days=400)).strftime("%Y-%m-%d")
+    expected = mcal.get_calendar("NYSE").schedule(start_date=fetch_start, end_date=end_date).index
+    expected = pd.DatetimeIndex(expected).tz_localize(None)
+    actual = expected[(expected >= pd.Timestamp(start_date)) & (expected <= pd.Timestamp(end_date))]
+    if len(actual) < 2:
+        raise DataQualityError("Fewer than two completed trading sessions in window")
+    coverage["structural_coverage"] = {}
+    for cfg in etf_configs:
+        uni = cfg["universe"]
+        member = memberships.get(uni)
+        scope = all_universe_tickers[uni]
+        dates = sorted(set([actual[0]] + [d for d in get_rebalance_dates(expected, cfg.get("rebalance_frequency", "monthly")) if d in actual]))
+        structural = []
+        for date in dates:
+            denom = len(member.members_as_traded(date)) if member is not None else len(scope)
+            count = len(member.eligible(date, scope)) if member is not None else len(scope)
+            structural.append({"date":date.strftime("%Y-%m-%d"), "members":denom,
+                               "configured":count,"maximum_possible_coverage":count/denom})
+        coverage["structural_coverage"][cfg["name"]] = structural
+    for name, rows in coverage["structural_coverage"].items():
+        for row in rows:
+            if row["maximum_possible_coverage"] < min_coverage:
+                raise DataQualityError(f"{name} on {row['date']}: at most {row['configured']}/{row['members']} historical members ({row['maximum_possible_coverage']:.1%}) exist in configured universe; minimum is {min_coverage:.1%}. Supply historical constituents/prices or explicitly lower the research coverage threshold.")
+
+    # SPY is required even for configurations that omit that benchmark.
+    equity_tickers = sorted(set(sum(all_universe_tickers.values(), [])))
+    fx_tickers = sorted({fx_spec(t)[0] for t in equity_tickers if fx_spec(t)})
+    signals = ["SPY"] + (["^VIX"] if "ult_vix" in rules else []) + (["IEF"] if "grok" in rules and market_data_dir else [])
+    all_tickers = sorted(set(equity_tickers + benchmark_tickers + signals + fx_tickers))
+    coverage["requested_tickers"] = all_tickers
     logger.info(f"Total unique tickers to download: {len(all_tickers)}")
 
-    # Extend start date by 400 days to have data for trailing indicators (Momentum, Low Vol, etc.)
-    fetch_start = (pd.Timestamp(start_date) - timedelta(days=400)).strftime("%Y-%m-%d")
-    prices, dividends, unadj_prices = fetch_prices_and_dividends(all_tickers, fetch_start, end_date, return_unadjusted=True)
-    logger.info(f"Price data: {len(prices)} trading days, {len(prices.columns)} tickers")
+    fetch_end = (pd.Timestamp(end_date) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    if market_data_dir:
+        prices, dividends, unadj_prices = load_price_files(market_data_dir, expected)
+    else:
+        prices, dividends, unadj_prices = fetch_prices_and_dividends(
+            all_tickers, fetch_start, fetch_end, use_cache=use_cache, return_unadjusted=True, coverage=coverage)
+    coverage["downloaded_tickers"] = sorted(set(all_tickers) & set(prices.dropna(how="all", axis=1).columns))
+    coverage["missing_tickers"] = sorted(set(all_tickers) - set(coverage["downloaded_tickers"]))
+    coverage["download_fraction"] = len(coverage["downloaded_tickers"]) / len(all_tickers)
+    # An independent exchange calendar detects missing SPY rows/lost trading days.
+    require_series(prices.get("SPY"), expected, "SPY calendar", positive=True)
+    prices = prices.reindex(expected)
+    unadj_prices = unadj_prices.reindex(expected)
+    dividends = dividends.reindex(expected)
+    # All required benchmark series must exist and cover their known trading history.
+    inception = {"SPY":"1993-01-29", "EFA":"2001-08-27", "EEM":"2003-04-14",
+                 "VT":"2008-06-24", "OEF":"2000-10-27", "IAU":"2005-01-21"}
+    benchmark_start = {}
+    for t in benchmark_tickers:
+        sessions = actual[actual >= pd.Timestamp(inception.get(t, start_date))]
+        if len(sessions) == 0:
+            coverage.setdefault("benchmark_unavailable", {})[t] = "Before fund inception"
+            continue
+        require_series(prices.get(t), sessions, f"Benchmark {t}", positive=True)
+        benchmark_start[t] = sessions[0]
+    vix_prices = prices.get("^VIX")
+    spy_prices = prices["SPY"]
+    if "ult_vix" in rules:
+        require_series(vix_prices, actual, "VIX", positive=True)
+    if "ult_200sma" in rules:
+        require_series(spy_prices.rolling(200).mean(), actual, "SPY SMA200", positive=True)
+    for fx in fx_tickers:
+        require_series(prices.get(fx), actual, fx, positive=True)
+    prices, unadj_prices, market_open = usd_prices(prices, unadj_prices, equity_tickers, return_open=True)
+    delistings = load_delistings(market_data_dir, prices) if market_data_dir else {}
+    coverage["delisting_events"] = sum(len(e) for e in delistings.values())
+    for date, events in delistings.items():
+        for t in events:
+            unadj_prices.loc[date:, t] = np.nan
 
-    # Fetch shares outstanding for market cap ranking
-    universe_tickers_flat = list(set(sum(all_universe_tickers.values(), [])))
-    available_tickers = [t for t in universe_tickers_flat if t in prices.columns]
-    shares = fetch_shares_outstanding(available_tickers)
-    if membership is not None:
-        # Former members: shares outstanding recorded when their price history was validated.
-        for t, sh in membership.former_shares.items():
-            shares.setdefault(t, sh)
+    # Preliminary coverage: denominator is the full historical index membership,
+    # not just the survivor subset or successfully downloaded series.
+    for cfg in etf_configs:
+        uni = cfg["universe"]
+        scope = all_universe_tickers[uni]
+        dates = [d for d in get_rebalance_dates(expected, cfg.get("rebalance_frequency", "monthly")) if d in actual]
+        dates = sorted(set([actual[0]] + dates))
+        rows = []
+        for d in dates:
+            eligible = [t for t in scope if t in prices]
+            member = memberships.get(uni)
+            if member is not None:
+                denom = len(member.members_as_traded(d))
+                eligible = member.eligible(d, eligible)
+            else:
+                denom = len(scope)
+            mark = prices.loc[d, eligible]
+            available = mark.index[(mark > 0) & np.isfinite(mark)].tolist()
+            rows.append({"date": d.strftime("%Y-%m-%d"), "members": denom,
+                         "priced": len(available), "price_coverage": len(available) / denom,
+                         "missing_known_symbols": sorted(set(eligible) - set(available))})
+        coverage["rebalances"][cfg["name"]] = rows
+    misses = [(name, row) for name, rows in coverage["rebalances"].items()
+              for row in rows if row["price_coverage"] < min_coverage]
+    if misses:
+        name, row = misses[0]
+        raise DataQualityError(f"{name} on {row['date']}: only {row['priced']}/{row['members']} members priced ({row['price_coverage']:.1%}); minimum is {min_coverage:.1%}")
 
-    # Fetch FRED macro indicators
-    macro = fetch_macro_data(fetch_start, end_date)
+    shares = {}
+    if needs_caps:
+        if market_caps_path:
+            shares = load_market_caps(market_caps_path, expected)
+        else:
+            if market_data_dir:
+                raise DataQualityError("Local-price runs requiring capitalization must supply market_caps.csv")
+            shares = fetch_shares_outstanding([t for t in equity_tickers if t in prices], use_cache=use_cache)
+            if membership is not None:
+                for t, sh in membership.former_shares.items():
+                    shares.setdefault(t, sh)
+        for cfg in etf_configs:
+            if cfg["selection_rule"] == "grok":
+                continue
+            uni = cfg["universe"]
+            for row in coverage["rebalances"][cfg["name"]]:
+                d = pd.Timestamp(row["date"])
+                cols = [t for t in all_universe_tickers[uni] if t in unadj_prices]
+                member = memberships.get(uni)
+                if member is not None:
+                    cols = member.eligible(d, cols)
+                close = unadj_prices.loc[d, cols].where(prices.loc[d, cols] > 0)
+                mc = market_caps_at(shares, close, d)
+                valid = (mc > 0) & np.isfinite(mc) & (close > 0)
+                row["capitalization_count"] = int(valid.sum())
+                row["capitalization_coverage"] = float(valid.sum() / row["members"])
+        for name, rows in coverage["rebalances"].items():
+            for row in rows:
+                if row.get("capitalization_coverage", 1.0) < min_coverage:
+                    raise DataQualityError(f"{name} on {row['date']}: market cap coverage {row['capitalization_coverage']:.1%}; minimum is {min_coverage:.1%}")
 
-    # Load cached Risk KPI scores, curve re-steepening scores, defensive sleeve, and S&P 500 sectors
-    risk_kpi_scores = load_risk_kpi_scores()
-    curve_scores = load_curve_resteepening_scores()
-    defensive_sleeve = load_defensive_sleeve()
-    sp500_sectors = get_sp500_sectors()
+    macro = None  # no longer download unused FRED curve data
+    risk_kpi_scores = load_risk_kpi_scores(risk_kpi_path) if rules & {"ult_riskkpi", "grok"} else None
+    curve_scores = load_curve_resteepening_scores(risk_kpi_path) if "ult_yield" in rules else None
+    # DTB3 is also required for consistent Sharpe for cap-only strategies.
+    defensive_sleeve = load_defensive_sleeve(risk_kpi_path)
+    if risk_kpi_scores is not None:
+        require_series(risk_kpi_scores, actual, "Risk KPI")
+    if curve_scores is not None:
+        require_series(curve_scores, actual, "Curve score")
+    if needs_risk:
+        require_series(defensive_sleeve["gold_weight"], actual, "Gold allocation")
+        require_series(defensive_sleeve["gold_price"], actual, "Gold price", positive=True)
+    sp500_sectors = get_sp500_sectors() if needs_risk and membership is not None else {}
     if membership is not None:
         for t, sec in membership.former_sectors.items():
             sp500_sectors.setdefault(t, sec)
-    logger.info(f"Loaded GICS sectors for {len(sp500_sectors)} S&P 500 tickers")
-    tb_native = defensive_sleeve["dtb3"]
-    tb_aligned = tb_native.reindex(tb_native.index.union(prices.index)).ffill().reindex(prices.index)
-    rf_daily = ((tb_aligned.shift(1) / 100.0) / TRADING_DAYS_PER_YEAR).fillna(0.0)
-
-    # Extract VIX and SPY benchmarks if available
-    vix_prices = prices["^VIX"] if "^VIX" in prices.columns else None
-    spy_prices = prices["SPY"] if "SPY" in prices.columns else None
-
-    # Fetch IEF (7-10Y Treasury ETF) if Grok strategy is enabled (cached separately, zero lookahead)
+    tb_aligned = align_prior(defensive_sleeve["dtb3"], expected)
+    rf_daily = (tb_aligned.shift(1) / 100.0) / TRADING_DAYS_PER_YEAR
+    require_series(rf_daily, actual, "DTB3")
     ief_prices = None
-    if any(c.get("selection_rule") == "grok" for c in etf_configs):
-        ief_prices = fetch_single_ticker_series("IEF", fetch_start, end_date, prices.index)
+    if "grok" in rules:
+        ief_prices = prices.get("IEF") if market_data_dir else fetch_single_ticker_series("IEF", fetch_start, fetch_end, prices.index, use_cache=use_cache)
+        require_series(ief_prices, actual, "IEF", positive=True)
+        require_series(ief_prices.rolling(100).mean(), actual, "IEF SMA100", positive=True)
+    results["meta"]["start_date"] = actual[0].strftime("%Y-%m-%d")
+    results["meta"]["end_date"] = actual[-1].strftime("%Y-%m-%d")
+    results["meta"]["execution"] = "Signal at close; execute next US close"
+    results["meta"]["transaction_cost_convention"] = "bps per dollar bought AND sold; cash exempt"
+    results["meta"]["coverage"] = coverage
+    results["meta"]["data_quality"] = "exploratory" if warnings or min_coverage < 1 else "coverage-checked"
+    results["meta"]["warnings"] = warnings
+    results["risk_free_daily"] = {d.strftime("%Y-%m-%d"): float(rf_daily.at[d]) for d in actual}
 
     # Rebalance dates will be determined per ETF based on its frequency
 
@@ -1535,7 +1628,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
         freq = etf_cfg.get("rebalance_frequency", "monthly")
         # Rebalance dates only within actual backtest range
         all_rebalance_dates = get_rebalance_dates(prices.index, freq)
-        rebalance_dates = [d for d in all_rebalance_dates if pd.Timestamp(start_date) <= d <= pd.Timestamp(end_date)]
+        rebalance_dates = sorted(set([actual[0]] + [d for d in all_rebalance_dates if d in actual]))
         logger.info(f"Rebalance dates ({freq}): {len(rebalance_dates)}")
 
         if etf_cfg["selection_rule"] == "grok":
@@ -1548,7 +1641,8 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
                 ief_prices=ief_prices,
                 sector_map=sp500_sectors if universe_name == "sp500" else None,
                 max_per_sector=2,
-                membership=membership if universe_name == "sp500" else None,
+                membership=memberships.get(universe_name),
+                delistings=delistings,
                 vol_target=0.16,
                 transaction_cost_bps=transaction_cost_bps,
             )
@@ -1568,7 +1662,9 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
                 vix_prices=vix_prices,
                 spy_prices=spy_prices,
                 transaction_cost_bps=transaction_cost_bps,
-                membership=membership if universe_name == "sp500" else None,
+                membership=memberships.get(universe_name),
+                unadj_prices=unadj_prices[available],
+                delistings=delistings,
             )
         else:
             portfolio_values, holdings_log = simulate_portfolio(
@@ -1584,8 +1680,11 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
                 benchmark_prices=spy_prices,
                 risk_kpi_scores=risk_kpi_scores,
                 unadj_prices=unadj_prices[available] if unadj_prices is not None else None,
+                market_open=market_open[available],
+                delistings=delistings,
+                cash_returns=rf_daily,
                 transaction_cost_bps=transaction_cost_bps,
-                membership=membership if universe_name == "sp500" else None,
+                membership=memberships.get(universe_name),
             )
 
         # Trim to actual backtest range
@@ -1594,9 +1693,9 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
         drawdown = compute_drawdown_series(portfolio_values)
         monthly_returns = compute_monthly_returns(portfolio_values)
 
-        # Downsample timeseries for JSON (daily is too much data)
+        # Preserve exact daily observations for dashboard calculations
         ts_dates = portfolio_values.index.strftime("%Y-%m-%d").tolist()
-        ts_values = portfolio_values.round(2).tolist()
+        ts_values = portfolio_values.tolist()
 
         dd_values = drawdown.round(2).tolist()
 
@@ -1624,19 +1723,15 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
         name = bench_cfg["name"]
         logger.info(f"\nBenchmark: {name} ({ticker})")
 
-        if ticker not in prices.columns:
-            logger.warning(f"  No data for benchmark {ticker}, skipping")
+        if ticker not in benchmark_start:
             continue
-
-        bench_values = simulate_benchmark(prices[ticker])
-        # Trim to actual backtest range
-        bench_values = bench_values.loc[start_date:end_date].dropna()
+        bench_values = simulate_benchmark(prices.loc[benchmark_start[ticker]:actual[-1], ticker])
         metrics = compute_metrics(bench_values, rf_daily=rf_daily)
         drawdown = compute_drawdown_series(bench_values)
         monthly_returns = compute_monthly_returns(bench_values)
 
         ts_dates = bench_values.index.strftime("%Y-%m-%d").tolist()
-        ts_values = bench_values.round(2).tolist()
+        ts_values = bench_values.tolist()
         dd_values = drawdown.round(2).tolist()
 
         results["benchmarks"].append({
@@ -1651,4 +1746,5 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
         logger.info(f"  Total Return: {metrics['total_return_pct']}%")
         logger.info(f"  Annualized: {metrics['annualized_return_pct']}%")
 
+    coverage["status"] = "passed"
     return results

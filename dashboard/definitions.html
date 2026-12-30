@@ -205,7 +205,7 @@
         const LOGIC_DEFINITIONS = {
             "MAG 10": {
                 formula: "Equal Weighted, Top 10 by Market Cap",
-                logic: "Rebalances monthly. Selects the 10 largest primary share class S&P 500 constituents based on trailing market capitalization, considering only stocks that were index members on the rebalance date (point-in-time membership). Grouped share classes (e.g. GOOG/GOOGL) are aggregated. Market cap is approximated as historical price x current shares outstanding.",
+                logic: "Rebalances monthly. Selects the 10 largest primary share class S&P 500 constituents based on trailing market capitalization, considering only stocks that were index members on the rebalance date (point-in-time membership). Grouped share classes (e.g. GOOG/GOOGL) are aggregated. Uses supplied point-in-time USD market cap, or an explicitly exploratory current-shares × historical split-adjusted close proxy. Trades execute the following session.",
                 color: "#6366f1"
             },
             "Mag 10 EAFE": {
@@ -220,7 +220,7 @@
             },
             "Ult-Yield": {
                 formula: "Risk-On (Sector-Capped Momentum + Market Cap, Inv-Vol) vs. Risk-Off (Bravos Gold/Cash Sleeve)",
-                logic: "Growth picks (5 Momentum capped at max 2 per GICS sector + 5 Market Cap, weighted by 63-day inverse volatility with a 20% single-name cap) refresh monthly. Regime is checked weekly on the last US trading day of each week with 50/40 hysteresis on the zero-lookahead post-inversion curve re-steepening score: enters defensive at >= 50 and exits below 40. While defensive, holds the Bravos Macro+Trend Gold/Cash sleeve.",
+                logic: "Growth picks (5 Momentum capped at max 2 per GICS sector + 5 Market Cap, weighted by 63-day inverse volatility with a 20% single-name cap) refresh monthly. Regime is checked weekly on the last US trading day of each week with 50/40 hysteresis on the post-inversion curve re-steepening score: enters defensive at >= 50 and exits below 40. While defensive, holds the Bravos Macro+Trend Gold/Cash sleeve.",
                 color: "#f59e0b"
             },
             "Ult-VIX": {
@@ -240,7 +240,7 @@
             },
             "Grok": {
                 formula: "Risk-Adjusted Momentum (15% Cap, Inv-Vol) + 16% Vol Target + 3-Tier Risk-KPI + Gold/IEF/Cash Safe Haven",
-                logic: "Multi-layer strategy that does not use market cap, so current shares outstanding cannot distort it. Signals use only data available on each date. Equity sleeve (refreshed monthly): S&P 500 stocks that were index members on the selection date (point-in-time membership) with >=252d history, price > 200-day SMA, and positive 6M return, ranked by 12-1M return / 126d realized volatility; top 10 with max 2 per GICS sector, weighted by 63d inverse volatility (15% single-name cap). Weekly overlays: (1) 16% annualized volatility target on trailing 21d equity-sleeve vol (no leverage; buffer goes to DTB3 T-bills); (2) 3-tier Risk-KPI regime scaling with 5-point exit hysteresis — Calm (100% risk-on), Caution (50/50, enter >=40, exit <35), Stress (100% defensive, enter >=55, step down <50). Defensive sleeve: 50% Gold slot (Bravos Macro+Trend rule) + 50% Intermediate Treasury slot (IEF if IEF > 100-day SMA and 63d IEF return > 63d DTB3 cash return, else DTB3 cash). Caveats: former members that Yahoo Finance no longer serves (mostly delisted or acquired companies) are missing, so some survivorship bias remains; results exclude taxes.",
+                logic: "Multi-layer strategy that does not use market cap, so current shares outstanding cannot distort it. Signals are decided at close and traded next session. Latest revised macro inputs and incomplete historical universes remain exploratory without supplied historical data. Equity sleeve (refreshed monthly): S&P 500 stocks that were index members on the selection date (point-in-time membership) with >=252d history, price > 200-day SMA, and positive 6M return, ranked by 12-1M return / 126d realized volatility; top 10 with max 2 per GICS sector, weighted by 63d inverse volatility (15% single-name cap). Weekly overlays: (1) 16% annualized volatility target on trailing 21d equity-sleeve vol (no leverage; buffer goes to DTB3 T-bills); (2) 3-tier Risk-KPI regime scaling with 5-point exit hysteresis — Calm (100% risk-on), Caution (50/50, enter >=40, exit <35), Stress (100% defensive, enter >=55, step down <50). Defensive sleeve: 50% Gold slot (Bravos Macro+Trend rule) + 50% Intermediate Treasury slot (IEF if IEF > 100-day SMA and 63d IEF return > 63d DTB3 cash return, else DTB3 cash). Caveats: former members that Yahoo Finance no longer serves (mostly delisted or acquired companies) are missing, so some survivorship bias remains; results exclude taxes.",
                 color: "#0ea5e9"
             }
         };

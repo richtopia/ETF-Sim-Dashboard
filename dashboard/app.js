@@ -40,9 +40,19 @@ let currentMaxTime = null;
 document.addEventListener('DOMContentLoaded', async () => {
     try {
         showLoading();
-        const response = await fetch('results.json');
+        const statusResponse = await fetch('results.coverage.json', {cache: 'no-store'});
+        if (statusResponse.ok) {
+            const manifest = await statusResponse.json();
+            if (manifest.status !== 'passed') {
+                throw new Error('Latest build did not pass data checks: ' + (manifest.error || manifest.status));
+            }
+        }
+        const response = await fetch('results.json', {cache: 'no-store'});
         if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         DATA = await response.json();
+        if (!DATA.meta.coverage || DATA.meta.coverage.status !== 'passed' || !DATA.risk_free_daily) {
+            throw new Error('These results predate the accuracy checks. Regenerate the backtest.');
+        }
         
         // Initialize currentMetrics using the JS pipeline to populate peak/trough dates
         [...DATA.etfs, ...DATA.benchmarks].forEach(item => item.currentMetrics = recalculateMetricsJS(item, null, null));
@@ -70,11 +80,12 @@ function showError(message) {
     document.getElementById('dashboard-content').innerHTML = `
         <div class="error">
             <div class="error__title">Failed to load results</div>
-            <div class="error__message">${message}</div>
+            <div class="error__message"></div>
             <div style="margin-top:16px;color:var(--text-muted);font-size:0.85rem;">
-                Make sure to run <code style="color:var(--etf-1)">python run_backtest.py</code> first to generate results.json
+                Make sure to run <code style="color:var(--etf-1)">python run_backtest.py --allow-biased-data</code> first to generate results.json
             </div>
         </div>`;
+    document.querySelector(".error__message").textContent = message;
 }
 
 // ================================================================
@@ -91,9 +102,7 @@ function renderDashboard() {
             year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
         });
 
-    // Build the best-performing ETF summary
-    const bestETF = DATA.etfs.reduce((best, etf) =>
-        etf.metrics.total_return_pct > best.metrics.total_return_pct ? etf : best);
+
 
     container.innerHTML = `
         <!-- Quick Metrics -->
@@ -227,6 +236,13 @@ function renderDashboard() {
             <div class="heatmap-container" id="heatmap-container"></div>
         </div>
     `;
+    const notice = document.createElement('div');
+    notice.className = 'error';
+    const warnings = DATA.meta.warnings || [];
+    notice.textContent = (DATA.meta.data_quality === 'exploratory' ? 'EXPLORATORY RESULTS — not a validated historical test. ' : 'Coverage checks passed. ')
+        + warnings.join(' ') + ' Benchmark dates may differ; use a common date window for fair comparison.';
+    container.prepend(notice);
+
 
     document.getElementById('metrics-filter-select').addEventListener('change', renderMetrics);
     renderMetrics();
@@ -321,8 +337,9 @@ function recalculateMetricsJS(item, minTime, maxTime) {
             max_drawdown_pct: 0,
             volatility_pct: 0,
             sharpe_ratio: 0,
-            _actualStartDate: dates[0],
-            _actualEndDate: dates[0]
+            _actualStartDate: null,
+            _actualEndDate: null,
+            _noData: true
         };
     }
     
@@ -330,6 +347,7 @@ function recalculateMetricsJS(item, minTime, maxTime) {
     const subDates = dates.slice(startIndex, endIndex + 1);
     
     const startVal = subValues[0];
+    if (startVal <= 0) return {total_return_pct: 0, annualized_return_pct: 0, max_drawdown_pct: 0, volatility_pct: 0, sharpe_ratio: 0, _noData: true};
     const endVal = subValues[subValues.length - 1];
     
     const totalReturn = (endVal / startVal) - 1;
@@ -343,6 +361,7 @@ function recalculateMetricsJS(item, minTime, maxTime) {
     
     let maxDrawdown = 0;
     let cumMax = subValues[0];
+    let currentPeakDate = subDates[0];
     let peakDate = subDates[0];
     let troughDate = subDates[0];
     const dailyReturns = [];
@@ -352,14 +371,15 @@ function recalculateMetricsJS(item, minTime, maxTime) {
         const vPrev = subValues[i-1];
         if (v > cumMax) {
             cumMax = v;
-            peakDate = subDates[i];
+            currentPeakDate = subDates[i];
         }
         const dd = (v - cumMax) / cumMax;
         if (dd < maxDrawdown) {
             maxDrawdown = dd;
             troughDate = subDates[i];
+            peakDate = currentPeakDate;
         }
-        dailyReturns.push((v / vPrev) - 1);
+        dailyReturns.push(vPrev === 0 && v === 0 ? 0 : (v / vPrev) - 1);
     }
     
     let volatility = 0;
@@ -369,7 +389,14 @@ function recalculateMetricsJS(item, minTime, maxTime) {
         volatility = Math.sqrt(variance) * Math.sqrt(252);
     }
     
-    const sharpe = volatility > 0 ? (annualizedReturn - 0.04) / volatility : 0;
+    const rf = (typeof DATA !== 'undefined' && DATA && DATA.risk_free_daily) || null;
+    const excess = dailyReturns.map((r, i) => r - (rf ? rf[subDates[i + 1]] : 0.04 / 252));
+    let sharpe = 0;
+    if (excess.length > 1) {
+        const mean = excess.reduce((a, b) => a + b, 0) / excess.length;
+        const std = Math.sqrt(excess.reduce((a, b) => a + (b - mean) ** 2, 0) / (excess.length - 1));
+        if (std > 0) sharpe = mean / std * Math.sqrt(252);
+    }
     
     return {
         total_return_pct: parseFloat((totalReturn * 100).toFixed(2)),
@@ -390,18 +417,6 @@ function setupTimeControls() {
     const endInput = document.getElementById('custom-end-date');
     const normalizeToggle = document.getElementById('normalize-toggle');
 
-    const getNormalizedData = (rawData, minTime, normalize) => {
-        let startFactor = 1;
-        if (normalize && minTime) {
-            // Find the closest point we have on or after minTime
-            const basePoint = rawData.find(p => new Date(p.x).getTime() >= minTime);
-            if (basePoint) {
-                startFactor = 10000 / basePoint.y;
-            }
-        }
-        return rawData.map(p => ({ x: p.x, y: p.y * startFactor }));
-    };
-
     const updateCharts = (startVal, endVal) => {
         const minTime = startVal === 'min' || !startVal ? null : new Date(startVal).getTime();
         const maxTime = endVal === 'max' || !endVal ? null : new Date(endVal).getTime();
@@ -413,37 +428,25 @@ function setupTimeControls() {
         // Recalculate component metrics based on new bounds
         const allItems = [...DATA.etfs, ...DATA.benchmarks];
         allItems.forEach(item => {
-            if (minTime || maxTime) {
-                item.currentMetrics = recalculateMetricsJS(item, minTime, maxTime);
-            } else {
-                item.currentMetrics = Object.assign({}, item.metrics);
-                item.currentMetrics._actualStartDate = DATA.meta.start_date;
-                item.currentMetrics._actualEndDate = DATA.meta.end_date;
-            }
+            item.currentMetrics = recalculateMetricsJS(item, minTime, maxTime);
         });
 
         if (performanceChart) {
             performanceChart.options.scales.x.min = minTime;
             performanceChart.options.scales.x.max = maxTime;
 
-            // Update underlying data for normalization
-            let datasetIndex = 0;
-            DATA.etfs.forEach(item => {
-                const rawData = downsampleTimeseries(item.timeseries.dates, item.timeseries.values);
-                performanceChart.data.datasets[datasetIndex].data = getNormalizedData(rawData, minTime, normalize);
-                datasetIndex++;
+            // Select the actual daily bounds and normalize before reducing points.
+            allItems.forEach((item, i) => {
+                performanceChart.data.datasets[i].data = performanceData(item, minTime, maxTime, normalize);
             });
-            DATA.benchmarks.forEach(item => {
-                const rawData = downsampleTimeseries(item.timeseries.dates, item.timeseries.values);
-                performanceChart.data.datasets[datasetIndex].data = getNormalizedData(rawData, minTime, normalize);
-                datasetIndex++;
-            });
-
             performanceChart.update();
         }
         if (drawdownChart) {
             drawdownChart.options.scales.x.min = minTime;
             drawdownChart.options.scales.x.max = maxTime;
+            allItems.forEach((item, i) => {
+                drawdownChart.data.datasets[i].data = drawdownData(item, minTime, maxTime);
+            });
             drawdownChart.update();
         }
         
@@ -499,19 +502,23 @@ function renderMetrics() {
     const grid = document.getElementById('metrics-grid');
     const filterSelect = document.getElementById('metrics-filter-select');
     const filterVal = filterSelect ? filterSelect.value : 'all';
-    const allItems = [...DATA.etfs, ...DATA.benchmarks];
+    const allItems = [...DATA.etfs, ...DATA.benchmarks].filter(x => !x.currentMetrics._noData);
+    if (!allItems.length) { grid.textContent = 'No results in this date range'; return; }
 
     if (filterVal === 'all') {
-        const bestOverall = allItems.reduce((b, x) =>
+        const comparable = allItems.filter(x =>
+            x.currentMetrics._actualStartDate === allItems[0].currentMetrics._actualStartDate &&
+            x.currentMetrics._actualEndDate === allItems[0].currentMetrics._actualEndDate);
+        const bestOverall = comparable.reduce((b, x) =>
             x.currentMetrics.total_return_pct > b.currentMetrics.total_return_pct ? x : b);
-        const worstDD = allItems.reduce((b, x) =>
+        const worstDD = comparable.reduce((b, x) =>
             x.currentMetrics.max_drawdown_pct < b.currentMetrics.max_drawdown_pct ? x : b);
-        const bestSharpe = allItems.reduce((b, x) =>
+        const bestSharpe = comparable.reduce((b, x) =>
             x.currentMetrics.sharpe_ratio > b.currentMetrics.sharpe_ratio ? x : b);
 
         const spy = DATA.benchmarks.find(b => b.ticker === 'SPY');
         const mag10 = DATA.etfs.find(e => e.name === 'MAG 10');
-        const alpha = mag10 && spy
+        const alpha = mag10 && spy && mag10.currentMetrics._actualStartDate === spy.currentMetrics._actualStartDate && mag10.currentMetrics._actualEndDate === spy.currentMetrics._actualEndDate
             ? (mag10.currentMetrics.annualized_return_pct - spy.currentMetrics.annualized_return_pct).toFixed(1)
             : null;
 
@@ -519,17 +526,18 @@ function renderMetrics() {
         const actEnd = bestOverall.currentMetrics._actualEndDate || DATA.meta.end_date;
 
         grid.innerHTML = `
-            ${metricCard('Best Performer', `${bestOverall.currentMetrics.total_return_pct}%`, bestOverall.name, bestOverall.currentMetrics.total_return_pct >= 0, new Date(bestOverall.currentMetrics._peakDate).getTime(), bestOverall.name)}
-            ${metricCard('Best Sharpe', bestSharpe.currentMetrics.sharpe_ratio.toFixed(2), bestSharpe.name, bestSharpe.currentMetrics.sharpe_ratio >= 0, new Date(bestSharpe.currentMetrics._peakDate).getTime(), bestSharpe.name)}
-            ${metricCard('Worst Drawdown', `${worstDD.currentMetrics.max_drawdown_pct}%`, worstDD.name, false, new Date(worstDD.currentMetrics._troughDate).getTime(), worstDD.name)}
-            ${alpha !== null ? metricCard('MAG 10 vs SPY α', `${alpha}%`, 'Annualized excess return', parseFloat(alpha) >= 0) : metricCard('ETFs Tracked', DATA.etfs.length + DATA.benchmarks.length, 'Hypothetical + Benchmarks', true)}
+            ${metricCard('Best Comparable Return', `${bestOverall.currentMetrics.total_return_pct}%`, bestOverall.name, bestOverall.currentMetrics.total_return_pct >= 0, new Date(bestOverall.currentMetrics._peakDate).getTime(), bestOverall.name)}
+            ${metricCard('Best Comparable Sharpe', bestSharpe.currentMetrics.sharpe_ratio.toFixed(2), bestSharpe.name, bestSharpe.currentMetrics.sharpe_ratio >= 0, new Date(bestSharpe.currentMetrics._peakDate).getTime(), bestSharpe.name)}
+            ${metricCard('Worst Comparable Drawdown', `${worstDD.currentMetrics.max_drawdown_pct}%`, worstDD.name, false, new Date(worstDD.currentMetrics._troughDate).getTime(), worstDD.name)}
+            ${alpha !== null ? metricCard('MAG 10 vs SPY', `${alpha}%`, 'Annualized excess return', parseFloat(alpha) >= 0) : metricCard('ETFs Tracked', DATA.etfs.length + DATA.benchmarks.length, 'Hypothetical + Benchmarks', true)}
             ${metricCard('Selected Period', `${yearsBetween(actStart, actEnd).toFixed(1)} yrs`, `${formatDate(actStart)} to ${formatDate(actEnd)}`, null)}
-            ${metricCard('Rebalance Freq', 'Monthly', 'Equal-weight reconstitution', null)}
+            ${metricCard('Execution', 'Next close', 'After signal date', null)}
         `;
     } else {
         const [type, idx] = filterVal.split('_');
         const focusItem = type === 'etf' ? DATA.etfs[parseInt(idx)] : DATA.benchmarks[parseInt(idx)];
 
+        if (focusItem.currentMetrics._noData) { grid.textContent = 'No results for this series in the selected date range'; return; }
         const actStart = focusItem.currentMetrics._actualStartDate || DATA.meta.start_date;
         const actEnd = focusItem.currentMetrics._actualEndDate || DATA.meta.end_date;
 
@@ -537,9 +545,9 @@ function renderMetrics() {
             ${metricCard('Total Return', `${focusItem.currentMetrics.total_return_pct}%`, focusItem.name, focusItem.currentMetrics.total_return_pct >= 0, new Date(focusItem.currentMetrics._peakDate).getTime(), focusItem.name)}
             ${metricCard('Sharpe Ratio', focusItem.currentMetrics.sharpe_ratio.toFixed(2), 'Risk-adjusted return', focusItem.currentMetrics.sharpe_ratio >= 0, new Date(focusItem.currentMetrics._peakDate).getTime(), focusItem.name)}
             ${metricCard('Max Drawdown', `${focusItem.currentMetrics.max_drawdown_pct}%`, 'Worst trough securely captured', false, new Date(focusItem.currentMetrics._troughDate).getTime(), focusItem.name)}
-            ${metricCard('Volatility', `${focusItem.currentMetrics.volatility_pct}%`, 'Annualized variance', null)}
+            ${metricCard('Volatility', `${focusItem.currentMetrics.volatility_pct}%`, 'Annualized standard deviation', null)}
             ${metricCard('Selected Period', `${yearsBetween(actStart, actEnd).toFixed(1)} yrs`, `${formatDate(actStart)} to ${formatDate(actEnd)}`, null)}
-            ${metricCard('Rebalance Freq', 'Monthly', 'Equal-weight reconstitution', null)}
+            ${metricCard('Execution', 'Next close', 'After signal date', null)}
         `;
     }
 
@@ -607,7 +615,7 @@ function renderPerformanceChart() {
 
         datasets.push({
             label: etf.name,
-            data: downsampleTimeseries(etf.timeseries.dates, etf.timeseries.values),
+            data: performanceData(etf, null, null, true),
             borderColor: color.main,
             backgroundColor: color.bg,
             borderWidth: 2.5,
@@ -641,7 +649,7 @@ function renderPerformanceChart() {
 
         datasets.push({
             label: bench.name,
-            data: downsampleTimeseries(bench.timeseries.dates, bench.timeseries.values),
+            data: performanceData(bench, null, null, true),
             borderColor: color.main,
             backgroundColor: color.bg,
             borderWidth: 1.5,
@@ -796,6 +804,8 @@ function renderPerformanceTable() {
     const table = document.getElementById('perf-table');
     const columns = [
         { key: 'name', label: 'Name', format: v => v },
+        { key: '_actualStartDate', label: 'Actual Start', format: v => v || '—' },
+        { key: '_actualEndDate', label: 'Actual End', format: v => v || '—' },
         { key: 'total_return_pct', label: 'Total Return', format: v => colorVal(v, '%') },
         { key: 'annualized_return_pct', label: 'Ann. Return', format: v => colorVal(v, '%') },
         { key: 'max_drawdown_pct', label: 'Max Drawdown', format: v => colorVal(v, '%') },
@@ -846,7 +856,7 @@ function renderPerformanceTable() {
                 <tr class="${r.isETF ? '' : 'bench-row'}">
                     ${columns.map(c => {
                         const val = c.key === 'name' ? r.name : r[c.key];
-                        return `<td>${c.key === 'name' ? val : c.format(val)}</td>`;
+                        return `<td>${c.key === 'name' ? val : (r._noData ? '—' : c.format(val))}</td>`;
                     }).join('')}
                 </tr>
             `).join('')}
@@ -881,7 +891,7 @@ function renderDrawdownChart() {
 
         datasets.push({
             label: etf.name,
-            data: downsampleTimeseries(etf.drawdown.dates, etf.drawdown.values),
+            data: drawdownData(etf, null, null),
             borderColor: color.main,
             backgroundColor: color.bg,
             borderWidth: 1.5,
@@ -909,7 +919,7 @@ function renderDrawdownChart() {
 
         datasets.push({
             label: bench.name,
-            data: downsampleTimeseries(bench.drawdown.dates, bench.drawdown.values),
+            data: drawdownData(bench, null, null),
             borderColor: color.main,
             backgroundColor: 'transparent',
             borderWidth: 1,
@@ -1066,12 +1076,16 @@ function renderHeatmap() {
         const compareIdx = parseInt(compareSelect.value);
         
         const item = allItems[idx];
-        let returns = item.monthly_returns;
+        let returns = selectedMonthlyReturns(item, currentMinTime, currentMaxTime);
         
         let compareReturns = null;
         let compareName = '';
         if (compareIdx >= 0) {
-            compareReturns = allItems[compareIdx].monthly_returns;
+            const other = allItems[compareIdx];
+            const commonStart = Math.max(currentMinTime ?? -Infinity, Date.parse(item.timeseries.dates[0]), Date.parse(other.timeseries.dates[0]));
+            const commonEnd = Math.min(currentMaxTime ?? Infinity, Date.parse(item.timeseries.dates.at(-1)), Date.parse(other.timeseries.dates.at(-1)));
+            returns = selectedMonthlyReturns(item, commonStart, commonEnd);
+            compareReturns = selectedMonthlyReturns(other, commonStart, commonEnd);
             compareName = allItems[compareIdx].name;
         }
 
@@ -1110,7 +1124,7 @@ function renderHeatmap() {
         const byYear = {};
         returns.forEach(r => {
             if (!byYear[r.year]) byYear[r.year] = {};
-            byYear[r.year][r.month] = { fund: r.return, bench: 0 };
+            byYear[r.year][r.month] = { fund: r.return, bench: null };
         });
         
         if (compareReturns) {
@@ -1121,6 +1135,11 @@ function renderHeatmap() {
             });
         }
 
+        if (compareReturns) {
+            Object.values(byYear).forEach(months => {
+                Object.keys(months).forEach(m => { if (months[m].bench === null) delete months[m]; });
+            });
+        }
         const years = Object.keys(byYear).sort();
 
         // Find max absolute return (or alpha) for color scaling
@@ -1140,38 +1159,16 @@ function renderHeatmap() {
             });
         });
 
-        let statsHtml = '';
-        if (compareReturns && fundReturnsArr.length > 1) {
-            const meanFund = fundReturnsArr.reduce((a, b) => a + b) / fundReturnsArr.length;
-            const meanBench = benchReturnsArr.reduce((a, b) => a + b) / benchReturnsArr.length;
-            
-            let covariance = 0;
-            let varianceBench = 0;
-            for (let i = 0; i < fundReturnsArr.length; i++) {
-                const diffBench = benchReturnsArr[i] - meanBench;
-                covariance += (fundReturnsArr[i] - meanFund) * diffBench;
-                varianceBench += diffBench * diffBench;
-            }
-            covariance /= (fundReturnsArr.length - 1);
-            varianceBench /= (fundReturnsArr.length - 1);
-            
-            const beta = varianceBench > 0 ? covariance / varianceBench : 1.0;
-            const fundAnn = item.currentMetrics.annualized_return_pct / 100;
-            const benchAnn = allItems[compareIdx].currentMetrics.annualized_return_pct / 100;
-            const alpha = (fundAnn - 0.04) - beta * (benchAnn - 0.04);
-            const alphaPct = alpha * 100;
-            
-            statsHtml = `<div style="margin-bottom: 16px; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; display:flex; gap: 24px; font-size: 0.9rem; color: var(--text-secondary);">
-                <div><span style="opacity: 0.8;">Beta (vs ${compareName}):</span> <strong style="color:var(--text-primary); margin-left: 4px;">${beta.toFixed(2)}</strong></div>
-                <div><span style="opacity: 0.8;">Jensen's Alpha:</span> <strong class="${alphaPct >= 0 ? 'positive' : 'negative'}" style="margin-left: 4px;">${alphaPct > 0 ? '+' : ''}${alphaPct.toFixed(2)}%</strong></div>
-                <div style="margin-left: auto; font-size: 0.8rem; opacity: 0.6; align-self: center;">Assumes 4.0% Risk-Free Rate</div>
-            </div>`;
+        const comparison = compareReturns && capmStats(item, allItems[compareIdx], currentMinTime, currentMaxTime);
+        let statsHtml = compareReturns ? '<p>Differences use only overlapping dates; beta and annualized Jensen alpha use daily excess returns over DTB3.</p>' : '';
+        if (comparison) {
+            statsHtml += `<p>Beta: ${comparison.beta.toFixed(2)} &nbsp; Jensen's alpha (annualized): ${(comparison.alpha * 100).toFixed(2)}%</p>`;
         }
-
         let html = '<table class="heatmap-table"><thead><tr><th>Year</th>';
         months.forEach(m => html += `<th>${m}</th>`);
-        html += '<th>Annual</th>';
-        if (compareReturns) html += '<th>β (Beta)</th><th>α (Alpha)</th>';
+        html += '<th>Period return</th>';
+        if (compareReturns) html += '<th>β</th><th>Annualized α</th>';
+
         html += '</tr></thead><tbody>';
 
         years.forEach(year => {
@@ -1226,31 +1223,14 @@ function renderHeatmap() {
                     : `Annual ${year}: ${annual.toFixed(2)}%`;
                     
                 html += `<td style="color:${aColor};font-weight:600" title="${titleText}">${annual.toFixed(1)}%</td>`;
-                
                 if (compareReturns) {
-                    let yBeta = 1.0;
-                    let yAlphaPct = 0;
-                    
-                    if (yFundArr.length > 1) {
-                         const mFund = yFundArr.reduce((a,b)=>a+b)/yFundArr.length;
-                         const mBench = yBenchArr.reduce((a,b)=>a+b)/yBenchArr.length;
-                         
-                         let cov = 0; let varB = 0;
-                         for(let i=0; i<yFundArr.length; i++) {
-                             const diffB = yBenchArr[i] - mBench;
-                             cov += (yFundArr[i] - mFund) * diffB;
-                             varB += diffB * diffB;
-                         }
-                         yBeta = varB > 0 ? cov / varB : 1.0;
-                         
-                         const alpha = ((fundAnnualReturn - 1) - 0.04) - yBeta * ((benchAnnualReturn - 1) - 0.04);
-                         yAlphaPct = alpha * 100;
-                    }
-                    
-                    html += `<td style="color:var(--text-primary); font-size: 0.85rem; font-family: 'JetBrains Mono', monospace;" title="Annual Beta vs ${compareName}">${yBeta.toFixed(2)}</td>`;
-                    const alphaColor = yAlphaPct >= 0 ? '#10b981' : '#ef4444';
-                    html += `<td style="color:${alphaColor}; font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; font-weight: 500" title="Jensen's Alpha (Assumes 4% RF)">${yAlphaPct > 0 ? '+' : ''}${yAlphaPct.toFixed(2)}%</td>`;
+                    const lo = Math.max(currentMinTime ?? -Infinity, Date.parse(year + '-01-01'));
+                    const hi = Math.min(currentMaxTime ?? Infinity, Date.parse(year + '-12-31'));
+                    const stat = capmStats(item, allItems[compareIdx], lo, hi);
+                    html += stat ? `<td>${stat.beta.toFixed(2)}</td><td>${(stat.alpha * 100).toFixed(2)}%</td>` : '<td>—</td><td>—</td>';
                 }
+
+
             } else {
                 html += '<td>—</td>';
                 if (compareReturns) html += '<td>—</td><td>—</td>';
@@ -1271,6 +1251,66 @@ function renderHeatmap() {
 // ================================================================
 // Utility functions
 // ================================================================
+
+function windowData(item, minTime, maxTime) {
+    const dates = [], values = [];
+    item.timeseries.dates.forEach((d, i) => {
+        const t = Date.parse(d);
+        if ((minTime === null || t >= minTime) && (maxTime === null || t <= maxTime)) {
+            dates.push(d); values.push(item.timeseries.values[i]);
+        }
+    });
+    return {dates, values};
+}
+
+function selectedMonthlyReturns(item, minTime, maxTime) {
+    const {dates, values} = windowData(item, minTime, maxTime);
+    if (dates.length < 2) return [];
+    const out = [];
+    let base = values[0];
+    for (let i = 1; i < dates.length; i++) {
+        if (i !== dates.length - 1 && dates[i].slice(0, 7) === dates[i+1].slice(0, 7)) continue;
+        const [year, month] = dates[i].split('-').map(Number);
+        out.push({year, month, return: base > 0 ? (values[i] / base - 1) * 100 : 0});
+        base = values[i];
+    }
+    return out;
+}
+
+function capmStats(item, other, minTime, maxTime) {
+    const a = windowData(item, minTime, maxTime), b = windowData(other, minTime, maxTime);
+    const lookup = new Map(b.dates.map((d, i) => [d, i]));
+    const x = [], y = [];
+    for (let i = 1; i < a.dates.length; i++) {
+        const j = lookup.get(a.dates[i]);
+        if (j === undefined || j === 0 || a.dates[i-1] !== b.dates[j-1]) continue;
+        const rf = DATA.risk_free_daily[a.dates[i]];
+        if (!Number.isFinite(rf)) continue;
+        if (b.values[j-1] <= 0 || a.values[i-1] <= 0) continue;
+        x.push(b.values[j] / b.values[j-1] - 1 - rf);
+        y.push(a.values[i] / a.values[i-1] - 1 - rf);
+    }
+    if (x.length < 2) return null;
+    const mx = x.reduce((sum, v) => sum + v, 0) / x.length;
+    const my = y.reduce((sum, v) => sum + v, 0) / y.length;
+    const variance = x.reduce((sum, v) => sum + (v-mx)**2, 0);
+    if (variance <= 0) return null;
+    const beta = x.reduce((sum, v, i) => sum + (v-mx)*(y[i]-my), 0) / variance;
+    return {beta, alpha: (my - beta * mx) * 252};
+}
+
+function performanceData(item, minTime, maxTime, normalize) {
+    const {dates, values} = windowData(item, minTime, maxTime);
+    const factor = normalize && values.length && values[0] > 0 ? 10000 / values[0] : 1;
+    return downsampleTimeseries(dates, values.map(v => v * factor));
+}
+
+function drawdownData(item, minTime, maxTime) {
+    const {dates, values} = windowData(item, minTime, maxTime);
+    let peak = -Infinity;
+    // Preserve every daily trough (chart downsampling can hide the true max DD).
+    return dates.map((d, i) => { peak = Math.max(peak, values[i]); return {x: d, y: peak > 0 ? (values[i] / peak - 1) * 100 : 0}; });
+}
 
 function downsampleTimeseries(dates, values) {
     // Convert to Chart.js {x, y} format, skip every N points for performance

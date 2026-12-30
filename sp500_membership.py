@@ -51,7 +51,7 @@ class SP500Membership:
         self._renames = [(r.date, norm(r.ticker), norm(r.related)) for r in rv.itertuples()]
 
         self.current = [norm(t) for t in current_tickers]
-        self._alias_cache: dict[int, frozenset] = {}
+        self._alias_cache: dict[int, dict[str, str]] = {}
 
         self.former: list[str] = []
         self.former_sectors: dict[str, str] = {}
@@ -83,8 +83,8 @@ class SP500Membership:
         """Tickers that were S&P 500 members on `date`, as they traded on that date."""
         return self._snaps[self._snapshot_index(date)]
 
-    def eligible_current_symbols(self, date) -> frozenset:
-        """Current Yahoo symbols whose company (under the symbol it traded as then) was a member on `date`."""
+    def _current_aliases(self, date) -> dict[str, str]:
+        """Map current provider symbols to the historical symbol used that date."""
         i = self._snapshot_index(date)
         if i not in self._alias_cache:
             mapping = {t: t for t in self.current}
@@ -100,25 +100,26 @@ class SP500Membership:
                             nxt[k] = "__none__"
                     mapping = nxt
             snap = self._snaps[i]
-            self._alias_cache[i] = frozenset(k for k, v in mapping.items() if v in snap)
+            self._alias_cache[i] = {k: v for k, v in mapping.items() if v in snap}
         return self._alias_cache[i]
 
+    def eligible_current_symbols(self, date) -> frozenset:
+        return frozenset(self._current_aliases(date))
+
     def eligible(self, date, columns) -> list[str]:
-        """Columns of `columns` that may be selected on `date`."""
-        cur_ok = self.eligible_current_symbols(date)
+        """One provider symbol per as-traded member (avoid alias double counting)."""
+        aliases = self._current_aliases(date)
         snap = self._snaps[self._snapshot_index(date)]
         former = set(self.former)
-        current = set(self.current)
-        out = []
-        for c in columns:
-            if c in current:
-                if c in cur_ok:
-                    out.append(c)
-            elif c in former:
-                if c in snap:
-                    out.append(c)
-            # anything else (not an S&P 500 symbol) is not selectable
-        return out
+        chosen = {}
+        for c in sorted(columns):
+            if c in aliases:
+                # Prefer the provider's current alias for a renamed security.
+                chosen.setdefault(aliases[c], c)
+        for c in sorted(columns):
+            if c in former and c in snap:
+                chosen.setdefault(c, c)
+        return list(chosen.values())
 
 
 def restrict_to_members(prices: pd.DataFrame, date, membership) -> pd.DataFrame:

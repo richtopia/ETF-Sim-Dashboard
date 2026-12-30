@@ -19,8 +19,10 @@ Always run the data pipelines in this order to compile the latest historical dat
 python generate_risk_kpi.py
 
 # Step 2: Simulate all ETF strategies (reading from etf_definitions.yaml and caching prices)
-python run_backtest.py
+# The public-data strategy lineup is exploratory, not a verified historical dataset.
+python run_backtest.py --allow-biased-data
 ```
+The default minimum coverage is **95%** of the eligible universe on each selection date (both price and cap availability). The bundled Yahoo data is unlikely to pass for the 2004 start, because many historical constituents have disappeared. A failed build writes `dashboard/results.coverage.json` with its reason and leaves the previous result unchanged; the dashboard refuses to display it as a successful new run. To run a deliberately lower-coverage research scenario, pass an explicit `--min-coverage 0.55` (example only; read the manifest before interpreting results). Missing required inputs and unpriced held positions still abort. This is not a recommendation to lower the threshold.
 *Note: Both pipelines dynamically query Yahoo Finance and FRED up to **today's date** (the current system date) on execution.*
 
 ### 3. Launch Dashboard
@@ -66,14 +68,14 @@ Open your browser and navigate to:
 * Lineup of **8 distinct strategies** defined in `etf_definitions.yaml` (3 monthly Market-Cap sleeves: `MAG 10`, `Mag 10 EAFE`, `Mag 10 EEM`; 4 weekly regime-switching `Ult-*` variants; and **`Grok`**):
   1. **`Ult-RiskKPI`:** Checks the v1 + PMI Consolidated Risk Score weekly (last US trading day of each week) with 50/40 hysteresis (enter defensive $\ge 50$, exit $< 40$).
   2. **`Ult-200SMA`:** Checks weekly whether `SPY` closes below its 200-day Simple Moving Average.
-  3. **`Ult-Yield`:** Checks weekly with 50/40 hysteresis on the zero-lookahead post-inversion curve re-steepening score (`curve_resteepening` from `dashboard/risk_kpi.json`).
+  3. **`Ult-Yield`:** Checks weekly with 50/40 hysteresis on the post-inversion curve re-steepening score (`curve_resteepening` from `dashboard/risk_kpi.json`).
   4. **`Ult-VIX`:** Checks weekly with 25/20 VIX hysteresis (enter defensive $> 25$, exit $< 20$).
   5. **`Grok`:** Fixed-upfront strategy that does not use market cap (so current shares outstanding cannot distort it). Monthly S&P 500 equity sleeve (eligible: $\ge 252$d history, $> 200$-SMA, $+6$M return; ranked by `12-1M return / 126d vol`; top 10, max 2/GICS sector, 63d inv-vol, 15% cap) + weekly 16% vol target (no leverage, buffer to T-bills) + 3-tier Risk-KPI scaling (40/55 with 5-pt exit hysteresis) + 2-slot defensive sleeve (50% Bravos Gold/Cash + 50% `IEF` trend/momentum vs T-bills).
 * **Risk-On (Growth) sleeve (all 4 `Ult-*`):** Refreshed monthly — Top 5 Momentum (capped at **max 2 stocks per GICS sector**) + Top 5 Market Cap, weighted by **trailing 63-day inverse volatility** with a **20% single-name cap**.
 * **Risk-Off (Defensive) sleeve (all 4 `Ult-*`):** **Bravos Macro+Trend Gold/Cash mix** (`GLD` / 3M T-bill `DTB3`), refreshed weekly while defensive.
 
 ### 2. Macro-Financial Risk Scoreboard
-* `generate_risk_kpi.py` computes the **v1 + PMI** Consolidated Risk Score on NYSE trading days, with publication lags applied and no lookahead:
+* `generate_risk_kpi.py` computes the **v1 + PMI** Consolidated Risk Score on NYSE trading days, with estimated publication lags applied. Default FRED downloads contain revised history; the optional initial-release input below uses actual release dates instead:
   * **Composite** = max(0.5 × Market Stress + 0.5 × Macro, mean(Trend, Volatility)). The second term is a fast Trend/Volatility override.
   * **Market Stress** (fast pillar) = mean(Trend, Volatility, Credit [BAA10Y], Financial Conditions [NFCI]).
   * **Macro** (slow pillar) = mean(T10Y2Y re-steepening after inversion, Sahm Rule [publication-lagged], Fed tightening, PMI rollover from the Philly Fed, Empire State and CFNAI surveys).
@@ -87,30 +89,55 @@ Open your browser and navigate to:
 
 ---
 
-## 📊 Backtest Performance Summary (2004-01-01 – 2026-12-24)
+## Backtest accuracy and historical inputs
 
-From `run_backtest.py` output (`dashboard/results.json`). Engine settings: **point-in-time S&P 500 membership** (today's 503 constituents plus 119 former members with Yahoo Finance price history; on each selection date only stocks that were index members that day are eligible), **US equity trading-day calendar** (`SPY` dates, zero weekend rows), **US equity trading-day calendar** (`SPY` dates, zero weekend rows), **natural weight drift** between rebalances, **earn-before-trade rebalance-day accounting**, **10 bps one-way transaction cost** on actual drifted turnover, **daily FRED `DTB3` risk-free rate** for Sharpe, **forward-fill only** (no `.bfill()` lookahead), and **unadjusted Close** for dividend yield. All 4 `Ult-*` strategies use **sector-capped momentum (max 2/GICS sector)**, **63-day inverse-volatility weighting (20% cap)**, weekly regime checks, and the **Bravos Macro+Trend Gold/Cash** defensive sleeve.
+The previous 2004–2026 performance table was removed: it was produced before these corrections and is **not independently validated**. Do not use those figures for strategy selection. Rebuild against sufficient historical data.
 
-**Point-in-time membership (2026-12-30):** S&P 500 strategies previously picked from today's constituent list across the whole 2004–2026 backtest, which let stocks be selected before they joined the index. Selection now uses the historical membership from [fja05680/sp500](https://github.com/fja05680/sp500) (`data/sp500_pit/`, see `SOURCE.md`): on each selection date, only tickers that were S&P 500 members on that date can be picked. Companies that later renamed (e.g. `FB` → `META`) are traced back to the ticker that traded on that date. 119 former members that later left the index are included because Yahoo Finance still has their price history; most are companies that left the index but still trade.
+### Corrected calculations
 
-*Remaining caveats:*
-* **Missing former members:** Yahoo Finance does not provide prices for most delisted or acquired former members (e.g. Lehman, Merrill Lynch, Bear Stearns, SVB, Monsanto, Celgene, Aetna). Of 574 tickers that were members at some point from late 2002 to 2026-12-21 but were not members at the end, 119 are included, so some survivorship bias remains.
-* **Shares outstanding:** market-cap ranking (`MAG 10` and the market-cap half of the `Ult-*` growth sleeves) uses current shares outstanding × historical price, which can distort post-merger/restructured tickers such as `SKYD`. `Grok` does not use market cap.
-* **Sectors:** sector caps use today's GICS sectors for current members, and Yahoo sector labels mapped to GICS for former members.
-* **Taxes:** results exclude taxes.
-* **EAFE/EEM:** `Mag 10 EAFE` and `Mag 10 EEM` still use curated lists of today's largest holdings.
+- **Calendar / coverage:** verify SPY against the NYSE calendar, the required signal and benchmark histories, holdings and market-cap coverage. A valid result contains a per-rebalance coverage manifest; failed runs publish no new metrics. Start/end are inclusive completed US sessions; the first signal is the first session in the selected range, even mid-month. Warm-up is only for indicators.
+- **Execution / fees:** generate targets at the close and execute at the next session's close. Existing positions earn returns before trades. Dollar weights drift naturally. Transaction fees are 10 bps per dollar actually bought or sold (including the initial purchase, excluding cash transfers); solve against NAV after commission. Infeasible single-name caps leave residual cash instead of violating the cap.
+- **Missing securities:** missing held returns stop the build instead of silently becoming zero. For external data, explicit delisting returns mark the recovery and transfer proceeds to cash. Missing quote or unknown recovery is not a license to sell at a stale price.
+- **Market caps:** rank by point-in-time USD capitalization where supplied; an explicitly exploratory current-shares proxy uses split-adjusted Close, not dividend-adjusted prices. Grouped share classes are aggregated only if priced and eligible. Current shares are not historical shares.
+- **International:** local equity marks are converted into USD using dated prior-session FX (GBp and ZAc divided by 100). Carry local prices on scheduled foreign market closures only and postpone trades until affected markets are open. This is an end-of-day USD valuation approximation, not intraday execution; ADR ratios and grouped foreign classes require accurate cap data.
+- **Benchmarks / metrics:** each ETF begins with $10,000 in the selected window, never before known inception. No benchmark gaps are silently filled. Python and dashboard use the same daily DTB3 excess-return Sharpe; selected-period drawdown and normalization use actual daily observations. The table reports each series' true period; comparisons should use common dates. Heatmap comparisons use overlapping returns and daily excess-return regression for beta/annualized Jensen alpha.
+- **Caching:** price cache is per-symbol and exact range (no fake fills or all-empty symbols). A failed provider batch remains missing; retries reuse successful symbols. `--no-cache` bypasses price, current-share and IEF caches.
 
-| Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Volatility | Primary Driver |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Mag 10 EEM`** | **3,288.3%** | **16.57%** | **-55.5%** | **0.69** | **23.5%** | Top 10 Emerging Markets by market cap, equal weighted (monthly). #1 CAGR; tied #1 Sharpe. |
-| **`Ult-RiskKPI`** | 1,837.7% | 13.77% | -31.8% | 0.69 | 18.8% | Weekly 50/40 v1 + PMI Risk Score; Bravos Gold/Cash sleeve. Tied #1 Sharpe. |
-| **`Ult-200SMA`** | 1,310.3% | 12.21% | -29.5% | 0.62 | 18.7% | Weekly `SPY < 200-SMA` switch; Bravos Gold/Cash sleeve. |
-| **`Ult-Yield`** | 993.2% | 10.97% | -51.5% | 0.51 | 21.4% | Weekly 50/40 post-inversion curve re-steepening; Bravos Gold/Cash sleeve. |
-| **`MAG 10`** | 838.7% | 10.24% | -68.4% | 0.48 | 21.2% | Top 10 S&P 500 by market cap, equal weighted (monthly). |
-| **`Ult-VIX`** | 634.0% | 9.06% | -51.7% | 0.46 | 18.6% | Weekly 25/20 VIX hysteresis; Bravos Gold/Cash sleeve. |
-| **`Grok`** | **582.9%** | **8.72%** | **-24.3%** | **0.54** | **14.1%** | Risk-adj. momentum (15% cap, inv-vol) + 16% vol target + 3-tier Risk-KPI + Gold/IEF/Cash. Shallowest Max DD & lowest vol in lineup; CAGR below `SPY`. |
-| **`Mag 10 EAFE`** | 391.2% | 7.17% | -33.9% | 0.40 | 16.3% | Top 10 Developed ex-US (EAFE) by market cap, equal weighted (monthly). |
-| *S&P 500 (SPY)* | 910.9% | 10.59% | -55.2% | 0.54 | 18.6% | Passive benchmark buy-and-hold. |
+### Use point-in-time data rather than estimates
+
+The free Yahoo/Wikipedia/FRED sources do **not** supply a complete historical universe, delisting recoveries, contemporaneous capitalization, historical sector classifications, or macro vintages. The default lineup deliberately requires `--allow-biased-data` to acknowledge exploratory inputs; a data coverage pass is not a certification of an investable historical strategy. Taxes, realistic foreign market slippage, and gold-futures rolling costs remain unmodeled.
+
+You can supply your own historical data under a directory outside the repository:
+
+| File | Required schema |
+| --- | --- |
+| `adjusted_close.csv` | Wide date-indexed daily total-return marks, columns = stable provider ticker IDs, native price units; include SPY, required benchmarks/signals and FX pairs (see `backtest_validation.FX`). |
+| `close.csv` | Same dates/columns, split-adjusted closes, not dividend-adjusted. |
+| `membership.csv` | `date,universe,ticker,sector` — full membership snapshots as known on each change date (including removed/delisted names; universe = sp500, efa, eem). No modern symbol reuse; map to stable price identifiers. |
+| `market_caps.csv` | `available_date,ticker,market_cap_usd` — historical share-class capitalization actually available by that date, in USD. Maximum carry 7 calendar days. |
+| `delistings.csv` (optional) | `date,ticker,total_return` — final cash-equivalent recovery vs previous US mark, decimal return (-1 = total loss). One event per stable security identifier. |
+
+Prices must include at least 400 calendar days of warm-up before the requested window; the actual backtest must also have DTB3, the defensive sleeve and required regime data. Use the same stable ticker identifiers consistently. Foreign symbols use the recognized native market suffixes, and FX pairs use the specified Yahoo-style units; market caps supplied directly in USD are not converted again.
+
+For macro data, prepare ALFRED **initial-release** exports (not a retrospective revised FRED download), named `<series_id>.csv`, with columns `observation_date,available_date,value`. Include BAA10Y, NFCI, T10Y2Y, SAHMREALTIME, DFF, GACDFSA066MSFRBPHI, GACDISA066MSFRBNY, CFNAI, DGS2, DFII10 and DTB3. The generator freezes each observation at first release, ignores later revisions, and makes it usable the day after the actual release date. It fails if insufficient historical inputs remain. This is a conservative first-release strategy variation; it does not model revisions that would have been known in real time. Some series were not published at the beginning of the default window, so actual vintage history may require a later test start or revised model; never substitute later backfills as if known earlier.
+
+```bash
+python generate_risk_kpi.py --fred-first-releases /path/to/alfred
+python run_backtest.py --market-data-dir /path/to/historical-data --allow-biased-data --min-coverage 1
+# Or use only the historical capitalization file with the Yahoo price workflow:
+python run_backtest.py --market-caps /path/to/market_caps.csv --allow-biased-data
+```
+
+The explicit research flag remains appropriate even with supplied data because the full lineup retains a modeled historical gold/cash sleeve and cannot certify the provenance of external data. For a market-cap-only config with a complete supplied historic universe no research flag is needed. `--risk-kpi-file` accepts a supplied compatible risk JSON as an alternative to generating it.
+
+### Regression tests
+
+```bash
+python -m unittest discover -s tests -v
+node tests/test_dashboard.js
+```
+
+The deterministic tests verify next-close execution, drift, fees, delisting loss/recovery, foreign units/holidays, cap data as-of, first-release vintage handling, benchmark availability, missing data rejection, all eight strategies and six benchmarks through the CLI, and JavaScript metrics. Synthetic fixtures test the arithmetic rather than claim historical returns.
 
 ---
 
@@ -136,13 +163,13 @@ To define a new ETF:
        new_tickers = select_ult_custom(prices, shares, date, n)
    ```
 4. For weekly regime-switching strategies with the Bravos Gold/Cash sleeve and inverse-volatility growth weighting, add a trigger branch in `simulate_ult_weekly()` in `backtest_engine.py`.
-5. Run `python run_backtest.py` to regenerate results. Open the simulator dashboard; the new ETF will automatically render in the checkboxes list and metrics table.
+5. Run `python run_backtest.py --allow-biased-data` to regenerate results. Open the simulator dashboard; the new ETF will automatically render in the checkboxes list and metrics table.
 
 ### 2. Modifying the Risk Model
 The Consolidated Risk Score is no longer a fixed weighted sum. Its pillar definitions live in `build()` in `generate_risk_kpi.py`, and the defensive-sleeve rules live in `build_defensive_sleeve()`. The weekly 50/40 hysteresis and sleeve execution live in `simulate_ult_weekly()` in `backtest_engine.py`.
 1. Change the model code.
 2. Update the descriptions in `dashboard/risk_kpi.html`, `dashboard/definitions.html`, `dashboard/risk_app.js` and this README.
-3. Run `python generate_risk_kpi.py`, then `python run_backtest.py`.
+3. Run `python generate_risk_kpi.py`, then `python run_backtest.py --allow-biased-data`.
 
 ### 3. API Guidelines
 * **yfinance downloads:** Yahoo Finance is queried directly. Standard tickers like `^MOVE` (MOVE Index), `^GSPC` (S&P 500 Index), and individual company tickers are supported. To avoid MultiIndex header issues when downloading multiple tickers, retrieve columns individually or download single tickers as series.

@@ -8,7 +8,7 @@ Data hygiene
 ------------
 * Runs strictly on NYSE trading days (the ^GSPC trading calendar). No weekend/holiday
   reindexing, so SMA200 / SMA50 are true 200- and 50-trading-day averages.
-* No lookahead: SAHMREALTIME (indexed to the reference month) is only made available on the
+* Default uses latest revised FRED values (not vintage-safe). SAHMREALTIME (indexed to the reference month) is only made available on the
   5th business day of the following month; NFCI (weekly) is lagged 5 days; regional Fed
   surveys (Philly Fed, Empire State) are made available on the 3rd Thursday of the reference
   month; CFNAI on the last business day of the following month. No .bfill() anywhere.
@@ -52,7 +52,9 @@ Defensive (Ult-RiskKPI) when Composite >= 50 (weekly checks with 50/40 hysteresi
 Defensive sleeve (Bravos Macro+Trend, used by Ult-RiskKPI while defensive): see
 build_defensive_sleeve(). Stored under "defensive_sleeve" in dashboard/risk_kpi.json.
 """
+import argparse
 import bisect
+from pathlib import Path
 import io
 import json
 import logging
@@ -79,6 +81,7 @@ MIN_PCT_HISTORY = 756         # ~3 years of trading days
 MIN_MONTHLY_HISTORY = 36      # monthly releases
 DEFENSIVE_THRESHOLD = 50.0
 MODEL_NAME = "prototype_v1_plus_pmi_rollover"
+FIRST_RELEASE_DIR = None
 
 
 class DataError(RuntimeError):
@@ -89,7 +92,39 @@ class DataError(RuntimeError):
 # Download helpers
 # ---------------------------------------------------------------------------
 
+def load_first_release(path):
+    """Freeze each observation at its actual first release.
+
+    Required CSV: observation_date, available_date, value (ALFRED initial-release
+    export, not latest FRED values). Date-only timestamps are made usable the
+    following calendar day, conservatively avoiding after-close releases.
+    A late backfill of older observations never replaces a newer observation.
+    """
+    frame = pd.read_csv(path, parse_dates=["observation_date", "available_date"])
+    frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
+    frame = frame.dropna(subset=["observation_date", "available_date", "value"])
+    if frame.empty or not np.isfinite(frame["value"]).all():
+        raise DataError(f"Missing/invalid initial release data: {path}")
+    if (frame["available_date"] < frame["observation_date"]).any():
+        raise DataError(f"Observation released before reference date: {path}")
+    first = frame.sort_values(["available_date", "observation_date"]).drop_duplicates("observation_date")
+    # Ignore older observations newly backfilled after more recent releases.
+    first = first[first["observation_date"] == first["observation_date"].cummax()]
+    first = first.drop_duplicates("available_date", keep="last")
+    return pd.Series(first["value"].values, index=pd.DatetimeIndex(first["available_date"] + pd.Timedelta(days=1)))
+
+
+def release_series(raw, rule):
+    # Supplied ALFRED values have already been dated to actual availability.
+    return raw if FIRST_RELEASE_DIR is not None else release_dated(raw, rule)
+
+
 def download_fred(series_id):
+    if FIRST_RELEASE_DIR is not None:
+        path = Path(FIRST_RELEASE_DIR) / f"{series_id}.csv"
+        if not path.is_file():
+            raise DataError(f"Missing point-in-time FRED input: {path}")
+        return load_first_release(path).rename(series_id)
     os.makedirs(CACHE_DIR, exist_ok=True)
     cache = os.path.join(CACHE_DIR, f"fred_{series_id}.csv")
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
@@ -238,9 +273,9 @@ def build():
     df["MOVE"] = align_to_trading_days(move, cal)
     df["BAA10Y"] = align_to_trading_days(baa10y, cal)
     # NFCI is weekly (week ending Friday), released the following Wednesday: lag 5 calendar days.
-    df["NFCI"] = align_to_trading_days(nfci.set_axis(nfci.index + pd.Timedelta(days=5)), cal, max_stale_days=21)
+    df["NFCI"] = align_to_trading_days(nfci if FIRST_RELEASE_DIR is not None else nfci.set_axis(nfci.index + pd.Timedelta(days=5)), cal, max_stale_days=21)
     df["T10Y2Y"] = align_to_trading_days(t10y2y, cal)
-    df["SAHM"] = align_to_trading_days(sahm_with_publication_lag(sahm), cal, max_stale_days=45)
+    df["SAHM"] = align_to_trading_days(sahm if FIRST_RELEASE_DIR is not None else sahm_with_publication_lag(sahm), cal, max_stale_days=45)
     df["DFF"] = align_to_trading_days(dff, cal)
 
     # ---------------- market-stress features (trading-day windows) ----------------
@@ -282,7 +317,7 @@ def build():
     # PMI rollover (release-dated monthly percentile)
     for name, raw, rule in [("Philly", philly, third_thursday), ("Empire", empire, third_thursday),
                             ("CFNAI", cfnai, last_business_day_of_next_month)]:
-        rel = release_dated(raw, rule)
+        rel = release_series(raw, rule)
         roll = rollover_feature(rel)
         df[f"PMI_{name}_rollover"] = align_to_trading_days(roll, cal, max_stale_days=75)
         df[f"M_PMI_{name}"] = align_to_trading_days(
@@ -337,7 +372,7 @@ def build_defensive_sleeve(df):
     macro_gate : PMI rollover >= 50 OR 63-observation change in DGS2 < 0 OR 63-observation change in DFII10 < 0
     trend_gate : spliced gold price > its 100-trading-day SMA (computed on gold's own trading days)
     gold_weight: 1.0 if both gates, 0.5 if macro only, else 0.0; cash_weight = 1 - gold_weight
-    All inputs are aligned as-of (last observation on or before the day): no lookahead.
+    Inputs are aligned as-of; only supplied initial-release FRED files avoid revision lookahead.
     Also stores the gold price level and the DTB3 rate so the backtest can compute sleeve
     returns on its own price index without extra downloads.
     """
@@ -398,6 +433,11 @@ def series_or_none(s, digits=2):
 
 
 def main():
+    global FIRST_RELEASE_DIR
+    parser = argparse.ArgumentParser(description="Generate risk score history")
+    parser.add_argument("--fred-first-releases", help="Directory containing actual ALFRED initial-release CSVs, one per FRED series")
+    args = parser.parse_args()
+    FIRST_RELEASE_DIR = args.fred_first_releases
     try:
         df, sleeve = build()
     except DataError as e:
@@ -407,7 +447,7 @@ def main():
     dates = df.index.strftime("%Y-%m-%d").tolist()
     output_data = {
         "dates": dates,
-        "composite": series_or_none(df["Composite"]),
+        "composite": series_or_none(df["Composite"], 8),
         "components": {
             # Legacy keys kept so dashboard/risk_app.js keeps rendering. Their meaning changed:
             #   yield -> T10Y2Y post-inversion re-steepening, move -> Volatility group,
@@ -424,7 +464,7 @@ def main():
             "volatility_group": series_or_none(df["G_Vol"]),
             "credit_group": series_or_none(df["G_Credit"]),
             "financial_conditions": series_or_none(df["G_FCI"]),
-            "curve_resteepening": series_or_none(df["M_Curve"]),
+            "curve_resteepening": series_or_none(df["M_Curve"], 8),
             "sahm_lagged": series_or_none(df["M_Sahm"]),
             "fed_tightening": series_or_none(df["M_Fed"]),
             "pmi_rollover": series_or_none(df["M_PMI"]),
@@ -491,12 +531,17 @@ def main():
                 "fed": "fed_tightening",
             },
             "generated_at": datetime.now().isoformat(timespec="seconds"),
+            "macro_vintage": "point_in_time" if FIRST_RELEASE_DIR else "latest_revised",
+            "macro_vintage_note": ("Supplied first-release observations, frozen; available the day after the actual initial release date. Later revisions ignored."
+                                   if FIRST_RELEASE_DIR else "Estimated publication lags are not real-time ALFRED vintages."),
         },
     }
 
     os.makedirs(DASHBOARD_DIR, exist_ok=True)
-    with open(OUTPUT_PATH, "w") as f:
-        json.dump(output_data, f, indent=2)
+    tmp = OUTPUT_PATH + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(output_data, f, indent=2, allow_nan=False)
+    os.replace(tmp, OUTPUT_PATH)
 
     logger.info(f"Successfully generated Risk KPI data at {OUTPUT_PATH}")
     logger.info(f"File size: {os.path.getsize(OUTPUT_PATH) / 1024:.1f} KB")

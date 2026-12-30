@@ -20,3 +20,5 @@ cache/
 # Generated results
 dashboard/results.json
 dashboard/risk_kpi.json
+
+dashboard/results.coverage.json
