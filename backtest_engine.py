@@ -24,6 +24,7 @@ import io
 import requests
 
 from universes import get_universe, get_all_ticker_names, get_sp500_sectors
+from sp500_membership import SP500Membership, restrict_to_members
 
 logger = logging.getLogger(__name__)
 
@@ -565,6 +566,7 @@ def simulate_portfolio(
     risk_kpi_scores: pd.Series = None,
     unadj_prices: pd.DataFrame = None,
     transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
+    membership=None,
 ) -> tuple[pd.Series, list[dict]]:
     """
     Simulate a portfolio with natural weight drift between rebalances and realistic rebalance-day accounting.
@@ -599,7 +601,7 @@ def simulate_portfolio(
         # 2. If rebalance date, rebalance at close with transaction costs on actual drifted turnover
         if date in rebset:
             if selection_rule == "top_n_by_market_cap":
-                new_tickers = select_top_n_by_market_cap(prices, shares, date, n)
+                new_tickers = select_top_n_by_market_cap(restrict_to_members(prices, date, membership), shares, date, n)
             else:
                 raise ValueError(f"Unknown selection rule for simulate_portfolio: {selection_rule}")
 
@@ -845,6 +847,7 @@ def simulate_ult_weekly(
     spy_prices: pd.Series = None,
     starting_value: float = 10000.0,
     transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
+    membership=None,
 ) -> tuple[pd.Series, list[dict]]:
     """
     Unified weekly regime-switching simulator for all Ult-* strategies:
@@ -969,10 +972,11 @@ def simulate_ult_weekly(
         regime_changed = False
 
         if is_reb:
+            sel_prices = restrict_to_members(prices, date, membership)
             p_mom = select_top_n_by_momentum(
-                prices, date, 5, sector_map=sector_map, max_per_sector=max_per_sector
+                sel_prices, date, 5, sector_map=sector_map, max_per_sector=max_per_sector
             )
-            p_mc = select_top_n_by_market_cap(prices, shares, date, 5)
+            p_mc = select_top_n_by_market_cap(sel_prices, shares, date, 5)
             g = _dedupe_companies(p_mom + p_mc, n)
             if g:
                 growth = g
@@ -1174,6 +1178,7 @@ def simulate_grok(
     ief_prices: pd.Series,
     sector_map: dict[str, str] = None,
     max_per_sector: int = 2,
+    membership=None,
     vol_target: float = 0.16,
     starting_value: float = 10000.0,
     transaction_cost_bps: float = DEFAULT_TRANSACTION_COST_BPS,
@@ -1351,7 +1356,7 @@ def simulate_grok(
 
         if is_reb:
             picks = select_grok_equity_sleeve(
-                prices, date, n=n, sector_map=sector_map, max_per_sector=max_per_sector
+                restrict_to_members(prices, date, membership), date, n=n, sector_map=sector_map, max_per_sector=max_per_sector
             )
             eq_weights = compute_grok_equity_weights(prices, picks, date, lookback=63, max_weight=0.15)
             do_trade = True
@@ -1440,8 +1445,27 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
             tickers = get_universe(universe_name)
             all_universe_tickers[universe_name] = tickers
             logger.info(f"Universe '{universe_name}': {len(tickers)} tickers")
-            
+
+    # Point-in-time S&P 500 membership: stock selection on each date only considers
+    # tickers that were index members on that date. Former members with usable Yahoo
+    # price history are added to the S&P 500 universe (eligible only while members).
+    membership = None
+    if "sp500" in all_universe_tickers:
+        membership = SP500Membership(all_universe_tickers["sp500"])
+        extra = [t for t in membership.former if t not in all_universe_tickers["sp500"]]
+        all_universe_tickers["sp500"] = list(all_universe_tickers["sp500"]) + extra
+        logger.info(
+            f"Point-in-time S&P 500 membership enabled; added {len(extra)} former members with price data"
+        )
+        results["meta"]["sp500_membership"] = (
+            "point-in-time (fja05680/sp500 historical components); former members included only where "
+            "Yahoo Finance still provides their price history"
+        )
+
     results["ticker_names"] = get_all_ticker_names()
+    if membership is not None:
+        for t, nm in membership.former_names.items():
+            results["ticker_names"].setdefault(t, nm)
     results["ticker_names"].setdefault("GLD", "SPDR Gold Shares")
     results["ticker_names"].setdefault("IEF", "iShares 7-10 Year Treasury Bond ETF")
     results["ticker_names"].setdefault("CASH (T-bills)", "3-Month US Treasury Bills (DTB3)")
@@ -1463,6 +1487,10 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
     universe_tickers_flat = list(set(sum(all_universe_tickers.values(), [])))
     available_tickers = [t for t in universe_tickers_flat if t in prices.columns]
     shares = fetch_shares_outstanding(available_tickers)
+    if membership is not None:
+        # Former members: shares outstanding recorded when their price history was validated.
+        for t, sh in membership.former_shares.items():
+            shares.setdefault(t, sh)
 
     # Fetch FRED macro indicators
     macro = fetch_macro_data(fetch_start, end_date)
@@ -1472,6 +1500,9 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
     curve_scores = load_curve_resteepening_scores()
     defensive_sleeve = load_defensive_sleeve()
     sp500_sectors = get_sp500_sectors()
+    if membership is not None:
+        for t, sec in membership.former_sectors.items():
+            sp500_sectors.setdefault(t, sec)
     logger.info(f"Loaded GICS sectors for {len(sp500_sectors)} S&P 500 tickers")
     tb_native = defensive_sleeve["dtb3"]
     tb_aligned = tb_native.reindex(tb_native.index.union(prices.index)).ffill().reindex(prices.index)
@@ -1517,6 +1548,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
                 ief_prices=ief_prices,
                 sector_map=sp500_sectors if universe_name == "sp500" else None,
                 max_per_sector=2,
+                membership=membership if universe_name == "sp500" else None,
                 vol_target=0.16,
                 transaction_cost_bps=transaction_cost_bps,
             )
@@ -1536,6 +1568,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
                 vix_prices=vix_prices,
                 spy_prices=spy_prices,
                 transaction_cost_bps=transaction_cost_bps,
+                membership=membership if universe_name == "sp500" else None,
             )
         else:
             portfolio_values, holdings_log = simulate_portfolio(
@@ -1552,6 +1585,7 @@ def run_backtest(config_path: str, start_date: str, end_date: str, transaction_c
                 risk_kpi_scores=risk_kpi_scores,
                 unadj_prices=unadj_prices[available] if unadj_prices is not None else None,
                 transaction_cost_bps=transaction_cost_bps,
+                membership=membership if universe_name == "sp500" else None,
             )
 
         # Trim to actual backtest range

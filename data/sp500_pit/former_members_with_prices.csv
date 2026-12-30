@@ -1,0 +1,120 @@
+ticker,company,gics_sector,yahoo_sector,shares_outstanding
+AA,Alcoa Corporation,Materials,Basic Materials,263969874
+AAL,American Airlines Group Inc.,Industrials,Industrials,662618434
+AAP,"Advance Auto Parts, Inc.",Consumer Discretionary,Consumer Cyclical,60400000
+AIV,Apartment Investment and Management Company,Real Estate,Real Estate,145871230
+ALK,"Alaska Air Group, Inc.",Industrials,Industrials,112776404
+AMG,"Affiliated Managers Group, Inc.",Financials,Financial Services,24688879
+AMTM,"Amentum Holdings, Inc.",Industrials,Industrials,244825698
+AN,"AutoNation, Inc.",Consumer Discretionary,Consumer Cyclical,31983552
+ANF,Abercrombie & Fitch Co.,Consumer Discretionary,Consumer Cyclical,41719919
+ARE,"Alexandria Real Estate Equities, Inc.",Real Estate,Real Estate,174160645
+ASH,Ashland Inc.,Materials,Basic Materials,45916638
+ATI,ATI Inc.,Industrials,Industrials,135822697
+AYI,Acuity Inc.,Industrials,Industrials,29744501
+BBWI,"Bath & Body Works, Inc.",Consumer Discretionary,Consumer Cyclical,197824759
+BC,Brunswick Corporation,Consumer Discretionary,Consumer Cyclical,64229421
+BHF,"Brighthouse Financial, Inc.",Financials,Financial Services,57512254
+BIO,"Bio-Rad Laboratories, Inc.",Health Care,Healthcare,21832130
+BLDR,"Builders FirstSource, Inc.",Industrials,Industrials,107606319
+BWA,BorgWarner Inc.,Consumer Discretionary,Consumer Cyclical,200814060
+CAG,"Conagra Brands, Inc.",Consumer Staples,Consumer Defensive,477411517
+CE,Celanese Corporation,Materials,Basic Materials,109752752
+CLF,Cleveland-Cliffs Inc.,Materials,Basic Materials,570584966
+CNX,CNX Resources Corporation,Energy,Energy,142861133
+COTY,Coty Inc.,Consumer Staples,Consumer Defensive,881343089
+CPB,The Campbell's Company,Consumer Staples,Consumer Defensive,298971614
+CPRI,Capri Holdings Limited,Consumer Discretionary,Consumer Cyclical,103349705
+CTVA,"Corteva, Inc.",Materials,Basic Materials,667323000
+CZR,"Caesars Entertainment, Inc.",Consumer Discretionary,Consumer Cyclical,203807108
+DDS,"Dillard's, Inc.",Consumer Discretionary,Consumer Cyclical,11931416
+DLX,Deluxe Corporation,Industrials,Industrials,45902913
+DXC,DXC Technology Company,Information Technology,Technology,155470670
+EMN,Eastman Chemical Company,Materials,Basic Materials,114326623
+ENPH,"Enphase Energy, Inc.",Information Technology,Technology,132314277
+EPAM,"EPAM Systems, Inc.",Information Technology,Technology,51023335
+ETSY,"Etsy, Inc.",Consumer Discretionary,Consumer Cyclical,86205886
+FBIN,"Fortune Brands Innovations, Inc.",Industrials,Industrials,118475656
+FCPT,"Four Corners Property Trust, Inc.",Real Estate,Real Estate,109756406
+FHN,First Horizon Corporation,Financials,Financial Services,470863790
+FLR,Fluor Corporation,Industrials,Industrials,128184260
+FLS,Flowserve Corporation,Industrials,Industrials,126806088
+FMC,FMC Corporation,Materials,Basic Materials,155558399
+FOSL,"Fossil Group, Inc.",Consumer Discretionary,Consumer Cyclical,59806971
+FTI,TechnipFMC plc,Energy,Energy,388833346
+GHC,Graham Holdings Company,Industrials,Industrials,3204785
+GME,GameStop Corp.,Consumer Discretionary,Consumer Cyclical,504885143
+GNW,"Genworth Financial, Inc.",Financials,Financial Services,366209888
+GT,The Goodyear Tire & Rubber Company,Consumer Discretionary,Consumer Cyclical,287952468
+HOG,"Harley-Davidson, Inc.",Consumer Discretionary,Consumer Cyclical,100992350
+HP,"Helmerich & Payne, Inc.",Energy,Energy,99967282
+HRB,"H&R Block, Inc.",Consumer Discretionary,Consumer Cyclical,121553093
+IPGP,IPG Photonics Corporation,Information Technology,Technology,42508140
+ITT,ITT Inc.,Industrials,Industrials,89200000
+JEF,Jefferies Financial Group Inc.,Financials,Financial Services,189090556
+KBH,KB Home,Consumer Discretionary,Consumer Cyclical,60762736
+KMX,"CarMax, Inc.",Consumer Discretionary,Consumer Cyclical,140928435
+KSS,Kohl's Corporation,Consumer Discretionary,Consumer Cyclical,110965048
+LKQ,LKQ Corporation,Consumer Discretionary,Consumer Cyclical,252398077
+LNC,Lincoln National Corporation,Financials,Financial Services,190423066
+LPX,Louisiana-Pacific Corporation,Industrials,Industrials,69927181
+LUMN,"Lumen Technologies, Inc.",Communication Services,Communication Services,1031042677
+LW,"Lamb Weston Holdings, Inc.",Consumer Staples,Consumer Defensive,137780447
+M,"Macy's, Inc.",Consumer Discretionary,Consumer Cyclical,259143698
+MAC,The Macerich Company,Real Estate,Real Estate,283559375
+MAT,"Mattel, Inc.",Consumer Discretionary,Consumer Cyclical,285500000
+MBC,"MasterBrand, Inc.",Consumer Discretionary,Consumer Cyclical,203546943
+MBI,MBIA Inc.,Financials,Financial Services,51018358
+MHK,"Mohawk Industries, Inc.",Consumer Discretionary,Consumer Cyclical,58133466
+MOH,"Molina Healthcare, Inc.",Health Care,Healthcare,52200000
+MOS,The Mosaic Company,Materials,Basic Materials,317903655
+MTCH,Match Group,Communication Services,Communication Services,227529464
+MTG,MGIC Investment Corporation,Financials,Financial Services,198949274
+MTW,"The Manitowoc Company, Inc.",Industrials,Industrials,36106976
+MUR,Murphy Oil Corporation,Energy,Energy,143349576
+NAVI,"Navient Holdings, Inc.",Financials,Financial Services,92674143
+NBR,Nabors Industries Ltd.,Energy,Energy,15186515
+NKTR,Nektar Therapeutics,Health Care,Healthcare,34214683
+NOV,NOV Inc.,Energy,Energy,356512491
+NWL,Newell Brands Inc.,Consumer Staples,Consumer Defensive,426000000
+NYT,The New York Times Company,Communication Services,Communication Services,159124622
+OI,"O-I Glass, Inc.",Consumer Discretionary,Consumer Cyclical,153942839
+PAYC,"Paycom Software, Inc.",Information Technology,Technology,45034789
+PBI,Pitney Bowes Inc.,Industrials,Industrials,135554541
+PENN,"PENN Entertainment, Inc.",Consumer Discretionary,Consumer Cyclical,134154874
+POOL,Pool Corporation,Industrials,Industrials,35722100
+PRGO,Perrigo Company plc,Health Care,Healthcare,138801872
+PVH,PVH Corp.,Consumer Discretionary,Consumer Cyclical,43700029
+R,"Ryder System, Inc.",Industrials,Industrials,38218715
+RHI,Robert Half Inc.,Industrials,Industrials,102350326
+RIG,Transocean Ltd.,Energy,Energy,2188240733
+RRC,Range Resources Corporation,Energy,Energy,233690809
+SANM,Sanmina Corporation,Information Technology,Technology,52782702
+SEDG,"SolarEdge Technologies, Inc.",Information Technology,Technology,61914401
+SIG,Signet Jewelers Limited,Consumer Discretionary,Consumer Cyclical,37119870
+SLG,SL Green Realty Corp.,Real Estate,Real Estate,70940125
+SLM,SLM Corporation,Financials,Financial Services,182821173
+SOLS,"Solstice Advanced Materials, Inc.",Materials,Basic Materials,157211032
+SSP,The E.W. Scripps Company,Communication Services,Communication Services,81085753
+TAP,Molson Coors Beverage Company,Consumer Staples,Consumer Defensive,173017657
+TDC,Teradata Corporation,Information Technology,Technology,91400000
+TEX,Terex Corporation,Industrials,Industrials,112400000
+TFX,Teleflex Incorporated,Health Care,Healthcare,39661261
+THC,Tenet Healthcare Corporation,Health Care,Healthcare,79588000
+TRIP,"Tripadvisor, Inc.",Consumer Discretionary,Consumer Cyclical,116378127
+TTD,"The Trade Desk, Inc.",Communication Services,Communication Services,429792121
+UA,"Under Armour, Inc.",Consumer Discretionary,Consumer Cyclical,206256035
+UAA,"Under Armour, Inc.",Consumer Discretionary,Consumer Cyclical,188839506
+UIS,Unisys Corporation,Information Technology,Technology,72933732
+UNM,Unum Group,Financials,Financial Services,154982030
+URBN,"Urban Outfitters, Inc.",Consumer Discretionary,Consumer Cyclical,85661049
+VFC,V.F. Corporation,Consumer Discretionary,Consumer Cyclical,393639062
+VNO,Vornado Realty Trust,Real Estate,Real Estate,187006749
+VNT,Vontier Corporation,Information Technology,Technology,132800000
+WEN,The Wendy's Company,Consumer Discretionary,Consumer Cyclical,191242899
+WHR,Whirlpool Corporation,Consumer Discretionary,Consumer Cyclical,65736711
+WOR,"Worthington Enterprises, Inc.",Industrials,Industrials,49259710
+WU,The Western Union Company,Financials,Financial Services,312055704
+XRAY,DENTSPLY SIRONA Inc.,Health Care,Healthcare,198153678
+XRX,Xerox Holdings Corporation,Industrials,Industrials,140952877
+ZION,"Zions Bancorporation, National Association",Financials,Financial Services,144945967

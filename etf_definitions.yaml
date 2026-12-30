@@ -59,7 +59,7 @@ etfs:
     rebalance_frequency: "monthly"
 
   - name: "Grok"
-    description: "Risk-adjusted momentum S&P 500 (top 10, >200-SMA & +6M filter, max 2/sector, 63d inv-vol, 15% cap); weekly 16% vol target; 3-tier Risk-KPI scaling (40/55, 5-pt hysteresis); 2-slot Gold/IEF/Cash safe-haven sleeve"
+    description: "Risk-adjusted momentum S&P 500 (top 10, >200-SMA & +6M filter, max 2/sector, 63d inv-vol, 15% cap); weekly 16% vol target; 3-tier Risk-KPI scaling (40/55, 5-pt hysteresis); 2-slot Gold/IEF/Cash safe-haven sleeve. Stock selection is point-in-time: only S&P 500 members on the selection date are eligible"
     universe: "sp500"
     selection_rule: "grok"
     n: 10

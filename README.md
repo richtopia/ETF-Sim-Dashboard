@@ -43,6 +43,8 @@ Open your browser and navigate to:
 ├── generate_risk_kpi.py    # Fetches FRED/YFinance macro variables and outputs the Risk Scorecard
 ├── etf_definitions.yaml    # Config file defining selection criteria and universes for simulated ETFs
 ├── universes.py            # Static lists of universe constituents (S&P 500, MSCI EAFE, MSCI EM)
+├── sp500_membership.py     # Point-in-time S&P 500 membership lookup
+├── data/sp500_pit/         # Historical S&P 500 membership data (fja05680/sp500) and former-member list
 ├── requirements.txt        # Package requirements
 ├── cache/                  # Cached stock prices and dividends (created automatically on run)
 └── dashboard/              # Dynamic frontend files
@@ -66,7 +68,7 @@ Open your browser and navigate to:
   2. **`Ult-200SMA`:** Checks weekly whether `SPY` closes below its 200-day Simple Moving Average.
   3. **`Ult-Yield`:** Checks weekly with 50/40 hysteresis on the zero-lookahead post-inversion curve re-steepening score (`curve_resteepening` from `dashboard/risk_kpi.json`).
   4. **`Ult-VIX`:** Checks weekly with 25/20 VIX hysteresis (enter defensive $> 25$, exit $< 20$).
-  5. **`Grok`:** Fixed-upfront, zero-market-cap-distortion strategy. Monthly S&P 500 equity sleeve (eligible: $\ge 252$d history, $> 200$-SMA, $+6$M return; ranked by `12-1M return / 126d vol`; top 10, max 2/GICS sector, 63d inv-vol, 15% cap) + weekly 16% vol target (no leverage, buffer to T-bills) + 3-tier Risk-KPI scaling (40/55 with 5-pt exit hysteresis) + 2-slot defensive sleeve (50% Bravos Gold/Cash + 50% `IEF` trend/momentum vs T-bills).
+  5. **`Grok`:** Fixed-upfront strategy that does not use market cap (so current shares outstanding cannot distort it). Monthly S&P 500 equity sleeve (eligible: $\ge 252$d history, $> 200$-SMA, $+6$M return; ranked by `12-1M return / 126d vol`; top 10, max 2/GICS sector, 63d inv-vol, 15% cap) + weekly 16% vol target (no leverage, buffer to T-bills) + 3-tier Risk-KPI scaling (40/55 with 5-pt exit hysteresis) + 2-slot defensive sleeve (50% Bravos Gold/Cash + 50% `IEF` trend/momentum vs T-bills).
 * **Risk-On (Growth) sleeve (all 4 `Ult-*`):** Refreshed monthly — Top 5 Momentum (capped at **max 2 stocks per GICS sector**) + Top 5 Market Cap, weighted by **trailing 63-day inverse volatility** with a **20% single-name cap**.
 * **Risk-Off (Defensive) sleeve (all 4 `Ult-*`):** **Bravos Macro+Trend Gold/Cash mix** (`GLD` / 3M T-bill `DTB3`), refreshed weekly while defensive.
 
@@ -87,19 +89,26 @@ Open your browser and navigate to:
 
 ## 📊 Backtest Performance Summary (2004-01-01 – 2026-12-24)
 
-From `run_backtest.py` output (`dashboard/results.json`). Engine settings: **full 503-stock S&P 500 universe** (589 total tickers loaded across universes/benchmarks), **US equity trading-day calendar** (`SPY` dates, zero weekend rows), **natural weight drift** between rebalances, **earn-before-trade rebalance-day accounting**, **10 bps one-way transaction cost** on actual drifted turnover, **daily FRED `DTB3` risk-free rate** for Sharpe, **forward-fill only** (no `.bfill()` lookahead), and **unadjusted Close** for dividend yield. All 4 `Ult-*` strategies use **sector-capped momentum (max 2/GICS sector)**, **63-day inverse-volatility weighting (20% cap)**, weekly regime checks, and the **Bravos Macro+Trend Gold/Cash** defensive sleeve.
+From `run_backtest.py` output (`dashboard/results.json`). Engine settings: **point-in-time S&P 500 membership** (today's 503 constituents plus 119 former members with Yahoo Finance price history; on each selection date only stocks that were index members that day are eligible), **US equity trading-day calendar** (`SPY` dates, zero weekend rows), **US equity trading-day calendar** (`SPY` dates, zero weekend rows), **natural weight drift** between rebalances, **earn-before-trade rebalance-day accounting**, **10 bps one-way transaction cost** on actual drifted turnover, **daily FRED `DTB3` risk-free rate** for Sharpe, **forward-fill only** (no `.bfill()` lookahead), and **unadjusted Close** for dividend yield. All 4 `Ult-*` strategies use **sector-capped momentum (max 2/GICS sector)**, **63-day inverse-volatility weighting (20% cap)**, weekly regime checks, and the **Bravos Macro+Trend Gold/Cash** defensive sleeve.
 
-*Caveat:* Using today's S&P 500 constituent list back to 2004 still carries index-inclusion survivorship bias (stocks added after big runs, e.g. `CVNA`, `APP`, `SNDK`, are present before they joined the index), and market-cap ranking uses current shares outstanding × historical price (which can distort post-merger/restructured tickers such as `SKYD`).
+**Point-in-time membership (2026-12-30):** S&P 500 strategies previously picked from today's constituent list across the whole 2004–2026 backtest, which let stocks be selected before they joined the index. Selection now uses the historical membership from [fja05680/sp500](https://github.com/fja05680/sp500) (`data/sp500_pit/`, see `SOURCE.md`): on each selection date, only tickers that were S&P 500 members on that date can be picked. Companies that later renamed (e.g. `FB` → `META`) are traced back to the ticker that traded on that date. 119 former members that later left the index are included because Yahoo Finance still has their price history; most are companies that left the index but still trade.
+
+*Remaining caveats:*
+* **Missing former members:** Yahoo Finance does not provide prices for most delisted or acquired former members (e.g. Lehman, Merrill Lynch, Bear Stearns, SVB, Monsanto, Celgene, Aetna). Of 574 tickers that were members at some point from late 2002 to 2026-12-21 but were not members at the end, 119 are included, so some survivorship bias remains.
+* **Shares outstanding:** market-cap ranking (`MAG 10` and the market-cap half of the `Ult-*` growth sleeves) uses current shares outstanding × historical price, which can distort post-merger/restructured tickers such as `SKYD`. `Grok` does not use market cap.
+* **Sectors:** sector caps use today's GICS sectors for current members, and Yahoo sector labels mapped to GICS for former members.
+* **Taxes:** results exclude taxes.
+* **EAFE/EEM:** `Mag 10 EAFE` and `Mag 10 EEM` still use curated lists of today's largest holdings.
 
 | Strategy | Total Return | Ann. Return | Max Drawdown | Sharpe Ratio | Volatility | Primary Driver |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Ult-RiskKPI`** | **7,609.7%** | **20.82%** | **-31.5%** | **0.98** | **19.4%** | Weekly 50/40 v1 + PMI Risk Score; Bravos Gold/Cash sleeve. #1 CAGR & #1 Sharpe. |
-| **`Ult-200SMA`** | 5,399.3% | 19.05% | -30.0% | 0.91 | 19.2% | Weekly `SPY < 200-SMA` switch; Bravos Gold/Cash sleeve. Shallowest Max DD. |
-| **`Ult-Yield`** | 4,944.1% | 18.61% | -50.0% | 0.81 | 21.9% | Weekly 50/40 post-inversion curve re-steepening; Bravos Gold/Cash sleeve. |
-| **`Mag 10 EEM`** | 3,288.3% | 16.57% | -55.5% | 0.69 | 23.5% | Top 10 Emerging Markets by market cap, equal weighted (monthly). |
-| **`Grok`** | **2,335.3%** | **14.91%** | **-17.8%** | **0.90** | **14.7%** | Risk-adj. momentum (15% cap, inv-vol) + 16% vol target + 3-tier Risk-KPI + Gold/IEF/Cash. Shallowest Max DD & lowest vol in lineup. |
-| **`Ult-VIX`** | 1,855.7% | 13.82% | -54.0% | 0.68 | 19.1% | Weekly 25/20 VIX hysteresis; Bravos Gold/Cash sleeve. |
-| **`MAG 10`** | 1,106.1% | 11.45% | -64.1% | 0.54 | 21.0% | Top 10 S&P 500 by market cap, equal weighted (monthly). |
+| **`Mag 10 EEM`** | **3,288.3%** | **16.57%** | **-55.5%** | **0.69** | **23.5%** | Top 10 Emerging Markets by market cap, equal weighted (monthly). #1 CAGR; tied #1 Sharpe. |
+| **`Ult-RiskKPI`** | 1,837.7% | 13.77% | -31.8% | 0.69 | 18.8% | Weekly 50/40 v1 + PMI Risk Score; Bravos Gold/Cash sleeve. Tied #1 Sharpe. |
+| **`Ult-200SMA`** | 1,310.3% | 12.21% | -29.5% | 0.62 | 18.7% | Weekly `SPY < 200-SMA` switch; Bravos Gold/Cash sleeve. |
+| **`Ult-Yield`** | 993.2% | 10.97% | -51.5% | 0.51 | 21.4% | Weekly 50/40 post-inversion curve re-steepening; Bravos Gold/Cash sleeve. |
+| **`MAG 10`** | 838.7% | 10.24% | -68.4% | 0.48 | 21.2% | Top 10 S&P 500 by market cap, equal weighted (monthly). |
+| **`Ult-VIX`** | 634.0% | 9.06% | -51.7% | 0.46 | 18.6% | Weekly 25/20 VIX hysteresis; Bravos Gold/Cash sleeve. |
+| **`Grok`** | **582.9%** | **8.72%** | **-24.3%** | **0.54** | **14.1%** | Risk-adj. momentum (15% cap, inv-vol) + 16% vol target + 3-tier Risk-KPI + Gold/IEF/Cash. Shallowest Max DD & lowest vol in lineup; CAGR below `SPY`. |
 | **`Mag 10 EAFE`** | 391.2% | 7.17% | -33.9% | 0.40 | 16.3% | Top 10 Developed ex-US (EAFE) by market cap, equal weighted (monthly). |
 | *S&P 500 (SPY)* | 910.9% | 10.59% | -55.2% | 0.54 | 18.6% | Passive benchmark buy-and-hold. |
 
